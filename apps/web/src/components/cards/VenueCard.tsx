@@ -49,9 +49,9 @@ export function VenueCard({ venue }: VenueCardProps) {
             <Building2 className="h-3 w-3 text-slate-500 dark:text-slate-400" />
             <span>Sân cầu lông</span>
           </span>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
             {venue.name}
-          </h3>
+          </h1>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
             <MapPin className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
             <span>{venue.address || `${venue.district}, ${venue.city}`}</span>

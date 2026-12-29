@@ -164,7 +164,7 @@ export async function createVenue(ownerId, payload) {
 
 export async function listVenues(filters = {}) {
   const query = { isActive: true };
-  const limit = Math.min(Number(filters.limit) || 20, 150);
+  const limit = Math.min(Number(filters.limit) || 20, 500);
 
   if (filters.city) query.city = new RegExp(filters.city, "i");
   if (filters.district) query.district = new RegExp(filters.district, "i");

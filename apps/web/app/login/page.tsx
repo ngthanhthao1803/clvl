@@ -15,6 +15,8 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { authApi } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
@@ -50,16 +52,17 @@ function AuthFormContent() {
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
 
-  // Register form state
+  // Register form state (Core 4 fields + optional collapsible extras)
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
-  const [regPhone, setRegPhone] = useState("");
-  const [regGender, setRegGender] = useState<"male" | "female" | "prefer_not_say">("male");
   const [regSkillLevel, setRegSkillLevel] = useState("TB");
+  const [showOptionalReg, setShowOptionalReg] = useState(false);
+  const [regPhone, setRegPhone] = useState("");
+  const [regGender, setRegGender] = useState<"male" | "female" | "prefer_not_say">("prefer_not_say");
   const [regCity, setRegCity] = useState(DEFAULT_PROVINCE);
-  const [regDistrict, setRegDistrict] = useState("Quận 10");
+  const [regDistrict, setRegDistrict] = useState("");
   const [isCustomDistrict, setIsCustomDistrict] = useState(false);
   const [regCustomDistrict, setRegCustomDistrict] = useState("");
   const [agreedPolicies, setAgreedPolicies] = useState(true);
@@ -68,8 +71,7 @@ function AuthFormContent() {
 
   const handleCityChange = (newCity: string) => {
     setRegCity(newCity);
-    const districts = getDistricts(newCity);
-    setRegDistrict(districts[0] || "");
+    setRegDistrict("");
     setIsCustomDistrict(false);
     setRegCustomDistrict("");
   };
@@ -169,19 +171,25 @@ function AuthFormContent() {
 
     setLoading(true);
     try {
-      const finalDistrict = isCustomDistrict
-        ? regCustomDistrict.trim() || "Chung"
-        : regDistrict;
+      const finalDistrict = showOptionalReg
+        ? isCustomDistrict
+          ? regCustomDistrict.trim()
+          : regDistrict
+        : "";
 
       const res = await authApi.register({
         name: regName.trim(),
         email: regEmail.trim(),
         password: regPassword,
-        phone: regPhone.trim(),
-        gender: regGender,
         skillLevel: regSkillLevel,
-        district: finalDistrict,
-        city: regCity,
+        ...(showOptionalReg && regPhone.trim()
+          ? { phone: regPhone.trim() }
+          : {}),
+        ...(showOptionalReg && regGender !== "prefer_not_say"
+          ? { gender: regGender }
+          : {}),
+        ...(showOptionalReg && finalDistrict ? { district: finalDistrict } : {}),
+        ...(showOptionalReg && regCity ? { city: regCity } : {}),
       });
 
       const { user, token } = res.data.data;
@@ -352,191 +360,31 @@ function AuthFormContent() {
           </form>
         )}
 
-        {/* TAB 2: REGISTER */}
+        {/* TAB 2: REGISTER (Streamlined 4 Core Fields + Optional Collapsible Details) */}
         {tab === "register" && (
           <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
-            {/* Tên & Số điện thoại */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Họ và tên <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative mt-1">
-                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-                  <input
-                    type="text"
-                    required
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    placeholder="Nguyễn Văn A"
-                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Số điện thoại
-                </label>
-                <div className="relative mt-1">
-                  <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-                  <input
-                    type="tel"
-                    value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value)}
-                    placeholder="0901234567"
-                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Khu vực thường chơi: Tỉnh/Thành phố & Quận/Huyện khắp Việt Nam */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Tỉnh / Thành phố
-                </label>
-                <div className="relative mt-1">
-                  <MapPin className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-                  <select
-                    value={regCity}
-                    onChange={(e) => handleCityChange(e.target.value)}
-                    className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-8 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
-                  >
-                    <optgroup label="Thành phố lớn">
-                      {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
-                        <option key={p.name} value={p.name}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Tỉnh thành khác">
-                      {VIETNAM_PROVINCES.filter((p) => !p.isHot).map((p) => (
-                        <option key={p.name} value={p.name}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Quận / Huyện thường chơi
-                </label>
-                <div className="relative mt-1">
-                  <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none" />
-                  {isCustomDistrict ? (
-                    <div className="flex gap-1.5">
-                      <input
-                        type="text"
-                        value={regCustomDistrict}
-                        onChange={(e) => setRegCustomDistrict(e.target.value)}
-                        placeholder="Nhập tên quận/huyện..."
-                        className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-3 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
-                        autoFocus
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setIsCustomDistrict(false)}
-                        className="rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
-                        title="Chọn lại từ danh sách"
-                      >
-                        Chọn lại
-                      </button>
-                    </div>
-                  ) : (
-                    <select
-                      value={regDistrict}
-                      onChange={(e) => {
-                        if (e.target.value === "__custom__") {
-                          setIsCustomDistrict(true);
-                          setRegCustomDistrict("");
-                        } else {
-                          setRegDistrict(e.target.value);
-                        }
-                      }}
-                      className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-8 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
-                    >
-                      {currentDistricts.map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                      <option value="__custom__">Khác (Nhập tay...)</option>
-                    </select>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Giới tính & Trình độ người chơi */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Giới tính <span className="text-rose-500">*</span>
-                </label>
-                <div className="mt-1 flex items-center rounded-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setRegGender("male")}
-                    className={`flex-1 rounded-sm py-1.5 text-xs font-semibold transition flex items-center justify-center ${
-                      regGender === "male"
-                        ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
-                    }`}
-                  >
-                    Nam
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRegGender("female")}
-                    className={`flex-1 rounded-sm py-1.5 text-xs font-semibold transition flex items-center justify-center ${
-                      regGender === "female"
-                        ? "bg-rose-600 text-white"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
-                    }`}
-                  >
-                    Nữ
-                  </button>
-                </div>
-              </div>
-
-              <div className="sm:col-span-2">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Trình độ chơi
-                  </label>
-                  <span className="hidden sm:inline text-[10.5px] font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-[140px]">
-                    {SKILL_OPTIONS.find((s) => s.value === regSkillLevel)?.desc || ""}
-                  </span>
-                </div>
-                <div className="relative mt-1">
-                  <Trophy className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-                  <select
-                    value={regSkillLevel}
-                    onChange={(e) => setRegSkillLevel(e.target.value)}
-                    className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-8 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
-                  >
-                    {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map((group) => (
-                      <optgroup key={group} label={group}>
-                        {SKILL_OPTIONS.filter((s) => s.group === group).map((s) => (
-                          <option key={s.value} value={s.value}>
-                            {s.value} · {s.desc}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
+            {/* 1. Họ và tên */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                Email
+                Họ và tên <span className="text-rose-500">*</span>
+              </label>
+              <div className="relative mt-1">
+                <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                <input
+                  type="text"
+                  required
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  placeholder="Tên hiển thị khi lên sân (VD: Minh Quân)"
+                  className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
+                />
+              </div>
+            </div>
+
+            {/* 2. Email */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Email <span className="text-rose-500">*</span>
               </label>
               <div className="relative mt-1">
                 <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
@@ -551,9 +399,10 @@ function AuthFormContent() {
               </div>
             </div>
 
+            {/* 3. Mật khẩu */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                Mật khẩu (tối thiểu 6 ký tự)
+                Mật khẩu (tối thiểu 6 ký tự) <span className="text-rose-500">*</span>
               </label>
               <div className="relative mt-1">
                 <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
@@ -578,6 +427,184 @@ function AuthFormContent() {
                   )}
                 </button>
               </div>
+            </div>
+
+            {/* 4. Trình độ chơi */}
+            <div>
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Trình độ chơi
+                </label>
+                <span className="text-[10.5px] font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-[180px]">
+                  {SKILL_OPTIONS.find((s) => s.value === regSkillLevel)?.desc || ""}
+                </span>
+              </div>
+              <div className="relative mt-1">
+                <Trophy className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                <select
+                  value={regSkillLevel}
+                  onChange={(e) => setRegSkillLevel(e.target.value)}
+                  className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-8 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
+                >
+                  {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map((group) => (
+                    <optgroup key={group} label={group}>
+                      {SKILL_OPTIONS.filter((s) => s.group === group).map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.value} · {s.desc}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Optional Extra Details (Collapsed by default for 10s signup) */}
+            <div className="rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-800/30">
+              <button
+                type="button"
+                onClick={() => setShowOptionalReg((v) => !v)}
+                className="flex w-full items-center justify-between px-3 py-2 text-[11.5px] font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
+              >
+                <span>Thông tin bổ sung (Giới tính, SĐT, Khu vực — không bắt buộc)</span>
+                {showOptionalReg ? (
+                  <ChevronUp className="h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                )}
+              </button>
+
+              {showOptionalReg && (
+                <div className="space-y-3 border-t border-slate-200 dark:border-slate-700 p-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Giới tính
+                      </label>
+                      <div className="mt-1 flex items-center rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setRegGender("male")}
+                          className={`flex-1 rounded-sm py-1.5 text-xs font-semibold transition flex items-center justify-center ${
+                            regGender === "male"
+                              ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
+                              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                          }`}
+                        >
+                          Nam
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRegGender("female")}
+                          className={`flex-1 rounded-sm py-1.5 text-xs font-semibold transition flex items-center justify-center ${
+                            regGender === "female"
+                              ? "bg-rose-600 text-white"
+                              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                          }`}
+                        >
+                          Nữ
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Số điện thoại
+                      </label>
+                      <div className="relative mt-1">
+                        <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                        <input
+                          type="tel"
+                          value={regPhone}
+                          onChange={(e) => setRegPhone(e.target.value)}
+                          placeholder="0901234567"
+                          className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-10 pr-3 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 transition"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Tỉnh / Thành phố
+                      </label>
+                      <div className="relative mt-1">
+                        <MapPin className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                        <select
+                          value={regCity}
+                          onChange={(e) => handleCityChange(e.target.value)}
+                          className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-10 pr-8 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 transition cursor-pointer"
+                        >
+                          <optgroup label="Thành phố lớn">
+                            {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
+                              <option key={p.name} value={p.name}>
+                                {p.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="Tỉnh thành khác">
+                            {VIETNAM_PROVINCES.filter((p) => !p.isHot).map((p) => (
+                              <option key={p.name} value={p.name}>
+                                {p.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                        Quận / Huyện
+                      </label>
+                      <div className="relative mt-1">
+                        <MapPin className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                        {isCustomDistrict ? (
+                          <div className="flex gap-1.5">
+                            <input
+                              type="text"
+                              value={regCustomDistrict}
+                              onChange={(e) => setRegCustomDistrict(e.target.value)}
+                              placeholder="Nhập tên quận/huyện..."
+                              className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-10 pr-3 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 transition"
+                              autoFocus
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setIsCustomDistrict(false)}
+                              className="rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap"
+                            >
+                              Chọn lại
+                            </button>
+                          </div>
+                        ) : (
+                          <select
+                            value={regDistrict}
+                            onChange={(e) => {
+                              if (e.target.value === "__custom__") {
+                                setIsCustomDistrict(true);
+                                setRegCustomDistrict("");
+                              } else {
+                                setRegDistrict(e.target.value);
+                              }
+                            }}
+                            className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-10 pr-8 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 transition cursor-pointer"
+                          >
+                            <option value="">Chọn sau</option>
+                            {currentDistricts.map((d) => (
+                              <option key={d} value={d}>
+                                {d}
+                              </option>
+                            ))}
+                            <option value="__custom__">Khác (Nhập tay...)</option>
+                          </select>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <label className="flex items-start gap-2 rounded-sm border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 p-2.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">

@@ -115,7 +115,7 @@ export async function generateMetadata({ params }: MetadataProps): Promise<Metad
   return {
     title: "Chi tiết kèo cầu lông | Đánh Cầu Lông",
     description:
-      "Xem chi tiết buổi giao lưu cầu lông, danh sách tay vợt, vị trí sân và đặt cọc giữ chỗ an toàn tại danhcaulong.com.",
+      "Xem chi tiết buổi giao lưu cầu lông, danh sách người chơi, vị trí sân và đăng ký tham gia tại danhcaulong.com.",
   };
 }
 
