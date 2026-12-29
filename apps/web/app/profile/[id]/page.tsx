@@ -817,14 +817,14 @@ export default function ProfilePage() {
                     }}
                     className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 cursor-pointer"
                   >
-                    <optgroup label="">
+                    <optgroup label="Thành phố lớn">
                       {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
                         <option key={p.name} value={p.name}>
                           {p.name}
                         </option>
                       ))}
                     </optgroup>
-                    <optgroup label="">
+                    <optgroup label="Tỉnh thành khác">
                       {VIETNAM_PROVINCES.filter((p) => !p.isHot).map((p) => (
                         <option key={p.name} value={p.name}>
                           {p.name}

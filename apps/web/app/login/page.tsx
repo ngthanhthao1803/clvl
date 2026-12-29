@@ -398,20 +398,20 @@ function AuthFormContent() {
                   Tỉnh / Thành phố
                 </label>
                 <div className="relative mt-1">
-                  <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                  <MapPin className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <select
                     value={regCity}
                     onChange={(e) => handleCityChange(e.target.value)}
-                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
+                    className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-8 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
                   >
-                    <optgroup label="">
+                    <optgroup label="Thành phố lớn">
                       {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
                         <option key={p.name} value={p.name}>
                           {p.name}
                         </option>
                       ))}
                     </optgroup>
-                    <optgroup label="">
+                    <optgroup label="Tỉnh thành khác">
                       {VIETNAM_PROVINCES.filter((p) => !p.isHot).map((p) => (
                         <option key={p.name} value={p.name}>
                           {p.name}
@@ -458,7 +458,7 @@ function AuthFormContent() {
                           setRegDistrict(e.target.value);
                         }
                       }}
-                      className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
+                      className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-8 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
                     >
                       {currentDistricts.map((d) => (
                         <option key={d} value={d}>
@@ -514,11 +514,11 @@ function AuthFormContent() {
                   </span>
                 </div>
                 <div className="relative mt-1">
-                  <Trophy className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none" />
+                  <Trophy className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <select
                     value={regSkillLevel}
                     onChange={(e) => setRegSkillLevel(e.target.value)}
-                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
+                    className="w-full appearance-none rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-8 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
                   >
                     {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map((group) => (
                       <optgroup key={group} label={group}>
