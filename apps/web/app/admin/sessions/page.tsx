@@ -133,7 +133,7 @@ export default function AdminSessionsPage() {
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            Giám sát các kèo cầu lông mở, can thiệp hủy kèo vi phạm và giải ngân cọc.
+            Giám sát các kèo cầu lông mở và xử lý kèo vi phạm quy định cộng đồng.
           </p>
         </div>
 
@@ -219,7 +219,7 @@ export default function AdminSessionsPage() {
                 <th className="py-3.5 px-4">Địa điểm</th>
                 <th className="py-3.5 px-4">Thời gian</th>
                 <th className="py-3.5 px-4">Thành viên</th>
-                <th className="py-3.5 px-4">Cọc / Escrow</th>
+                <th className="py-3.5 px-4">Trạng thái P2P</th>
                 <th className="py-3.5 px-4">Trạng thái</th>
                 <th className="py-3.5 px-4 text-right">Hành động</th>
               </tr>

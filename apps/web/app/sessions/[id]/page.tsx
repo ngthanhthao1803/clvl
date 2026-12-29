@@ -186,7 +186,7 @@ export default function SessionDetailsPage() {
       if (session?.depositRequired && !canEdit) {
         setNotice({
           type: "info",
-          text: "Đã đăng ký slot! Vui lòng hoàn tất đặt cọc VietQR để giữ chỗ chính thức.",
+          text: "Đã đăng ký slot! Quét mã VietQR để chuyển khoản cọc trực tiếp cho Chủ kèo (Host).",
         });
         createDepositMutation.mutate();
       } else {
@@ -247,7 +247,7 @@ export default function SessionDetailsPage() {
   const cancelBookingMutation = useMutation({
     mutationFn: async () => {
       const confirmMsg = session?.depositRequired
-        ? `Chính sách hủy: Nếu hủy trước ${session.cancelPolicyHours || 12}h, bạn được HOÀN CỌC 100%. Nếu hủy sát giờ, tiền cọc sẽ bồi thường cho Host và bạn bị trừ 15 điểm uy tín. Bạn có chắc chắn muốn hủy?`
+        ? `Quy ước hủy slot: Nếu hủy trước ${session.cancelPolicyHours || 12}h, bạn có thể nhắn trực tiếp Host để nhận hoàn tiền cọc P2P. Nếu hủy sát giờ, bạn bị trừ 15 điểm uy tín. Bạn có chắc chắn muốn hủy?`
         : "Bạn có chắc chắn muốn hủy đăng ký tham gia buổi chơi này không?";
       const confirmed = window.confirm(confirmMsg);
       if (!confirmed) return;
@@ -264,12 +264,12 @@ export default function SessionDetailsPage() {
       } else if (data?.isFullRefund) {
         setNotice({
           type: "success",
-          text: `Đã hủy slot và HOÀN CỌC 100% (${(data.refundAmount || session?.depositAmount || 0).toLocaleString()}đ).`,
+          text: `Đã hủy slot đúng hạn. Hãy nhắn trực tiếp cho Host trong phòng chat để nhận hoàn khoản cọc ${(data.refundAmount || session?.depositAmount || 0).toLocaleString()}đ.`,
         });
       } else {
         setNotice({
           type: "info",
-          text: "Đã hủy slot. Vì hủy sát giờ, tiền cọc được đền bù cho Host và bạn bị trừ 15 điểm uy tín.",
+          text: "Đã hủy slot sát giờ. Tài khoản của bạn bị trừ 15 điểm uy tín cộng đồng.",
         });
       }
     },
@@ -287,13 +287,16 @@ export default function SessionDetailsPage() {
       sessionQuery.refetch();
       setNotice({
         type: "success",
-        text: res.data?.message || "Giải ngân tiền cọc thành công vào tài khoản!",
+        text:
+          res.data?.data?.message ||
+          res.data?.message ||
+          "Đã xác nhận hoàn tất buổi chơi (+3 điểm uy tín Host)!",
       });
     },
     onError: (err: any) => {
       setNotice({
         type: "error",
-        text: err.response?.data?.message || "Không thể giải ngân lúc này",
+        text: err.response?.data?.message || "Không thể xác nhận hoàn tất lúc này",
       });
     },
   });
@@ -592,7 +595,7 @@ export default function SessionDetailsPage() {
               {session.depositRequired ? (
                 <span className="inline-flex items-center gap-1 rounded-lg bg-teal-600/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Bảo chứng Escrow</span>
+                  <span>Cọc VietQR P2P</span>
                 </span>
               ) : (
                 <span className="rounded-lg bg-black/50 backdrop-blur-md px-2.5 py-1 text-[11px] font-medium text-slate-200 border border-white/10">
@@ -1024,23 +1027,22 @@ export default function SessionDetailsPage() {
             </div>
           </div>
 
-          {/* Escrow Guarantee Card */}
+          {/* Community Cancellation & P2P Policy Card */}
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-xs">
             <div className="flex items-start gap-2.5">
               <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-                  Chính Sách Chống Bùng Kèo (CLVL Escrow)
+                  Quy Ước Tham Gia & Chuyển Khoản Trực Tiếp (VietQR P2P)
                 </h3>
                 {session.depositRequired ? (
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Yêu cầu cọc <strong>{(session.depositAmount || 50000).toLocaleString()}đ</strong>. 
-                    Hủy trước <strong>{session.cancelPolicyHours || 12}h</strong> được hoàn cọc 100%. 
-                    Hủy sát giờ bồi thường cho Host. Nếu gặp kèo ảo, hệ thống hoàn tiền 100%.
+                    Chủ kèo yêu cầu cọc <strong>{(session.depositAmount || 50000).toLocaleString()}đ</strong> qua mã VietQR chuyển khoản trực tiếp vào tài khoản của Host.
+                    Hủy trước <strong>{session.cancelPolicyHours || 12}h</strong> hãy nhắn trực tiếp Host để hoàn tiền. Nền tảng chỉ tạo mã QR hỗ trợ, không giữ tiền hộ.
                   </p>
                 ) : (
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Kèo không yêu cầu cọc. Thanh toán tiền sân trực tiếp cho Host. 
+                    Kèo không yêu cầu cọc trước. Thanh toán tiền sân trực tiếp cho Host tại sân.
                     Nếu bận, vui lòng hủy trước {session.cancelPolicyHours || 12}h để nhường chỗ cho bạn khác.
                   </p>
                 )}
@@ -1350,8 +1352,8 @@ export default function SessionDetailsPage() {
                       <Clock className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                       <span>
                         Bạn đã đăng ký slot tạm thời. Hãy bấm{" "}
-                        <strong>Đặt cọc VietQR</strong> bên dưới để hệ thống duyệt vào
-                        thẳng danh sách chính thức!
+                        <strong>Chuyển khoản cọc VietQR cho Host</strong> rồi chờ
+                        Chủ kèo xác nhận duyệt slot chính thức nhé!
                       </span>
                     </div>
                   ) : (
@@ -1408,7 +1410,7 @@ export default function SessionDetailsPage() {
                       className="w-full rounded-xl border border-emerald-300 bg-emerald-50 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition flex items-center justify-center gap-1.5"
                     >
                       <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                      <span>Xem biên lai cọc Escrow</span>
+                      <span>Xem xác nhận cọc P2P</span>
                     </button>
                   )}
 
@@ -1459,7 +1461,7 @@ export default function SessionDetailsPage() {
 
             <p className="text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-100 flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-              <span>Bảo vệ bởi CLVL Escrow • Hoàn tiền 100% nếu có khiếu nại</span>
+              <span>Giao dịch P2P trực tiếp Host ↔ Người chơi · Nền tảng không thu giữ tiền</span>
             </p>
           </div>
 
@@ -1494,31 +1496,34 @@ export default function SessionDetailsPage() {
                 </div>
               </div>
 
-              {/* Escrow Payout Box */}
+              {/* Session Completion & P2P Summary Box */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1">
                   <Wallet className="h-3.5 w-3.5 text-emerald-600" />
-                  Quỹ cọc đang giữ:
+                  Tổng cọc P2P đã xác nhận:
                 </span>
                 <div className="text-base font-black text-emerald-600 mt-0.5">
                   {(session.totalEscrowHeld || 0).toLocaleString("vi-VN")} đ
                 </div>
+                <p className="text-[10.5px] text-slate-500 mt-0.5">
+                  Tiền cọc được người chơi chuyển thẳng vào STK ngân hàng của bạn.
+                </p>
                 <button
                   type="button"
                   onClick={() => setIsPayoutModalOpen(true)}
                   disabled={
                     releasePayoutMutation.isPending ||
+                    session.status === "completed" ||
                     session.escrowStatus === "paid_out" ||
-                    session.totalEscrowHeld === 0 ||
                     session.escrowStatus === "disputed"
                   }
                   className="mt-2 w-full rounded-lg bg-emerald-600 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition active:scale-95 disabled:opacity-50"
                 >
-                  {session.escrowStatus === "paid_out"
-                    ? "✓ Đã giải ngân"
+                  {session.status === "completed" || session.escrowStatus === "paid_out"
+                    ? "✓ Đã hoàn tất buổi chơi"
                     : session.escrowStatus === "disputed"
-                      ? "Đang khiếu nại"
-                      : "Giải ngân về STK"}
+                      ? "Đang có báo cáo vi phạm"
+                      : "Đánh dấu hoàn tất buổi chơi"}
                 </button>
               </div>
 
@@ -1526,7 +1531,7 @@ export default function SessionDetailsPage() {
               {(session.players || []).filter((p: any) => p.status === "pending").length > 0 && (
                 <div className="pt-1">
                   <span className="text-xs font-bold text-slate-800">
-                    Yêu cầu chờ duyệt ({(session.players || []).filter((p: any) => p.status === "pending").length})
+                    Chờ kiểm tra cọc & duyệt ({(session.players || []).filter((p: any) => p.status === "pending").length})
                   </span>
                   <div className="mt-1.5 space-y-1.5">
                     {(session.players || [])
@@ -1538,7 +1543,10 @@ export default function SessionDetailsPage() {
                         >
                           <div>
                             <p className="font-bold text-slate-900">{p.user?.name ?? "Người chơi"}</p>
-                            <p className="text-[10px] text-slate-500">Trình: {p.user?.skillLevel || "TB"}</p>
+                            <p className="text-[10px] text-slate-500">
+                              Trình: {p.user?.skillLevel || "TB"}
+                              {session.depositRequired ? " · Kiểm tra STK trước khi duyệt" : ""}
+                            </p>
                           </div>
                           <div className="flex items-center gap-1">
                             <button
@@ -1550,7 +1558,7 @@ export default function SessionDetailsPage() {
                               }
                               className="rounded bg-emerald-500 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-600"
                             >
-                              Duyệt
+                              {session.depositRequired ? "Đã nhận & Duyệt" : "Duyệt"}
                             </button>
                             <button
                               onClick={() =>
@@ -1664,9 +1672,19 @@ export default function SessionDetailsPage() {
         isOpen={isPaymentModalOpen}
         onClose={() => setIsPaymentModalOpen(false)}
         orderData={paymentOrderData}
-        onConfirmPayment={async (orderCode) => {
-          await paymentsApi.confirmPayment(orderCode);
-          triggerConfetti();
+        onConfirmPayment={async (orderCode, extra) => {
+          const res = await paymentsApi.confirmPayment(orderCode, extra);
+          const awaiting = res.data?.data?.awaitingHostConfirm;
+          if (!awaiting) {
+            triggerConfetti();
+          } else {
+            setNotice({
+              type: "info",
+              text:
+                res.data?.data?.message ||
+                "Đã báo Chủ kèo kiểm tra chuyển khoản và duyệt slot cho bạn!",
+            });
+          }
           sessionQuery.refetch();
         }}
       />

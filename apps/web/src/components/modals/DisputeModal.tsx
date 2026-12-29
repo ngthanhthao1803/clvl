@@ -69,7 +69,7 @@ export function DisputeModal({
         <div className="flex items-center gap-2 text-rose-600">
           <ShieldAlert className="h-6 w-6" />
           <span className="text-xs font-bold uppercase tracking-wider">
-            Khiếu Nại & Bảo Vệ Người Chơi
+            Báo Cáo Vi Phạm Cộng Đồng
           </span>
         </div>
 
@@ -80,10 +80,11 @@ export function DisputeModal({
           Buổi chơi: <strong>{sessionTitle}</strong>
         </p>
 
-        <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
-          <strong>Cơ chế bảo vệ ký quỹ:</strong> Khi bạn gửi báo cáo, toàn bộ quỹ
-          tiền cọc sẽ <strong>lập tức bị đóng băng</strong>. Host sẽ không thể rút
-          tiền cho tới khi ban quản trị xác minh sự việc và hoàn tiền cho bạn.
+        <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+          <strong>Cơ chế xử lý uy tín:</strong> Báo cáo của bạn giúp quản trị viên
+          xác minh, trừ điểm uy tín hoặc khóa các tài khoản đăng kèo ảo/vi phạm.
+          Lưu ý: Mọi giao dịch chuyển khoản cọc là trực tiếp (P2P) giữa người chơi
+          và Chủ kèo, nền tảng không thu giữ tiền trung gian.
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
@@ -133,7 +134,7 @@ export function DisputeModal({
           {success ? (
             <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-sm font-semibold text-white">
               <CheckCircle2 className="h-5 w-5" />
-              <span>Đã tiếp nhận! Quỹ cọc đã được phong tỏa.</span>
+              <span>Đã tiếp nhận báo cáo vi phạm!</span>
             </div>
           ) : (
             <div className="flex gap-3 pt-2">
@@ -149,7 +150,7 @@ export function DisputeModal({
                 disabled={isSubmitting || !reason.trim()}
                 className="flex-[2] rounded-2xl bg-rose-600 py-2.5 text-xs font-semibold text-white shadow-md shadow-rose-600/20 hover:bg-rose-700 disabled:opacity-50"
               >
-                {isSubmitting ? "Đang gửi báo cáo..." : "Gửi báo cáo & Phong tỏa"}
+                {isSubmitting ? "Đang gửi báo cáo..." : "Gửi báo cáo vi phạm"}
               </button>
             </div>
           )}

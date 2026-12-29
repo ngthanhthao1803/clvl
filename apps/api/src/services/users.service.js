@@ -119,15 +119,41 @@ export async function listPlayers(filters = {}) {
 }
 
 export async function deactivateMe(userId) {
-  const user = await User.findOneAndUpdate(
-    { _id: userId, isActive: true },
-    { $set: { isActive: false, deletedAt: new Date() } },
-    { new: true },
-  );
-
-  if (!user) {
+  const existing = await User.findOne({ _id: userId, isActive: true });
+  if (!existing) {
     throw new AppError("User not found", 404);
   }
+
+  // Ẩn danh hóa và xóa sạch dữ liệu cá nhân theo quyền xóa dữ liệu (Luật 91/2025/QH15)
+  const anonymizedEmail = `deleted_${existing._id.toString()}_${Date.now()}@deleted.local`;
+
+  const user = await User.findByIdAndUpdate(
+    existing._id,
+    {
+      $set: {
+        isActive: false,
+        deletedAt: new Date(),
+        name: "Người dùng đã xóa tài khoản",
+        email: anonymizedEmail,
+        phone: "",
+        avatar: "",
+        bio: "",
+        district: "",
+        playSchedule: [],
+        bankAccount: {
+          bankId: "",
+          bankName: "",
+          accountNumber: "",
+          accountHolder: "",
+        },
+      },
+      $unset: {
+        firebaseUid: 1,
+        password: 1,
+      },
+    },
+    { new: true },
+  );
 
   return user;
 }

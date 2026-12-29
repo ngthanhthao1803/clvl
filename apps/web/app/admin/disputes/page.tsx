@@ -80,8 +80,8 @@ export default function AdminDisputesPage() {
     setActionType(action);
     setResolutionNote(
       action === "refund"
-        ? "Quản trị viên đã xem xét bằng chứng và chấp thuận hoàn trả tiền cọc cho người chơi."
-        : "Quản trị viên bác bỏ khiếu nại do không đủ chứng cứ vi phạm. Mở khóa giải ngân cho Host.",
+        ? "Quản trị viên xác nhận vi phạm, ghi nhận trừ điểm uy tín Host và khuyến nghị các bên giải quyết hoàn tiền P2P."
+        : "Quản trị viên đóng báo cáo do chưa đủ căn cứ vi phạm.",
     );
   };
 
@@ -108,7 +108,7 @@ export default function AdminDisputesPage() {
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            Xem xét chứng cứ, giải quyết hoàn cọc cho người chơi hoặc giải ngân cho Host.
+            Xem xét báo cáo vi phạm buổi chơi để đánh giá điểm uy tín cộng đồng (giao dịch P2P diễn ra trực tiếp giữa các thành viên).
           </p>
         </div>
 
@@ -164,7 +164,7 @@ export default function AdminDisputesPage() {
           <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-12 text-center text-slate-500 text-xs flex flex-col items-center gap-2">
             <CheckCircle className="h-8 w-8 text-emerald-500" />
             <p className="font-bold text-slate-300">Không có khiếu nại nào cần xử lý!</p>
-            <p className="text-slate-500">Mọi buổi chơi và cọc ký quỹ đều đang vận hành thuận lợi.</p>
+            <p className="text-slate-500">Mọi buổi chơi đều đang vận hành ổn định.</p>
           </div>
         ) : (
           disputes.map((d: any) => {
@@ -297,8 +297,8 @@ export default function AdminDisputesPage() {
             <form onSubmit={handleConfirmResolve} className="space-y-4 text-xs">
               <p className="text-slate-300 leading-relaxed">
                 {actionType === "refund"
-                  ? "Hệ thống sẽ chuyển trạng thái khiếu nại thành ĐÃ GIẢI QUYẾT, hoàn trả tiền cọc cho người chơi và thu hồi cọc buổi đấu."
-                  : "Hệ thống sẽ bác bỏ khiếu nại và mở khóa quyền rút tiền (Giải ngân cọc) cho Host."}
+                  ? "Hệ thống sẽ xác nhận báo cáo vi phạm và cập nhật trạng thái xử lý uy tín cho buổi chơi."
+                  : "Hệ thống sẽ đóng báo cáo và khôi phục trạng thái bình thường cho buổi chơi."}
               </p>
 
               <div>

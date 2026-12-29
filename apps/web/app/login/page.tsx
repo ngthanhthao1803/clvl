@@ -63,6 +63,7 @@ function AuthFormContent() {
   const [regDistrict, setRegDistrict] = useState("Quận 10");
   const [isCustomDistrict, setIsCustomDistrict] = useState(false);
   const [regCustomDistrict, setRegCustomDistrict] = useState("");
+  const [agreedPolicies, setAgreedPolicies] = useState(true);
 
   const currentDistricts = getDistricts(regCity);
 
@@ -157,6 +158,13 @@ function AuthFormContent() {
 
     if (regPassword.length < 6) {
       setErrorMsg("Mật khẩu phải có ít nhất 6 ký tự.");
+      return;
+    }
+
+    if (!agreedPolicies) {
+      setErrorMsg(
+        "Vui lòng đồng ý với Điều khoản sử dụng và Chính sách bảo mật trước khi tạo tài khoản.",
+      );
       return;
     }
 
@@ -577,9 +585,37 @@ function AuthFormContent() {
               </div>
             </div>
 
+            <label className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-[11px] text-slate-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={agreedPolicies}
+                onChange={(e) => setAgreedPolicies(e.target.checked)}
+                className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              />
+              <span className="leading-relaxed">
+                Tôi đồng ý với{" "}
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  className="font-bold text-emerald-700 hover:underline"
+                >
+                  Điều khoản sử dụng
+                </Link>{" "}
+                và{" "}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  className="font-bold text-emerald-700 hover:underline"
+                >
+                  Chính sách bảo mật dữ liệu cá nhân
+                </Link>{" "}
+                của CLVL.
+              </span>
+            </label>
+
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !agreedPolicies}
               className="w-full flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-xs font-bold text-white shadow-md shadow-emerald-500/10 hover:bg-emerald-600 transition disabled:opacity-50 mt-1"
             >
               {loading ? (
@@ -610,9 +646,16 @@ function AuthFormContent() {
       </div>
 
       {/* Footer Disclaimer */}
-      <p className="mt-6 text-center text-[11px] text-slate-400">
-        Bằng việc tiếp tục, bạn đồng ý với Quy chế hoạt động và Chính sách ký quỹ
-        chống bùng kèo của CLVL.
+      <p className="mt-6 text-center text-[11px] text-slate-400 leading-relaxed">
+        Bằng việc tiếp tục, bạn đồng ý với{" "}
+        <Link href="/terms" className="font-semibold text-slate-600 hover:text-emerald-700 underline">
+          Điều khoản sử dụng
+        </Link>{" "}
+        và{" "}
+        <Link href="/privacy" className="font-semibold text-slate-600 hover:text-emerald-700 underline">
+          Chính sách bảo mật
+        </Link>{" "}
+        của cộng đồng CLVL.
       </p>
     </div>
   );

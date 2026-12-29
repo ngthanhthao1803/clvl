@@ -5,13 +5,6 @@ import { Dispute } from "../models/Dispute.js";
 import { AppError } from "../utils/AppError.js";
 import { socketEvents } from "../utils/socketEvents.js";
 import { createNotification } from "./notifications.service.js";
-import { env } from "../config/env.js";
-import {
-  createPayOSPaymentLink,
-  getPayOSPaymentStatus,
-  isPayOSEnabled,
-  verifyPayOSWebhook,
-} from "./payos.service.js";
 
 const POPULAR_BANKS = [
   { bin: "970426", shortName: "MSB", name: "Ngân hàng Hàng Hải (MSB)", code: "MSB" },
@@ -35,6 +28,39 @@ export function getBanksList() {
   return POPULAR_BANKS;
 }
 
+function resolveBankBin(bankAccount = {}) {
+  const idRaw = String(bankAccount.bankId || "").trim().toLowerCase();
+  const nameRaw = String(bankAccount.bankName || "").trim().toLowerCase();
+
+  const match = POPULAR_BANKS.find(
+    (b) =>
+      b.bin === bankAccount.bankId ||
+      b.code.toLowerCase() === idRaw ||
+      b.shortName.toLowerCase() === idRaw ||
+      nameRaw.includes(b.shortName.toLowerCase()) ||
+      nameRaw.includes(b.code.toLowerCase()),
+  );
+
+  return {
+    bin: match?.bin || ( /^\d{6}$/.test(idRaw) ? idRaw : "970422" ),
+    bankName: bankAccount.bankName || match?.name || "Ngân hàng thụ hưởng",
+  };
+}
+
+function normalizeAccountHolder(raw) {
+  return String(raw || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toUpperCase()
+    .trim();
+}
+
+/**
+ * Tạo thông tin mã VietQR P2P chuyển khoản TRỰC TIẾP tới tài khoản ngân hàng của Host.
+ * Nền tảng chỉ hỗ trợ sinh mã QR tiện lợi, không thu hộ và không giữ tiền trung gian.
+ */
 export async function createDepositOrder({ sessionId, userId }) {
   const session = await Session.findById(sessionId).populate("host");
   if (!session) {
@@ -59,22 +85,25 @@ export async function createDepositOrder({ sessionId, userId }) {
     (p) => p.user.toString() === uidStr && p.status !== "left",
   );
   if (!participant) {
-    throw new AppError("Bạn cần đăng ký tham gia buổi chơi trước khi đặt cọc", 400);
+    throw new AppError("Bạn cần đăng ký tham gia buổi chơi trước khi tạo mã chuyển khoản", 400);
   }
 
   if (
     participant.paymentStatus === "escrow_held" ||
     participant.paymentStatus === "paid"
   ) {
-    throw new AppError("Bạn đã hoàn tất đặt cọc cho buổi chơi này", 400);
+    throw new AppError("Host đã xác nhận khoản cọc của bạn cho buổi chơi này", 400);
   }
 
   const isFemale = user.gender === "female";
-  const userPrice = session.hasGenderPricing && isFemale
-    ? (session.priceFemale !== undefined ? session.priceFemale : session.price || 0)
-    : (session.price || 0);
+  const userPrice =
+    session.hasGenderPricing && isFemale
+      ? session.priceFemale !== undefined
+        ? session.priceFemale
+        : session.price || 0
+      : session.price || 0;
 
-  // If session has gender pricing and female is free (0đ)
+  // Miễn phí nếu vé Nữ = 0đ
   if (session.hasGenderPricing && isFemale && userPrice === 0) {
     participant.paymentStatus = "paid";
     participant.paidAmount = 0;
@@ -100,6 +129,7 @@ export async function createDepositOrder({ sessionId, userId }) {
       orderCode: `FREE-${Date.now().toString().slice(-6)}`,
       amount: 0,
       isFree: true,
+      mode: "p2p_direct",
       transferContent: "Miễn phí vé Nữ",
       qrCodeUrl: "",
       checkoutUrl: "",
@@ -107,9 +137,23 @@ export async function createDepositOrder({ sessionId, userId }) {
       cancelPolicyHours: session.cancelPolicyHours || 12,
       metadata: {
         isFree: true,
-        reason: "Miễn phí thành viên Nữ theo chính sách kèo đấu",
+        reason: "Miễn phí thành viên Nữ theo chính sách buổi chơi",
       },
     };
+  }
+
+  // Bắt buộc dùng tài khoản ngân hàng của chính Host (P2P trực tiếp)
+  const hostUser =
+    session.host && typeof session.host === "object"
+      ? session.host
+      : await User.findById(session.host);
+
+  const hostBank = hostUser?.bankAccount;
+  if (!hostBank?.accountNumber?.trim()) {
+    throw new AppError(
+      "Chủ kèo (Host) chưa cập nhật số tài khoản ngân hàng nhận cọc trực tiếp. Vui lòng nhắn tin cho Host trong phòng chat hoặc thanh toán trực tiếp tại sân.",
+      400,
+    );
   }
 
   let amount =
@@ -119,109 +163,92 @@ export async function createDepositOrder({ sessionId, userId }) {
         ? Math.min(userPrice, 50000)
         : 50000;
 
-  // Deposit amount shouldn't exceed user ticket price if ticket price > 0
   if (userPrice > 0 && amount > userPrice) {
     amount = userPrice;
   }
 
-  // Generate unique numeric order code (safe integer for PayOS compatibility)
+  // Tái sử dụng đơn pending chưa hoàn tất nếu có (tránh tạo rác nhiều mã trùng)
+  const existingPending = await Payment.findOne({
+    session: session._id,
+    payer: user._id,
+    status: "pending",
+    paymentMethod: "vietqr_p2p",
+  }).sort({ createdAt: -1 });
+
+  const { bin: hostBankBin, bankName: resolvedBankName } = resolveBankBin(hostBank);
+  const hostAccountNo = hostBank.accountNumber.trim();
+  const hostAccountHolder = hostBank.accountHolder?.trim() || hostUser.name || "CHU KEO";
+  const qrAccountName = normalizeAccountHolder(hostAccountHolder);
+
+  const bankInfo = {
+    bankName: resolvedBankName,
+    accountNumber: hostAccountNo,
+    accountHolder: hostAccountHolder,
+    bin: hostBankBin,
+  };
+
+  if (existingPending && existingPending.amount === amount) {
+    const refreshedQr = `https://img.vietqr.io/image/${hostBankBin}-${encodeURIComponent(
+      hostAccountNo,
+    )}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(
+      existingPending.transferContent,
+    )}&accountName=${encodeURIComponent(qrAccountName)}`;
+
+    existingPending.qrCodeUrl = refreshedQr;
+    await existingPending.save();
+
+    return {
+      payment: existingPending,
+      orderCode: existingPending.orderCode,
+      amount,
+      mode: "p2p_direct",
+      transferContent: existingPending.transferContent,
+      qrCodeUrl: refreshedQr,
+      checkoutUrl: "",
+      bankInfo,
+      hostName: hostUser.name || "Chủ kèo",
+      cancelPolicyHours: session.cancelPolicyHours || 12,
+      playerReportedPaid: Boolean(existingPending.metadata?.playerReportedPaidAt),
+    };
+  }
+
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
   const numericCode = Number(`${Date.now().toString().slice(-6)}${randomSuffix}`);
   const orderCode = String(numericCode);
   const transferContent = `CLVL ${orderCode}`;
 
-  let qrCodeUrl = "";
-  let bankInfo = null;
-  let checkoutUrl = "";
-  let gateway = "vietqr_escrow";
-  let metadata = {
-    sessionTitle: session.title,
-    cancelPolicyHours: session.cancelPolicyHours || 12,
-  };
-
-  // Try creating PayOS payment link if enabled (hides personal identity)
-  if (isPayOSEnabled()) {
-    try {
-      const returnUrl = `${env.clientOrigin}/sessions/${session.slug || session._id}`;
-      const cancelUrl = returnUrl;
-      const payosRes = await createPayOSPaymentLink({
-        orderCode: numericCode,
-        amount,
-        description: transferContent,
-        returnUrl,
-        cancelUrl,
-      });
-
-      gateway = "PayOS";
-      checkoutUrl = payosRes.checkoutUrl || "";
-      qrCodeUrl = `https://img.vietqr.io/image/${payosRes.bin}-${payosRes.accountNumber}-compact2.png?amount=${payosRes.amount}&addInfo=${encodeURIComponent(
-        payosRes.description,
-      )}&accountName=${encodeURIComponent(payosRes.accountName)}`;
-
-      bankInfo = {
-        bankName: "Ngân hàng TMCP Hàng Hải (MSB - Cổng PayOS)",
-        accountNumber: payosRes.accountNumber,
-        accountHolder: payosRes.accountName,
-        bin: payosRes.bin,
-      };
-
-      metadata = {
-        ...metadata,
-        payosPaymentLinkId: payosRes.paymentLinkId,
-        checkoutUrl: payosRes.checkoutUrl,
-        rawQrCode: payosRes.qrCode,
-        payosOrderCode: numericCode,
-      };
-    } catch (payosError) {
-      console.error(
-        "Lỗi tạo link PayOS, tự động chuyển về VietQR dự phòng:",
-        payosError.message,
-      );
-    }
-  }
-
-  // Fallback to direct MSB VietQR if PayOS is inactive or fails
-  if (!bankInfo) {
-    const escrowBankBin = env.escrowBankBin || "970426";
-    const escrowAccountNo = env.escrowAccountNo || "04201015822962";
-    const escrowAccountName = env.escrowAccountName || "HOÀNG HỮU TOÀN";
-    const escrowBankName = env.escrowBankName || "MSB (Ngân hàng Hàng Hải)";
-
-    const qrAccountName = escrowAccountName
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d")
-      .replace(/Đ/g, "D")
-      .toUpperCase();
-
-    qrCodeUrl = `https://img.vietqr.io/image/${escrowBankBin}-${escrowAccountNo}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(
-      transferContent,
-    )}&accountName=${encodeURIComponent(qrAccountName)}`;
-
-    bankInfo = {
-      bankName: escrowBankName,
-      accountNumber: escrowAccountNo,
-      accountHolder: escrowAccountName,
-      bin: escrowBankBin,
-    };
-  }
+  const qrCodeUrl = `https://img.vietqr.io/image/${hostBankBin}-${encodeURIComponent(
+    hostAccountNo,
+  )}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(
+    transferContent,
+  )}&accountName=${encodeURIComponent(qrAccountName)}`;
 
   const payment = await Payment.create({
     orderCode,
     session: session._id,
     payer: user._id,
-    receiver: session.host._id,
+    receiver: hostUser._id,
     amount,
     type: "deposit",
-    paymentMethod: "vietqr_escrow",
-    gateway,
+    paymentMethod: "vietqr_p2p",
+    gateway: "vietqr_p2p",
     status: "pending",
-    transferContent: metadata.payosOrderCode ? `CLVL ${orderCode}` : transferContent,
+    transferContent,
     qrCodeUrl,
-    metadata,
+    payoutBankInfo: {
+      bankId: hostBank.bankId || hostBankBin,
+      bankName: resolvedBankName,
+      accountNumber: hostAccountNo,
+      accountHolder: hostAccountHolder,
+    },
+    metadata: {
+      mode: "p2p_direct",
+      sessionTitle: session.title,
+      cancelPolicyHours: session.cancelPolicyHours || 12,
+      hostName: hostUser.name || "Chủ kèo",
+    },
   });
 
-  // Mark player payment status as pending
   participant.paymentStatus = "pending";
   await session.save();
 
@@ -229,14 +256,22 @@ export async function createDepositOrder({ sessionId, userId }) {
     payment,
     orderCode,
     amount,
-    transferContent: payment.transferContent,
+    mode: "p2p_direct",
+    transferContent,
     qrCodeUrl,
-    checkoutUrl,
+    checkoutUrl: "",
     bankInfo,
+    hostName: hostUser.name || "Chủ kèo",
     cancelPolicyHours: session.cancelPolicyHours || 12,
+    playerReportedPaid: false,
   };
 }
 
+/**
+ * Xác nhận chuyển khoản P2P:
+ * - Nếu Người chơi (payer) gọi: Ghi nhận đã báo chuyển khoản và gửi thông báo để Host tự kiểm tra STK ngân hàng & duyệt slot.
+ * - Nếu Chủ kèo (receiver) gọi: Host xác nhận đã nhận tiền trực tiếp vào STK của mình và duyệt slot chính thức.
+ */
 export async function confirmEscrowPayment({
   orderCode,
   userId,
@@ -246,105 +281,126 @@ export async function confirmEscrowPayment({
 }) {
   const payment = await Payment.findOne({ orderCode });
   if (!payment) {
-    throw new AppError("Không tìm thấy đơn thanh toán", 404);
+    throw new AppError("Không tìm thấy mã chuyển khoản", 404);
   }
 
-  if (userId && payment.payer.toString() !== userId) {
-    throw new AppError("Bạn không có quyền xác nhận đơn này", 403);
+  const uidStr = userId ? String(userId) : "";
+  const isPayer = Boolean(uidStr && payment.payer.toString() === uidStr);
+  const isHost = Boolean(uidStr && payment.receiver.toString() === uidStr);
+
+  if (userId && !isPayer && !isHost) {
+    throw new AppError("Bạn không có quyền thao tác với giao dịch này", 403);
   }
 
-  if (payment.status === "escrow_held" || payment.status === "completed") {
-    return { success: true, payment, message: "Đơn đã được xác nhận trước đó" };
+  if (payment.status === "completed" || payment.status === "escrow_held") {
+    return {
+      success: true,
+      awaitingHostConfirm: false,
+      payment,
+      message: "Khoản chuyển khoản đã được Host xác nhận trước đó",
+    };
   }
 
-  // Chống gian lận: Nếu người dùng tự bấm xác nhận, hệ thống BẮT BUỘC phải tra soát với PayOS / Ngân hàng
-  // Tuyệt đối không cho phép tự đánh dấu đã cọc khi chưa thực nhận được tiền!
-  if (userId) {
-    if (isPayOSEnabled() || payment.gateway === "PayOS") {
-      const payosStatus = await getPayOSPaymentStatus(payment.orderCode);
-      if (!payosStatus || payosStatus.status !== "PAID") {
-        throw new AppError(
-          "Hệ thống chưa ghi nhận tiền chuyển khoản cho đơn hàng này. Nếu bạn vừa chuyển trên App ngân hàng, vui lòng đợi 5-10 giây để hệ thống đối soát hoặc kiểm tra lại nội dung chuyển khoản!",
-          400,
-        );
-      }
-      if (payosStatus.transactions?.[0]?.reference) {
-        bankTransactionId = String(payosStatus.transactions[0].reference);
-      }
-    } else {
-      throw new AppError(
-        "Hệ thống đang đối soát giao dịch ngân hàng. Vui lòng đợi ngân hàng ghi nhận tiền.",
-        400,
-      );
+  const session = await Session.findById(payment.session);
+  if (!session) {
+    throw new AppError("Không tìm thấy buổi chơi", 404);
+  }
+
+  // Nhánh 1: Người chơi báo đã chuyển khoản trực tiếp sang STK của Host
+  if (isPayer && !isHost) {
+    if (proofImage) payment.proofImage = proofImage;
+    if (bankTransactionId) payment.bankTransactionId = bankTransactionId;
+    payment.metadata = {
+      ...(payment.metadata || {}),
+      playerReportedPaidAt: new Date().toISOString(),
+      ...(bankTransactionId ? { reportedBankRef: bankTransactionId } : {}),
+    };
+    await payment.save();
+
+    const payerUser = await User.findById(payment.payer).select("name").lean();
+    const payerName = payerUser?.name || "Một thành viên";
+
+    await createNotification({
+      recipient: session.host,
+      actor: payment.payer,
+      type: "session_join_request",
+      title: "Thành viên báo đã chuyển khoản cọc trực tiếp",
+      message: `${payerName} báo đã chuyển ${payment.amount.toLocaleString()}đ (nội dung ${payment.transferContent}${bankTransactionId ? `, mã GD ${bankTransactionId}` : ""}) thẳng vào tài khoản của bạn cho buổi "${session.title}". Hãy kiểm tra app ngân hàng và bấm Duyệt để chốt slot!`,
+      session: session._id,
+    });
+
+    if (io) {
+      io.to(`session:${session._id}`).emit(socketEvents.sessionUpdated, {
+        sessionId: session._id,
+        action: "p2p_payment_reported",
+      });
     }
+
+    return {
+      success: true,
+      awaitingHostConfirm: true,
+      payment,
+      message:
+        "Đã gửi thông báo tới Chủ kèo (Host). Vui lòng chờ Host kiểm tra tài khoản ngân hàng của mình và xác nhận duyệt slot!",
+    };
   }
 
-  payment.status = "escrow_held";
+  // Nhánh 2: Host xác nhận đã thực nhận tiền trong tài khoản ngân hàng của Host
+  payment.status = "completed";
   payment.paidAt = new Date();
+  payment.escrowReleasedAt = new Date();
   if (proofImage) payment.proofImage = proofImage;
   if (bankTransactionId) payment.bankTransactionId = bankTransactionId;
   await payment.save();
 
-  const session = await Session.findById(payment.session);
-  if (session) {
-    const participant = session.players.find(
-      (p) => p.user.toString() === payment.payer.toString(),
-    );
-    if (participant) {
-      participant.paymentStatus = "escrow_held";
-      participant.paidAmount = payment.amount;
-      // Auto promote pending player to joined upon deposit
-      if (participant.status === "pending") {
-        participant.status = "joined";
-        session.currentPlayersCount = (session.currentPlayersCount || 0) + 1;
-        if (session.currentPlayersCount >= session.maxPlayers) {
-          session.status = "full";
-        }
+  const participant = session.players.find(
+    (p) => p.user.toString() === payment.payer.toString() && p.status !== "left",
+  );
+  if (participant) {
+    participant.paymentStatus = "paid";
+    participant.paidAmount = payment.amount;
+    if (participant.status === "pending") {
+      participant.status = "joined";
+      session.currentPlayersCount = (session.currentPlayersCount || 0) + 1;
+      if (session.currentPlayersCount >= session.maxPlayers) {
+        session.status = "full";
       }
-    }
-
-    session.totalEscrowHeld = (session.totalEscrowHeld || 0) + payment.amount;
-    if (session.escrowStatus === "none") {
-      session.escrowStatus = "holding";
-    }
-    await session.save();
-
-    // Notify player
-    await createNotification({
-      recipient: payment.payer,
-      type: "system",
-      title: "Đặt cọc giữ chỗ thành công!",
-      message: `Bạn đã cọc ${payment.amount.toLocaleString()}đ cho buổi chơi "${session.title}". Tiền được bảo vệ bởi CLVL Escrow.`,
-      session: session._id,
-    });
-
-    // Notify host
-    await createNotification({
-      recipient: session.host,
-      actor: payment.payer,
-      type: "session_joined",
-      title: "Thành viên đã đặt cọc giữ chỗ",
-      message: `Một người chơi đã đặt cọc ${payment.amount.toLocaleString()}đ cho "${session.title}".`,
-      session: session._id,
-    });
-
-    // Socket real-time broadcast
-    if (io) {
-      io.to(`session:${session._id}`).emit(socketEvents.paymentUpdated, {
-        orderCode: payment.orderCode,
-        sessionId: session._id,
-        payerId: payment.payer,
-        status: "escrow_held",
-        amount: payment.amount,
-      });
-      io.to(`session:${session._id}`).emit(socketEvents.sessionUpdated, {
-        sessionId: session._id,
-        action: "payment_confirmed",
-      });
     }
   }
 
-  return { success: true, payment, session };
+  session.totalEscrowHeld = (session.totalEscrowHeld || 0) + payment.amount;
+  await session.save();
+
+  await createNotification({
+    recipient: payment.payer,
+    actor: session.host,
+    type: "session_join_approved",
+    title: "Chủ kèo đã xác nhận nhận tiền cọc!",
+    message: `Host đã xác nhận nhận được khoản chuyển khoản ${payment.amount.toLocaleString()}đ của bạn cho buổi "${session.title}". Slot của bạn đã được chốt chính thức!`,
+    session: session._id,
+  });
+
+  if (io) {
+    io.to(`session:${session._id}`).emit(socketEvents.paymentUpdated, {
+      orderCode: payment.orderCode,
+      sessionId: session._id,
+      payerId: payment.payer,
+      status: "completed",
+      amount: payment.amount,
+    });
+    io.to(`session:${session._id}`).emit(socketEvents.sessionUpdated, {
+      sessionId: session._id,
+      action: "payment_confirmed",
+    });
+  }
+
+  return {
+    success: true,
+    awaitingHostConfirm: false,
+    payment,
+    session,
+    message: "Đã xác nhận nhận tiền cọc và duyệt slot cho thành viên!",
+  };
 }
 
 export async function cancelBookingWithRefund({ sessionId, userId, reason = "" }) {
@@ -373,41 +429,53 @@ export async function cancelBookingWithRefund({ sessionId, userId, reason = "" }
   const payment = await Payment.findOne({
     session: session._id,
     payer: userId,
-    status: "escrow_held",
-  });
+    status: { $in: ["escrow_held", "completed", "pending"] },
+  }).sort({ createdAt: -1 });
+
+  const wasPaid =
+    participant.paymentStatus === "paid" ||
+    participant.paymentStatus === "escrow_held" ||
+    payment?.status === "completed" ||
+    payment?.status === "escrow_held";
 
   const wasJoined = participant.status === "joined";
-  const wasConfirmed =
-    wasJoined || Boolean(payment) || participant.paymentStatus === "paid";
+  const wasConfirmed = wasJoined || wasPaid;
 
-  // Players who were still "pending" and hadn't deposited/confirmed are never penalized
   const isEligibleForFullRefund = !wasConfirmed || diffHours >= policyHours;
 
   if (isEligibleForFullRefund) {
-    if (payment) {
+    if (payment && wasPaid) {
       payment.status = "refunded";
       payment.refundedAt = new Date();
-      payment.refundReason = reason || `Hủy trước ${policyHours}h (Đạt điều kiện hoàn 100%)`;
+      payment.refundReason =
+        reason || `Hủy trước ${policyHours}h (Đủ điều kiện đề nghị Host hoàn cọc P2P)`;
       await payment.save();
-      session.totalEscrowHeld = Math.max(0, (session.totalEscrowHeld || 0) - payment.amount);
+      session.totalEscrowHeld = Math.max(
+        0,
+        (session.totalEscrowHeld || 0) - payment.amount,
+      );
       participant.paymentStatus = "refunded";
 
       await createNotification({
         recipient: userId,
         type: "system",
-        title: "Hủy slot thành công (Hoàn cọc 100%)",
-        message: `Bạn đã hủy trước thời hạn quy định (${policyHours}h). Khoản cọc ${payment.amount.toLocaleString()}đ đã được hoàn lại đầy đủ.`,
+        title: "Hủy slot đúng hạn",
+        message: `Bạn đã hủy slot "${session.title}" trước ${policyHours}h. Hãy nhắn trực tiếp cho Host trong phòng chat để Host chuyển hoàn lại ${payment.amount.toLocaleString()}đ nhé.`,
         session: session._id,
       });
 
       await createNotification({
         recipient: session.host,
         type: "system",
-        title: "Thành viên hủy slot trước hạn",
-        message: `Một người chơi đã hủy slot buổi "${session.title}" trước hạn ${policyHours}h. Slot đã được mở lại cho người khác.`,
+        title: "Thành viên hủy slot trước hạn — Cần hoàn cọc P2P",
+        message: `Một thành viên đã hủy slot "${session.title}" trước hạn ${policyHours}h. Vui lòng liên hệ hoàn trả khoản cọc ${payment.amount.toLocaleString()}đ cho thành viên.`,
         session: session._id,
       });
     } else {
+      if (payment && payment.status === "pending") {
+        payment.status = "cancelled";
+        await payment.save();
+      }
       participant.paymentStatus = "unpaid";
 
       await createNotification({
@@ -430,35 +498,38 @@ export async function cancelBookingWithRefund({ sessionId, userId, reason = "" }
     participant.status = "left";
     participant.attendanceStatus = "cancelled_refund";
   } else {
-    // Penalty: Last-minute cancellation / No-show (only for confirmed/joined players)
-    if (payment) {
+    if (payment && wasPaid) {
       payment.status = "forfeited_to_host";
-      payment.refundReason = `Hủy sát giờ (< ${policyHours}h) - Tiền cọc được bồi thường cho Host`;
+      payment.refundReason = `Hủy sát giờ (< ${policyHours}h) — Theo quy ước không hoàn cọc`;
       await payment.save();
       participant.paymentStatus = "forfeited";
 
       await createNotification({
         recipient: userId,
         type: "system",
-        title: "Hủy slot muộn - Mất cọc & Trừ điểm uy tín",
-        message: `Bạn hủy sát giờ (< ${policyHours}h). Tiền cọc được bồi thường tiền sân cho Host và bạn bị trừ 15 điểm uy tín.`,
+        title: "Hủy slot sát giờ — Trừ 15 điểm uy tín",
+        message: `Bạn hủy sát giờ (< ${policyHours}h) tại "${session.title}". Theo quy ước buổi chơi, khoản cọc trực tiếp cho Host sẽ không hoàn lại và tài khoản bị trừ 15 điểm uy tín.`,
         session: session._id,
       });
 
       await createNotification({
         recipient: session.host,
         type: "system",
-        title: "Thành viên hủy muộn - Đã giữ cọc đền bù",
-        message: `Một người chơi đã hủy sát giờ. Tiền cọc ${payment.amount.toLocaleString()}đ của người này sẽ được giải ngân đền bù cho bạn.`,
+        title: "Thành viên hủy sát giờ",
+        message: `Một người chơi đã hủy sát giờ (< ${policyHours}h) tại "${session.title}".`,
         session: session._id,
       });
     } else {
+      if (payment && payment.status === "pending") {
+        payment.status = "cancelled";
+        await payment.save();
+      }
       participant.paymentStatus = "unpaid";
 
       await createNotification({
         recipient: userId,
         type: "system",
-        title: "Hủy tham gia sát giờ - Trừ điểm uy tín",
+        title: "Hủy tham gia sát giờ — Trừ 15 điểm uy tín",
         message: `Bạn hủy tham gia sát giờ (< ${policyHours}h) gây ảnh hưởng tới buổi chơi và bị trừ 15 điểm uy tín.`,
         session: session._id,
       });
@@ -467,12 +538,11 @@ export async function cancelBookingWithRefund({ sessionId, userId, reason = "" }
         recipient: session.host,
         type: "system",
         title: "Thành viên hủy tham gia sát giờ",
-        message: `Một người chơi đã hủy tham gia sát giờ (< ${policyHours}h). Buổi chơi này không có cọc ký quỹ.`,
+        message: `Một người chơi đã hủy tham gia sát giờ (< ${policyHours}h) tại "${session.title}".`,
         session: session._id,
       });
     }
 
-    // Deduct reputation for last-minute cancellation
     await User.findByIdAndUpdate(userId, {
       $inc: { reputation: -15 },
     });
@@ -481,7 +551,6 @@ export async function cancelBookingWithRefund({ sessionId, userId, reason = "" }
     participant.attendanceStatus = "no_show";
   }
 
-  // Only decrement session currentPlayersCount if this player was actually counted as joined
   if (wasJoined) {
     session.currentPlayersCount = Math.max(1, (session.currentPlayersCount || 1) - 1);
   }
@@ -495,9 +564,9 @@ export async function cancelBookingWithRefund({ sessionId, userId, reason = "" }
     isFullRefund: isEligibleForFullRefund,
     diffHours: Math.round(diffHours * 10) / 10,
     policyHours,
-    refundAmount: isEligibleForFullRefund && payment ? payment.amount : 0,
+    refundAmount: isEligibleForFullRefund && wasPaid && payment ? payment.amount : 0,
     penaltyApplied: !isEligibleForFullRefund,
-    hadDeposit: Boolean(payment),
+    hadDeposit: Boolean(wasPaid && payment),
   };
 }
 
@@ -563,15 +632,14 @@ export async function markPlayerNoShow({ sessionId, hostId, targetUserId }) {
   const payment = await Payment.findOne({
     session: session._id,
     payer: targetUserId,
-    status: "escrow_held",
+    status: { $in: ["escrow_held", "completed"] },
   });
   if (payment) {
     payment.status = "forfeited_to_host";
-    payment.refundReason = "Host báo cáo bùng kèo không lý do (No-show)";
+    payment.refundReason = "Host báo cáo vắng mặt không lý do (No-show)";
     await payment.save();
   }
 
-  // Deduct 25 reputation points
   await User.findByIdAndUpdate(targetUserId, {
     $inc: { reputation: -25 },
   });
@@ -581,8 +649,8 @@ export async function markPlayerNoShow({ sessionId, hostId, targetUserId }) {
   await createNotification({
     recipient: targetUserId,
     type: "system",
-    title: "Cảnh báo: Báo cáo bùng kèo (No-show)",
-    message: `Bạn bị Host báo cáo vắng mặt không lý do tại "${session.title}". Bạn bị mất tiền cọc và bị trừ 25 điểm uy tín.`,
+    title: "Cảnh báo: Báo cáo vắng mặt (No-show)",
+    message: `Bạn bị Host báo cáo vắng mặt không lý do tại "${session.title}" và bị trừ 25 điểm uy tín.`,
     session: session._id,
   });
 
@@ -601,9 +669,8 @@ export async function reportDispute({
     throw new AppError("Không tìm thấy buổi chơi", 404);
   }
 
-  const reportedUser = session.host._id;
+  const reportedUser = session.host._id || session.host;
 
-  // Create dispute record
   const dispute = await Dispute.create({
     session: session._id,
     reporter: reporterId,
@@ -614,27 +681,27 @@ export async function reportDispute({
     status: "pending",
   });
 
-  // Freeze escrow payout immediately!
   session.escrowStatus = "disputed";
   await session.save();
 
   await createNotification({
     recipient: session.host,
     type: "system",
-    title: "Buổi chơi có khiếu nại đang được xử lý",
-    message: `Thành viên đã báo cáo vấn đề về buổi chơi "${session.title}". Quỹ ký quỹ tạm thời đóng băng để xác minh.`,
+    title: "Buổi chơi có báo cáo vi phạm đang được xem xét",
+    message: `Một thành viên đã gửi báo cáo về buổi chơi "${session.title}". Quản trị viên sẽ xem xét đánh giá uy tín tài khoản.`,
     session: session._id,
   });
 
   return {
     success: true,
-    message: "Khiếu nại của bạn đã được tiếp nhận. Hệ thống đã phong tỏa tiền ký quỹ để bảo vệ bạn.",
+    message:
+      "Báo cáo của bạn đã được tiếp nhận để quản trị viên xác minh và xử lý uy tín tài khoản. Lưu ý: Giao dịch chuyển khoản là trực tiếp (P2P) giữa bạn và Chủ kèo.",
     dispute,
   };
 }
 
-export async function getPaymentByOrderCode(orderCode, userId = null, io = null) {
-  let payment = await Payment.findOne({ orderCode })
+export async function getPaymentByOrderCode(orderCode) {
+  const payment = await Payment.findOne({ orderCode })
     .populate("payer", "name email avatar reputation")
     .populate("receiver", "name email avatar bankAccount")
     .populate(
@@ -643,192 +710,26 @@ export async function getPaymentByOrderCode(orderCode, userId = null, io = null)
     );
 
   if (!payment) {
-    throw new AppError("Không tìm thấy đơn thanh toán", 404);
-  }
-
-  // Real-time PayOS status check: automatically confirm when user pays
-  if (payment.status === "pending" && isPayOSEnabled()) {
-    try {
-      const payosStatus = await getPayOSPaymentStatus(orderCode);
-      if (payosStatus && payosStatus.status === "PAID") {
-        await confirmEscrowPayment({
-          orderCode,
-          userId: null,
-          proofImage: "",
-          bankTransactionId: String(
-            payosStatus.transactions?.[0]?.reference || "PAYOS_AUTO_CONFIRM",
-          ),
-          io,
-        });
-
-        payment = await Payment.findOne({ orderCode })
-          .populate("payer", "name email avatar reputation")
-          .populate("receiver", "name email avatar bankAccount")
-          .populate(
-            "session",
-            "title datetime venueName district city totalEscrowHeld escrowStatus checkInCode cancelPolicyHours",
-          );
-      }
-    } catch (pollErr) {
-      // Continue without interrupting
-    }
+    throw new AppError("Không tìm thấy giao dịch", 404);
   }
 
   return payment;
 }
 
-export async function handlePaymentWebhook({ body = {}, headers = {}, io = null }) {
-  // 1. PayOS webhook format with cryptographic signature verification
-  if (body.data && body.signature && isPayOSEnabled()) {
-    try {
-      const verifiedData = await verifyPayOSWebhook(body);
-      if (verifiedData && verifiedData.orderCode) {
-        const orderCode = String(verifiedData.orderCode);
-        const confirmResult = await confirmEscrowPayment({
-          orderCode,
-          userId: null,
-          proofImage: "",
-          bankTransactionId: String(verifiedData.reference || "PAYOS_WEBHOOK"),
-          io,
-        });
-        return { success: true, message: "PayOS webhook processed", orderCode, confirmResult };
-      }
-    } catch (payosWebhookErr) {
-      console.error("PayOS webhook verification failed:", payosWebhookErr.message);
-      return {
-        success: false,
-        message: "Chữ ký xác thực PayOS không hợp lệ",
-      };
-    }
-  }
-
-  // Optional webhook secret validation for SePAY / Casso / Custom gateways
-  const expectedSecret =
-    process.env.WEBHOOK_SECRET || process.env.SEPAY_WEBHOOK_SECRET || "";
-  if (expectedSecret) {
-    const authHeader = String(headers.authorization || "");
-    const headerSecret =
-      headers["x-webhook-secret"] ||
-      (authHeader.startsWith("Apikey ") ? authHeader.slice(7) : "") ||
-      (authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "");
-    if (headerSecret !== expectedSecret && body.secret !== expectedSecret) {
-      return {
-        success: false,
-        message: "Unauthorized webhook request",
-      };
-    }
-  }
-
-  // Support SePAY, Casso, and generic VietQR payment gateways
-  let content = "";
-  let amount = 0;
-  let reference = "";
-  let gateway = "vietqr_webhook";
-
-  // 2. SePAY format
-  if (body.transferContent || body.content) {
-    content = String(body.transferContent || body.content || "");
-    amount = Number(body.transferAmount || body.amount || 0);
-    reference = String(body.referenceCode || body.id || "");
-    gateway = body.gateway || "SePAY";
-  }
-  // 3. Casso format
-  else if (body.data && Array.isArray(body.data) && body.data.length > 0) {
-    const first = body.data[0] || {};
-    content = String(first.description || "");
-    amount = Number(first.amount || 0);
-    reference = String(first.tid || first.id || "");
-    gateway = "Casso";
-  }
-  // 4. PayOS unverified / raw format
-  else if (body.data && (body.data.orderCode || body.data.description)) {
-    content = String(body.data.description || body.data.orderCode || "");
-    amount = Number(body.data.amount || 0);
-    reference = String(body.data.reference || "");
-    gateway = "PayOS";
-  }
-  // 5. Generic / custom format
-  else {
-    content = String(body.description || body.addInfo || body.orderCode || "");
-    amount = Number(body.amount || body.transferAmount || 0);
-    reference = String(body.reference || body.code || body.transactionId || "");
-  }
-
-  if (!content) {
-    return { success: false, message: "Không tìm thấy nội dung chuyển khoản trong webhook" };
-  }
-
-  // Extract CLVL code (e.g. CLVL12345678 or CLVL 12345678)
-  const match = content.match(/CLVL\s*([A-Z0-9]+)/i);
-  if (!match) {
-    return { success: false, message: "Không tìm thấy mã đơn CLVL trong nội dung chuyển khoản" };
-  }
-
-  const extractedOrderDigits = match[1].toUpperCase();
-  const extractedFull = match[0].replace(/\s+/g, "").toUpperCase();
-  const payment = await Payment.findOne({
-    $or: [
-      { orderCode: extractedOrderDigits },
-      { orderCode: extractedFull },
-      { orderCode: new RegExp(`^${extractedFull}$`, "i") },
-      { transferContent: new RegExp(extractedOrderDigits, "i") },
-    ],
-  });
-
-  if (!payment) {
-    return {
-      success: false,
-      message: `Không tìm thấy đơn hàng mã ${extractedFull} trong hệ thống`,
-    };
-  }
-
-  if (payment.status === "escrow_held" || payment.status === "completed") {
-    return {
-      success: true,
-      message: "Đơn hàng đã được xác nhận thanh toán trước đó",
-      orderCode: payment.orderCode,
-    };
-  }
-
-  // Anti-spoofing: If PayOS is enabled or order was created via PayOS and webhook was unsigned,
-  // cross-verify directly with PayOS API before confirming!
-  if ((isPayOSEnabled() || payment.gateway === "PayOS") && !expectedSecret) {
-    const payosStatus = await getPayOSPaymentStatus(payment.orderCode);
-    if (!payosStatus || payosStatus.status !== "PAID") {
-      return {
-        success: false,
-        message: "Giao dịch chưa được xác nhận thanh toán trên cổng PayOS",
-      };
-    }
-    if (payosStatus.transactions?.[0]?.reference) {
-      reference = String(payosStatus.transactions[0].reference);
-    }
-  }
-
-  // Check amount
-  if (amount > 0 && amount < payment.amount) {
-    payment.metadata = {
-      ...payment.metadata,
-      partialReceivedAmount: amount,
-      gateway,
-    };
-    await payment.save();
-    return {
-      success: false,
-      message: `Số tiền chuyển ${amount}đ nhỏ hơn số tiền cọc yêu cầu ${payment.amount}đ`,
-    };
-  }
-
-  // Confirm escrow payment automatically
-  return confirmEscrowPayment({
-    orderCode: payment.orderCode,
-    userId: null,
-    proofImage: "",
-    bankTransactionId: reference,
-    io,
-  });
+/**
+ * Vô hiệu hóa cơ chế thu hộ qua webhook trung gian (nền tảng chỉ dùng VietQR P2P trực tiếp tới Host).
+ */
+export async function handlePaymentWebhook() {
+  return {
+    success: false,
+    message:
+      "Nền tảng hoạt động theo cơ chế VietQR P2P chuyển khoản trực tiếp tới Chủ kèo (Host) và không thu giữ tiền trung gian.",
+  };
 }
 
+/**
+ * Host đánh dấu hoàn tất buổi chơi (tiền P2P đã chuyển trực tiếp vào tài khoản Host).
+ */
 export async function releasePayoutToHost({ sessionId, hostId, io = null }) {
   const session = await Session.findById(sessionId);
   if (!session) {
@@ -836,108 +737,54 @@ export async function releasePayoutToHost({ sessionId, hostId, io = null }) {
   }
 
   if (session.host.toString() !== hostId.toString()) {
-    throw new AppError("Chỉ Host của buổi chơi mới có thể yêu cầu giải ngân", 403);
+    throw new AppError("Chỉ Host của buổi chơi mới có thể xác nhận hoàn tất buổi chơi", 403);
   }
 
   if (session.escrowStatus === "disputed") {
-    throw new AppError("Buổi chơi đang có khiếu nại (Dispute), không thể giải ngân lúc này!", 400);
+    throw new AppError("Buổi chơi đang có báo cáo vi phạm đang được xem xét!", 400);
   }
 
-  if (session.escrowStatus === "paid_out") {
-    return { success: true, message: "Quỹ ký quỹ đã được giải ngân trước đó", session };
-  }
-
-  // Validate Host Bank Account
-  const host = await User.findById(hostId);
-  if (!host || !host.bankAccount?.accountNumber?.trim()) {
-    throw new AppError(
-      "Bạn chưa cài đặt tài khoản ngân hàng nhận tiền. Vui lòng cập nhật thông tin ngân hàng trong trang cá nhân trước khi giải ngân!",
-      400,
-    );
-  }
-
-  const payoutAmount = session.totalEscrowHeld || 0;
-  if (payoutAmount <= 0) {
-    throw new AppError("Không có tiền trong quỹ ký quỹ để giải ngân", 400);
+  if (session.status === "completed") {
+    return {
+      success: true,
+      message: "Buổi chơi đã được đánh dấu hoàn tất trước đó",
+      session,
+    };
   }
 
   session.escrowStatus = "paid_out";
   session.status = "completed";
   await session.save();
 
-  // Award host reputation and count
   await User.findByIdAndUpdate(hostId, {
     $inc: { hostedMatchesCount: 1, reputation: 3 },
   });
 
-  // Mark all held payments as completed
   await Payment.updateMany(
     { session: session._id, status: { $in: ["escrow_held", "forfeited_to_host"] } },
     { $set: { status: "completed", escrowReleasedAt: new Date() } },
   );
 
-  // Generate VietQR for Host Payout
-  const bankEntry = POPULAR_BANKS.find(
-    (b) =>
-      b.code === host.bankAccount.bankId ||
-      b.bin === host.bankAccount.bankId ||
-      b.shortName?.toLowerCase() === (host.bankAccount.bankId || "").toLowerCase(),
-  );
-  const hostBankBin = bankEntry?.bin || host.bankAccount.bankId || "970426";
-  const hostAccountNo = host.bankAccount.accountNumber;
-  const hostAccountHolder = host.bankAccount.accountHolder || host.name;
-  const payoutTransferContent = `CLVL PAYOUT ${session.slug || session._id.toString().slice(-6)}`;
-  const payoutQrUrl = `https://img.vietqr.io/image/${hostBankBin}-${hostAccountNo}-compact2.png?amount=${payoutAmount}&addInfo=${encodeURIComponent(
-    payoutTransferContent,
-  )}&accountName=${encodeURIComponent(hostAccountHolder)}`;
-
-  // Create Payout Payment record for auditing
-  const payoutOrderCode = `PAYOUT${Date.now().toString().slice(-6)}${Math.floor(1000 + Math.random() * 9000)}`;
-  const payoutRecord = await Payment.create({
-    orderCode: payoutOrderCode,
-    session: session._id,
-    payer: hostId,
-    receiver: hostId,
-    amount: payoutAmount,
-    type: "payout",
-    paymentMethod: "vietqr_escrow",
-    status: "completed",
-    transferContent: payoutTransferContent,
-    qrCodeUrl: payoutQrUrl,
-    paidAt: new Date(),
-    payoutBankInfo: {
-      bankId: host.bankAccount.bankId,
-      bankName: host.bankAccount.bankName,
-      accountNumber: host.bankAccount.accountNumber,
-      accountHolder: hostAccountHolder,
-    },
-    metadata: {
-      sessionTitle: session.title,
-    },
-  });
-
   await createNotification({
     recipient: hostId,
     type: "system",
-    title: "Giải ngân tiền cọc thành công!",
-    message: `Đã giải ngân ${payoutAmount.toLocaleString()}đ về tài khoản ${host.bankAccount.bankName} (${host.bankAccount.accountNumber}).`,
+    title: "Đã hoàn tất buổi chơi!",
+    message: `Buổi chơi "${session.title}" đã được đánh dấu hoàn tất. Bạn được cộng +3 điểm uy tín Host!`,
     session: session._id,
   });
 
   if (io) {
     io.to(`session:${session._id}`).emit(socketEvents.sessionUpdated, {
       sessionId: session._id,
-      action: "escrow_payout_released",
+      action: "session_completed",
     });
   }
 
   return {
     success: true,
-    message: `Giải ngân thành công ${payoutAmount.toLocaleString()}đ về tài khoản ${host.bankAccount.bankName} (${host.bankAccount.accountNumber})!`,
-    totalEscrowHeld: payoutAmount,
+    message: "Đã đánh dấu hoàn tất buổi chơi thành công (+3 điểm uy tín Host)!",
+    totalEscrowHeld: session.totalEscrowHeld || 0,
     session,
-    payoutRecord,
-    hostBank: host.bankAccount,
   };
 }
 

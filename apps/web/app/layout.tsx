@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Đánh Cầu Lông (danhcaulong.com)",
   },
   description:
-    "Đánh Cầu Lông (danhcaulong.com / CLVL) - Nền tảng kết nối lông thủ, tìm kèo cầu lông gần bạn, ghép nhóm giao lưu, bản đồ sân và đặt cọc giữ chỗ uy tín trên khắp Việt Nam.",
+    "Đánh Cầu Lông (danhcaulong.com / CLVL) - Dự án cộng đồng kết nối người chơi cầu lông phong trào, tra cứu bản đồ sân và ghép lịch giao lưu trên khắp Việt Nam.",
   keywords: [
     "đánh cầu lông",
     "danh cau long",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Đánh Cầu Lông - Nền tảng ghép trận & tìm sân cầu lông toàn quốc",
     description:
-      "Kết nối lông thủ, tìm kèo cầu lông gần bạn, ghép nhóm giao lưu, bản đồ sân và đặt cọc giữ chỗ uy tín tại danhcaulong.com.",
+      "Kết nối lông thủ, tìm kèo cầu lông gần bạn, ghép nhóm giao lưu và tra cứu bản đồ sân tại danhcaulong.com.",
     url: siteUrl,
     siteName: "Đánh Cầu Lông - danhcaulong.com",
     images: [
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Đánh Cầu Lông - Nền tảng ghép trận & tìm sân cầu lông toàn quốc",
     description:
-      "Kết nối lông thủ, tìm kèo cầu lông, ghép nhóm giao lưu và đặt sân uy tín khắp Việt Nam.",
+      "Kết nối lông thủ, tìm kèo cầu lông, ghép nhóm giao lưu và tra cứu bản đồ sân khắp Việt Nam.",
     images: ["/images/covers/badminton.jpg"],
   },
   verification: {
@@ -88,7 +88,7 @@ const jsonLdWebsite = {
   alternateName: ["danhcaulong", "danhcaulong.com", "CLVL", "Danh Cau Long"],
   url: siteUrl,
   description:
-    "Nền tảng kết nối lông thủ, tìm kèo cầu lông, ghép nhóm giao lưu, bản đồ sân và giữ chỗ uy tín toàn quốc.",
+    "Dự án cộng đồng kết nối người chơi cầu lông, tìm kèo giao lưu và tra cứu bản đồ sân trên toàn quốc.",
   potentialAction: {
     "@type": "SearchAction",
     target: `${siteUrl}/?search={search_term_string}`,
@@ -105,7 +105,7 @@ const jsonLdOrganization = {
   sameAs: ["https://danhcaulong.com"],
   sport: "Badminton",
   description:
-    "Cộng đồng và nền tảng ghép kèo cầu lông phong trào uy tín số 1 Việt Nam.",
+    "Cộng đồng kết nối người chơi cầu lông phong trào và tra cứu sân cầu lông tại Việt Nam.",
 };
 
 export default function RootLayout({

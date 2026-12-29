@@ -36,7 +36,7 @@ const paymentSchema = new mongoose.Schema(
     paymentMethod: {
       type: String,
       enum: ["vietqr_escrow", "vietqr_p2p", "mock_bank"],
-      default: "vietqr_escrow",
+      default: "vietqr_p2p",
     },
     status: {
       type: String,

@@ -159,7 +159,7 @@ export default function MySessionsPage() {
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-slate-500 leading-relaxed">
             Đăng nhập để xem lịch lên sân sắp tới, lấy mã điểm danh check-in,
-            vào phòng chat và theo dõi tiền cọc ký quỹ.
+            vào phòng chat và theo dõi lịch sử chuyển khoản P2P.
           </p>
 
           <div className="mt-5 space-y-2.5">
@@ -180,7 +180,7 @@ export default function MySessionsPage() {
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-              <span>Bảo chứng tiền cọc VietQR & hoàn tiền minh bạch</span>
+              <span>Hỗ trợ tạo mã VietQR chuyển khoản trực tiếp cho Chủ kèo</span>
             </div>
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function MySessionsPage() {
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 sm:text-xs">
-                Quản lý lịch lên sân, mã điểm danh và ký quỹ VietQR
+                Quản lý lịch lên sân, mã điểm danh và lịch sử chuyển khoản P2P
               </p>
             </div>
           </div>
@@ -278,7 +278,7 @@ export default function MySessionsPage() {
             },
             {
               id: "escrow",
-              label: "Ký quỹ",
+              label: "Chuyển khoản",
               count: payments.length,
               icon: Wallet,
             },
@@ -869,18 +869,16 @@ export default function MySessionsPage() {
             </div>
           )}
 
-          {/* TAB 4: ESCROW PAYMENTS FLOW */}
+          {/* TAB 4: P2P PAYMENTS HISTORY */}
           {activeTab === "escrow" && (
             <div className="space-y-3">
               <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3 text-xs text-slate-700">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
                 <p className="leading-relaxed">
                   <strong className="text-emerald-950">
-                    Bảo chứng Ký Quỹ VietQR:
+                    Lịch sử ghi nhận chuyển khoản VietQR P2P:
                   </strong>{" "}
-                  Tiền cọc được hệ thống giữ an toàn và chỉ giải ngân cho Host
-                  sau khi trận đấu hoàn tất. Tự động hoàn cọc 100% nếu hủy đúng
-                  hạn.
+                  Mọi khoản cọc được chuyển trực tiếp từ Người chơi sang tài khoản ngân hàng của Chủ kèo (Host). Nền tảng không thu hộ và không giữ tiền của người dùng.
                 </p>
               </div>
 
@@ -890,11 +888,10 @@ export default function MySessionsPage() {
                     <Wallet className="h-6 w-6" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                    Chưa có giao dịch ký quỹ nào
+                    Chưa có lịch sử chuyển khoản P2P nào
                   </h3>
                   <p className="mx-auto mt-1 max-w-xs text-xs text-slate-500">
-                    Lịch sử đặt cọc giữ chỗ và hoàn tiền tự động sẽ hiển thị tại
-                    đây.
+                    Các mã chuyển khoản VietQR trực tiếp tới Chủ kèo sẽ được lưu đối chiếu tại đây.
                   </p>
                 </div>
               ) : (
@@ -916,24 +913,22 @@ export default function MySessionsPage() {
                           </span>
                           <span
                             className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
-                              p.status === "escrow_held"
+                              p.status === "escrow_held" ||
+                              p.status === "completed" ||
+                              p.status === "released"
                                 ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                : p.status === "completed" ||
-                                    p.status === "released"
-                                  ? "bg-teal-50 text-teal-800 border border-teal-200"
-                                  : p.status === "refunded"
-                                    ? "bg-sky-50 text-sky-800 border border-sky-200"
-                                    : "bg-slate-100 text-slate-600"
+                                : p.status === "refunded"
+                                  ? "bg-sky-50 text-sky-800 border border-sky-200"
+                                  : "bg-amber-50 text-amber-800 border border-amber-200"
                             }`}
                           >
-                            {p.status === "escrow_held"
-                              ? "Đang giữ ký quỹ"
-                              : p.status === "completed" ||
-                                  p.status === "released"
-                                ? "Đã giải ngân"
-                                : p.status === "refunded"
-                                  ? "Đã hoàn cọc 100%"
-                                  : "Chờ thanh toán"}
+                            {p.status === "escrow_held" ||
+                            p.status === "completed" ||
+                            p.status === "released"
+                              ? "Host đã xác nhận"
+                              : p.status === "refunded"
+                                ? "Đề nghị hoàn P2P"
+                                : "Chờ Host xác nhận"}
                           </span>
                         </div>
 
@@ -962,7 +957,7 @@ export default function MySessionsPage() {
                           {(p.amount || 0).toLocaleString("vi-VN")}đ
                         </span>
                         <span className="text-[10px] font-medium text-slate-400">
-                          VietQR Escrow
+                          VietQR P2P
                         </span>
                       </div>
                     </div>

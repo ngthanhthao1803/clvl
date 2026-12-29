@@ -57,6 +57,22 @@ function extractDistrict(entry) {
   return entry.neighborhood || entry.state || "Quận 10";
 }
 
+function sanitizeVenueOutput(v) {
+  if (!v) return v;
+  const cleanImages = Array.isArray(v.images)
+    ? v.images.filter(
+        (img) =>
+          typeof img === "string" &&
+          !img.includes("googleusercontent.com") &&
+          !img.includes("ggpht.com"),
+      )
+    : [];
+  return {
+    ...v,
+    images: cleanImages,
+  };
+}
+
 let cachedCourts = null;
 
 export async function getFallbackCourts() {
@@ -107,8 +123,10 @@ export async function getFallbackCourts() {
         courtCount: Number(d.courtCount) || 4,
         openingHours: { open: "06:00", close: "22:30" },
         priceRange: { min: 70000, max: 130000 },
-        images: d.imageUrl ? [d.imageUrl] : [],
-        phone: d.phone || "",
+        // Không hotlink ảnh và số điện thoại cào tự động từ bên thứ ba chưa xác minh
+        images: [],
+        phone: "",
+        isCommunityUnverified: true,
         latitude: hasGeo ? lat : undefined,
         longitude: hasGeo ? lng : undefined,
         location: hasGeo
@@ -237,10 +255,11 @@ export async function listVenues(filters = {}) {
     );
 
     return venues.map((v) => {
+      let enriched = v;
       if (!v.latitude || !v.longitude) {
         const match = fallbackByName.get(normalizeText(v.name));
         if (match?.latitude && match?.longitude) {
-          return {
+          enriched = {
             ...v,
             latitude: match.latitude,
             longitude: match.longitude,
@@ -248,7 +267,7 @@ export async function listVenues(filters = {}) {
           };
         }
       }
-      return v;
+      return sanitizeVenueOutput(enriched);
     });
   } catch (error) {
     console.warn(
@@ -285,7 +304,7 @@ export async function getVenueById(venueId) {
         .populate("owner")
         .lean();
       if (venue) {
-        return venue;
+        return sanitizeVenueOutput(venue);
       }
     }
   } catch {}

@@ -1,26 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, CheckCircle2, ShieldCheck, Wallet, X, AlertCircle, ArrowRight } from "lucide-react";
-import { usersApi } from "@/lib/api";
-
-const BANKS_LIST = [
-  { id: "MSB", name: "MSB (Ngân hàng Hàng Hải)" },
-  { id: "MB", name: "MBBank (Ngân hàng Quân Đội)" },
-  { id: "VCB", name: "Vietcombank" },
-  { id: "TCB", name: "Techcombank" },
-  { id: "CTG", name: "VietinBank" },
-  { id: "BIDV", name: "BIDV" },
-  { id: "VPB", name: "VPBank" },
-  { id: "ACB", name: "ACB" },
-  { id: "TPB", name: "TPBank" },
-  { id: "VBA", name: "Agribank" },
-  { id: "OCB", name: "OCB" },
-  { id: "SHB", name: "SHB" },
-  { id: "HDB", name: "HDBank" },
-  { id: "STB", name: "Sacombank" },
-  { id: "VIB", name: "VIB" },
-];
+import { CheckCircle2, X, AlertCircle, Trophy } from "lucide-react";
 
 interface PayoutConfirmModalProps {
   isOpen: boolean;
@@ -42,57 +23,24 @@ export function PayoutConfirmModal({
   onClose,
   totalEscrowHeld,
   sessionTitle,
-  hostBank,
   onConfirmPayout,
-  onBankUpdated,
 }: PayoutConfirmModalProps) {
-  const hasExistingBank = Boolean(hostBank?.accountNumber?.trim());
-
-  const [bankForm, setBankForm] = useState({
-    bankId: hostBank?.bankId || "MB",
-    bankName: hostBank?.bankName || "MBBank (Ngân hàng Quân Đội)",
-    accountNumber: hostBank?.accountNumber || "",
-    accountHolder: hostBank?.accountHolder || "",
-  });
-
-  const [isEditingBank, setIsEditingBank] = useState(!hasExistingBank);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handlePayout = async () => {
+  const handleComplete = async () => {
     try {
       setIsSubmitting(true);
       setErrorMsg(null);
-
-      // If user edited or is filling in bank info, save first
-      if (isEditingBank) {
-        if (!bankForm.accountNumber.trim()) {
-          throw new Error("Vui lòng nhập số tài khoản ngân hàng");
-        }
-        if (!bankForm.accountHolder.trim()) {
-          throw new Error("Vui lòng nhập tên chủ tài khoản (viết hoa không dấu)");
-        }
-
-        await usersApi.updateMe({
-          bankAccount: {
-            bankId: bankForm.bankId,
-            bankName: bankForm.bankName,
-            accountNumber: bankForm.accountNumber.trim(),
-            accountHolder: bankForm.accountHolder.trim().toUpperCase(),
-          },
-        });
-        onBankUpdated?.();
-      }
-
       await onConfirmPayout();
       onClose();
     } catch (err: any) {
       setErrorMsg(
         err.response?.data?.message ||
           err.message ||
-          "Có lỗi khi giải ngân, vui lòng thử lại.",
+          "Có lỗi khi xác nhận hoàn tất buổi chơi, vui lòng thử lại.",
       );
     } finally {
       setIsSubmitting(false);
@@ -109,158 +57,55 @@ export function PayoutConfirmModal({
           <X className="h-5 w-5" />
         </button>
 
-        {/* Title */}
         <div className="flex items-center gap-2 text-emerald-600">
-          <Wallet className="h-6 w-6" />
+          <Trophy className="h-5 w-5" />
           <span className="text-xs font-bold uppercase tracking-wider">
-            Giải Ngân Quỹ Ký Quỹ CLVL
+            Hoàn Tất Buổi Chơi
           </span>
         </div>
 
         <h3 className="mt-1.5 text-xl font-black text-slate-900">
-          Chuyển tiền về tài khoản của Host
+          Xác nhận kết thúc buổi giao lưu
         </h3>
-        <p className="text-xs text-slate-500">
+        <p className="mt-1 text-xs text-slate-500">
           Buổi chơi: <span className="font-semibold text-slate-800">{sessionTitle}</span>
         </p>
 
-        {/* Payout Amount Highlight */}
-        <div className="my-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center">
+        <div className="my-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-center space-y-1">
           <span className="text-xs font-medium text-emerald-800">
-            Tổng số tiền giải ngân vào STK:
+            Tổng tiền cọc P2P thành viên đã chuyển trực tiếp cho Host:
           </span>
-          <div className="mt-1 text-3xl font-black text-emerald-700">
-            {totalEscrowHeld.toLocaleString()} đ
+          <div className="text-2xl font-black text-emerald-700">
+            {totalEscrowHeld.toLocaleString("vi-VN")} đ
           </div>
-          <span className="mt-1 inline-block text-[11px] text-slate-500">
-            Bao gồm tiền cọc của các thành viên đã tham gia & tiền đền bù bùng kèo
-          </span>
-        </div>
-
-        {/* Bank Account Info Section */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-              <Building2 className="h-4 w-4 text-emerald-600" />
-              <span>Tài khoản ngân hàng thụ hưởng</span>
-            </div>
-            {hasExistingBank && (
-              <button
-                type="button"
-                onClick={() => setIsEditingBank(!isEditingBank)}
-                className="text-[11px] font-semibold text-emerald-700 hover:underline"
-              >
-                {isEditingBank ? "Dùng STK mặc định" : "Thay đổi STK"}
-              </button>
-            )}
-          </div>
-
-          {!isEditingBank ? (
-            <div className="space-y-1.5 rounded-xl bg-white p-3 border border-slate-200 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Ngân hàng:</span>
-                <span className="font-bold text-slate-900">
-                  {hostBank?.bankName || "MBBank"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Số tài khoản:</span>
-                <span className="font-mono font-bold text-emerald-700">
-                  {hostBank?.accountNumber}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Chủ tài khoản:</span>
-                <span className="font-bold uppercase text-slate-800">
-                  {hostBank?.accountHolder || "Host CLVL"}
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2.5 pt-1">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Chọn Ngân hàng:
-                </label>
-                <select
-                  value={bankForm.bankId}
-                  onChange={(e) => {
-                    const sel = BANKS_LIST.find((b) => b.id === e.target.value);
-                    setBankForm((p) => ({
-                      ...p,
-                      bankId: e.target.value,
-                      bankName: sel?.name || e.target.value,
-                    }));
-                  }}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500"
-                >
-                  {BANKS_LIST.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Số tài khoản nhận tiền:
-                </label>
-                <input
-                  type="text"
-                  value={bankForm.accountNumber}
-                  onChange={(e) =>
-                    setBankForm((p) => ({ ...p, accountNumber: e.target.value }))
-                  }
-                  placeholder="Ví dụ: 0988888888"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono text-slate-800 outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  Họ tên chủ tài khoản:
-                </label>
-                <input
-                  type="text"
-                  value={bankForm.accountHolder}
-                  onChange={(e) =>
-                    setBankForm((p) => ({
-                      ...p,
-                      accountHolder: e.target.value.toUpperCase(),
-                    }))
-                  }
-                  placeholder="Ví dụ: NGUYEN VAN A"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs uppercase font-semibold text-slate-800 outline-none focus:border-emerald-500"
-                />
-              </div>
-            </div>
-          )}
+          <p className="text-[11px] text-slate-600">
+            Sau khi xác nhận hoàn tất, buổi chơi sẽ chuyển sang trạng thái Hoàn thành và bạn được cộng <strong>+3 điểm uy tín Host</strong>.
+          </p>
         </div>
 
         {errorMsg && (
-          <div className="mt-3 flex items-center gap-1.5 text-xs text-rose-600">
+          <div className="mb-3 flex items-center gap-1.5 text-xs text-rose-600">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
-        <div className="mt-4 flex gap-3">
+        <div className="flex gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-2xl border border-slate-200 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+            className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
           >
-            Hủy
+            Để sau
           </button>
           <button
             type="button"
-            disabled={isSubmitting || totalEscrowHeld <= 0}
-            onClick={handlePayout}
-            className="flex-[2] rounded-2xl bg-emerald-600 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-700 disabled:opacity-50 transition flex items-center justify-center gap-1.5"
+            disabled={isSubmitting}
+            onClick={handleComplete}
+            className="flex-[2] inline-flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50 transition"
           >
-            <span>{isSubmitting ? "Đang xử lý..." : "Xác nhận giải ngân ngay"}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <CheckCircle2 className="h-4 w-4" />
+            <span>{isSubmitting ? "Đang cập nhật..." : "Xác nhận hoàn tất"}</span>
           </button>
         </div>
       </div>

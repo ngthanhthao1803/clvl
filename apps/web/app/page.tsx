@@ -1069,7 +1069,7 @@ function HomePageContent() {
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
               }`}
             >
-              🛡️ Ký quỹ
+              💳 Cọc VietQR
             </button>
 
             <button

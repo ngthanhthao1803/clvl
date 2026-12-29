@@ -563,10 +563,10 @@ export function MatchCard({
             {session.depositRequired && (
               <span
                 className="inline-flex items-center gap-0.5 rounded-md bg-teal-50 px-1.5 py-0.5 text-[9.5px] font-bold text-teal-700 border border-teal-200/80 leading-none"
-                title="Bảo đảm ký quỹ chống bùng kèo CLVL"
+                title="Chuyển khoản cọc VietQR trực tiếp tới Chủ kèo"
               >
                 <ShieldCheck className="h-3 w-3 text-teal-600" />
-                <span className="hidden sm:inline">Ký quỹ</span>
+                <span className="hidden sm:inline">Cọc QR</span>
               </span>
             )}
 
@@ -751,7 +751,7 @@ export function MatchCard({
             {session.depositRequired && (
               <span
                 className="rounded-md bg-teal-500/95 backdrop-blur-xs p-0.5 text-white shadow-xs border border-white/20"
-                title="Bảo đảm ký quỹ"
+                title="Cọc VietQR trực tiếp cho Host"
               >
                 <ShieldCheck className="h-2.5 w-2.5" />
               </span>

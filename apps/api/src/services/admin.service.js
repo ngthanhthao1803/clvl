@@ -550,36 +550,40 @@ export async function resolveAdminDispute(disputeId, { action, resolutionNote = 
 
   if (action === "refund") {
     dispute.status = "resolved_refund";
-    dispute.resolutionNote = resolutionNote || "Quản trị viên chấp thuận hoàn tiền cho người chơi";
+    dispute.resolutionNote =
+      resolutionNote ||
+      "Quản trị viên xác nhận vi phạm và ghi nhận đề nghị giải quyết hoàn tiền P2P";
     dispute.resolvedAt = new Date();
     await dispute.save();
 
-    // Cập nhật trạng thái thanh toán & escrow
     session.escrowStatus = "none";
     await session.save();
 
-    // Cập nhật các giao dịch thanh toán của người khiếu nại thành refunded
     await Payment.updateMany(
-      { session: session._id, payer: dispute.reporter, status: "escrow_held" },
+      {
+        session: session._id,
+        payer: dispute.reporter,
+        status: { $in: ["escrow_held", "completed"] },
+      },
       { $set: { status: "refunded", refundedAt: new Date(), refundReason: resolutionNote } },
     );
 
     return {
-      message: "Đã xử lý: Chấp thuận khiếu nại và tiến hành hoàn tiền cho người chơi",
+      message: "Đã xử lý: Xác nhận báo cáo vi phạm và cập nhật trạng thái buổi chơi",
       dispute,
     };
   } else if (action === "dismiss") {
     dispute.status = "resolved_dismissed";
-    dispute.resolutionNote = resolutionNote || "Quản trị viên bác bỏ khiếu nại, giữ nguyên tiền cọc cho Host";
+    dispute.resolutionNote =
+      resolutionNote || "Quản trị viên đóng báo cáo do chưa đủ căn cứ vi phạm";
     dispute.resolvedAt = new Date();
     await dispute.save();
 
-    // Mở lại trạng thái giải ngân cho Host
-    session.escrowStatus = "ready_for_payout";
+    session.escrowStatus = "none";
     await session.save();
 
     return {
-      message: "Đã xử lý: Bác bỏ khiếu nại và mở khóa giải ngân cho Host",
+      message: "Đã xử lý: Đóng báo cáo vi phạm và khôi phục trạng thái buổi chơi",
       dispute,
     };
   } else {

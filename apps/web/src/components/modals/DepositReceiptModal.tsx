@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Copy, ShieldCheck, X, Calendar, MapPin, KeyRound, Clock } from "lucide-react";
+import { CheckCircle2, Copy, QrCode, X, Clock } from "lucide-react";
 import { useState } from "react";
 
 interface DepositReceiptModalProps {
@@ -52,32 +52,32 @@ export function DepositReceiptModal({
           <X className="h-5 w-5" />
         </button>
 
-        {/* Certificate Header */}
+        {/* Receipt Header */}
         <div className="flex items-center gap-2 text-emerald-600">
-          <ShieldCheck className="h-6 w-6" />
+          <QrCode className="h-5 w-5" />
           <span className="text-xs font-bold uppercase tracking-wider">
-            Chứng Nhận Ký Quỹ CLVL Escrow
+            Ghi Nhận Chuyển Khoản P2P
           </span>
         </div>
 
         <h3 className="mt-1.5 text-xl font-black text-slate-900">
-          Biên lai cọc giữ chỗ an toàn
+          Thông tin xác nhận cọc giữ chỗ
         </h3>
         <p className="text-xs text-slate-500">
-          Tiền cọc của bạn được nền tảng bảo vệ 100% trong suốt buổi chơi.
+          Chủ kèo (Host) đã xác nhận nhận khoản chuyển khoản trực tiếp từ bạn.
         </p>
 
         {/* Big Amount Card */}
         <div className="my-4 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-50/30 p-4 text-center">
           <span className="text-xs font-semibold text-emerald-800">
-            Số tiền đã ký quỹ thành công
+            Số tiền cọc Host đã xác nhận
           </span>
           <div className="mt-1 text-3xl font-black text-emerald-700">
-            {depositAmount.toLocaleString()} đ
+            {depositAmount.toLocaleString("vi-VN")} đ
           </div>
           <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Ký quỹ bảo đảm • Chống bùng kèo</span>
+            <span>Chuyển khoản trực tiếp P2P · Đã chốt slot</span>
           </div>
         </div>
 
@@ -112,7 +112,7 @@ export function DepositReceiptModal({
 
           {orderCode && (
             <div className="flex items-center justify-between border-t border-slate-200/80 pt-2">
-              <span className="text-slate-500">Mã đơn giao dịch:</span>
+              <span className="text-slate-500">Mã tham chiếu P2P:</span>
               <div className="flex items-center gap-1.5 font-mono font-bold text-slate-900">
                 <span>{orderCode}</span>
                 <button
@@ -133,25 +133,25 @@ export function DepositReceiptModal({
             <span className="font-bold text-emerald-600">
               {player.attendanceStatus === "attended"
                 ? "✓ Đã có mặt tại sân"
-                : "Đã giữ slot (Chờ đến sân)"}
+                : "Đã chốt slot (Chờ đến sân)"}
             </span>
           </div>
         </div>
 
-        {/* Cancellation Guarantee Rule */}
+        {/* Cancellation Community Rule */}
         <div className="mt-3.5 rounded-2xl border border-slate-200 bg-white p-3 text-[11px] leading-relaxed text-slate-600 shadow-xs">
           <div className="flex items-center gap-1.5 font-bold text-slate-900 mb-1">
             <Clock className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Chính sách hoàn cọc:</span>
+            <span>Quy ước hủy slot & lưu ý P2P:</span>
           </div>
           <p>
-            • Hủy trước <strong>{policyHours} tiếng</strong>: Nền tảng tự động hoàn cọc <strong>100%</strong> vào tài khoản.
+            • Hủy trước <strong>{policyHours} tiếng</strong>: Hãy nhắn trực tiếp Host trong phòng chat để Host chuyển hoàn lại tiền cọc.
           </p>
           <p>
-            • Hủy sau mốc trên hoặc không đến: Tiền cọc đền bù tiền sân cho Host & trừ 15 điểm uy tín.
+            • Hủy sát giờ hoặc không đến: Có thể không được hoàn cọc theo thỏa thuận với Host và bị trừ 15 điểm uy tín cộng đồng.
           </p>
           <p>
-            • Kèo ảo / Host vắng mặt: Nền tảng phong tỏa quỹ và hoàn tiền 100%.
+            • Lưu ý: Nền tảng không thu giữ tiền hộ; mọi giao dịch là trực tiếp giữa người chơi và Chủ kèo.
           </p>
         </div>
 
@@ -160,7 +160,7 @@ export function DepositReceiptModal({
           onClick={onClose}
           className="mt-4 w-full rounded-2xl bg-slate-900 py-3 text-xs font-bold text-white hover:bg-slate-800 transition"
         >
-          Đóng biên lai
+          Đóng thông tin
         </button>
       </div>
     </div>

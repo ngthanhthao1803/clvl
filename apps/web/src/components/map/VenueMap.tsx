@@ -462,7 +462,37 @@ export function VenueMap({
   const onPickLocationRef = useRef(onPickLocation);
   onPickLocationRef.current = onPickLocation;
 
-  // 1. Initialize Leaflet Map Instance
+const VIETNAM_MAP_BOUNDS: [[number, number], [number, number]] = [
+  [6.5, 101.2],
+  [24.2, 118.2],
+];
+
+const VN_SOVEREIGNTY_LABELS: Array<{
+  coords: [number, number];
+  title: string;
+  subtitle?: string;
+  kind: "archipelago" | "sea";
+}> = [
+  {
+    coords: [16.53, 112.02],
+    title: "Quần đảo Hoàng Sa",
+    subtitle: "(Việt Nam)",
+    kind: "archipelago",
+  },
+  {
+    coords: [10.72, 115.82],
+    title: "Quần đảo Trường Sa",
+    subtitle: "(Việt Nam)",
+    kind: "archipelago",
+  },
+  {
+    coords: [13.85, 112.9],
+    title: "BIỂN ĐÔNG",
+    kind: "sea",
+  },
+];
+
+// 1. Initialize Leaflet Map Instance
   useEffect(() => {
     if (!mapContainerRef.current) return;
     if (mapInstanceRef.current) return;
@@ -470,6 +500,9 @@ export function VenueMap({
     const map = L.map(mapContainerRef.current, {
       center,
       zoom,
+      minZoom: 5,
+      maxBounds: L.latLngBounds(VIETNAM_MAP_BOUNDS[0], VIETNAM_MAP_BOUNDS[1]),
+      maxBoundsViscosity: 0.9,
       zoomControl: false, // We place zoom control cleanly in top-left
       dragging: interactive,
       touchZoom: interactive,
@@ -487,6 +520,45 @@ export function VenueMap({
       maxZoom: styleCfg.maxZoom,
       ...(styleCfg.subdomains ? { subdomains: styleCfg.subdomains } : {}),
     }).addTo(map);
+
+    // Lớp nhãn chủ quyền biển đảo Việt Nam (hiển thị khi thu nhỏ zoom <= 9)
+    const sovereigntyLayer = L.layerGroup();
+    VN_SOVEREIGNTY_LABELS.forEach((item) => {
+      const html =
+        item.kind === "archipelago"
+          ? `<div style="transform:translate(-50%,-50%);white-space:nowrap;text-align:center;background:rgba(241,245,249,0.92);border:1px solid rgba(14,116,144,0.35);border-radius:10px;padding:3px 8px;box-shadow:0 2px 6px rgba(15,23,42,0.12);">
+              <div style="font-size:10.5px;font-weight:800;color:#0f172a;letter-spacing:0.01em;line-height:1.2;">🇻🇳 ${item.title}</div>
+              <div style="font-size:9px;font-weight:700;color:#0e7490;line-height:1.15;">${item.subtitle ?? ""}</div>
+            </div>`
+          : `<div style="transform:translate(-50%,-50%);white-space:nowrap;text-align:center;background:rgba(224,242,254,0.82);border-radius:8px;padding:2px 8px;">
+              <span style="font-size:10px;font-weight:800;letter-spacing:0.18em;color:#0369a1;font-style:italic;">${item.title}</span>
+            </div>`;
+
+      L.marker(item.coords, {
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 900,
+        icon: L.divIcon({
+          className: "vn-sovereignty-label",
+          html,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        }),
+      }).addTo(sovereigntyLayer);
+    });
+
+    const syncSovereigntyVisibility = () => {
+      const z = map.getZoom();
+      if (z <= 9) {
+        if (!map.hasLayer(sovereigntyLayer)) {
+          sovereigntyLayer.addTo(map);
+        }
+      } else if (map.hasLayer(sovereigntyLayer)) {
+        map.removeLayer(sovereigntyLayer);
+      }
+    };
+    syncSovereigntyVisibility();
+    map.on("zoomend", syncSovereigntyVisibility);
 
     tileLayerRef.current = layer;
     mapInstanceRef.current = map;

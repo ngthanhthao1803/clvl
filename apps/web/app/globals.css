@@ -36,9 +36,14 @@ a {
 /* Custom Leaflet Map Styling */
 .custom-venue-pin,
 .custom-user-pin,
-.custom-picker-pin {
+.custom-picker-pin,
+.vn-sovereignty-label {
   background: transparent !important;
   border: none !important;
+}
+
+.vn-sovereignty-label {
+  pointer-events: none !important;
 }
 
 .custom-leaflet-popup .leaflet-popup-content-wrapper {

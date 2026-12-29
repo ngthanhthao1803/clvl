@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Copy,
+  Flag,
   Locate,
   MapPin,
   Navigation,
@@ -283,6 +284,24 @@ export default function VenuePage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Venue Info Transparency & Takedown Request */}
+      <section className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-600">
+        <p className="leading-relaxed">
+          Thông tin vị trí sân được tổng hợp để phục vụ cộng đồng tra cứu địa điểm chơi cầu lông. Bạn là chủ sân muốn cập nhật hoặc gỡ bỏ thông tin?
+        </p>
+        <a
+          href={`mailto:support@danhcaulong.com?subject=${encodeURIComponent(
+            `[Yêu cầu cập nhật / gỡ thông tin sân] ${venue.name}`,
+          )}&body=${encodeURIComponent(
+            `Xin chào quản trị viên,\n\nTôi là đại diện của sân "${venue.name}" (Mã: ${venueId}).\nNội dung yêu cầu (chỉnh sửa / gỡ bỏ): ...\n`,
+          )}`}
+          className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-[11.5px] font-bold text-slate-700 hover:bg-slate-100 transition"
+        >
+          <Flag className="h-3.5 w-3.5 text-amber-600" />
+          <span>Báo sai thông tin / Yêu cầu gỡ bỏ</span>
+        </a>
       </section>
     </div>
   );

@@ -48,14 +48,14 @@ export default function AdminPaymentsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-black text-white tracking-tight">
-              Quản Lý Giao Dịch & Quỹ Ký Gửi (Escrow)
+              Nhật Ký Giao Dịch VietQR P2P
             </h1>
             <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-400 border border-amber-500/30">
-              {pagination.total} giao dịch
+              {pagination.total} bản ghi
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            Theo dõi tất cả dòng tiền đặt cọc giữ chỗ qua VietQR, hoàn trả và giải ngân cho Host.
+            Theo dõi nhật ký mã VietQR P2P chuyển trực tiếp giữa Người chơi và Host (nền tảng không thu giữ tiền).
           </p>
         </div>
 
@@ -94,11 +94,11 @@ export default function AdminPaymentsPage() {
             className="w-full rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500"
           >
             <option value="">Tất cả trạng thái</option>
-            <option value="escrow_held">Đang giữ cọc (Escrow Held)</option>
-            <option value="completed">Đã hoàn tất (Completed)</option>
-            <option value="refunded">Đã hoàn tiền (Refunded)</option>
-            <option value="pending">Chờ thanh toán (Pending)</option>
+            <option value="completed">Host đã xác nhận (Completed)</option>
+            <option value="pending">Chờ Host xác nhận (Pending)</option>
+            <option value="refunded">Đề nghị hoàn P2P (Refunded)</option>
             <option value="cancelled">Đã hủy (Cancelled)</option>
+            <option value="escrow_held">Bản ghi cũ (Legacy Held)</option>
           </select>
         </div>
 
@@ -112,9 +112,8 @@ export default function AdminPaymentsPage() {
             className="w-full rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500"
           >
             <option value="">Tất cả loại giao dịch</option>
-            <option value="deposit">Tiền cọc giữ chỗ (Deposit)</option>
-            <option value="payout">Giải ngân cho Host (Payout)</option>
-            <option value="refund">Hoàn tiền (Refund)</option>
+            <option value="deposit">Cọc VietQR P2P (Deposit)</option>
+            <option value="refund">Ghi nhận hoàn P2P (Refund)</option>
           </select>
         </div>
       </div>

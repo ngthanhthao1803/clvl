@@ -140,7 +140,7 @@ export function Footer() {
               </span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Nền tảng ghép kèo vãng lai, tìm sân cầu lông gần bạn và bảo chứng đặt cọc tự động qua VietQR uy tín hàng đầu Việt Nam.
+              Dự án cộng đồng phi thương mại (Beta) hỗ trợ tìm sân cầu lông, ghép lịch đánh vãng lai và tạo mã VietQR chuyển khoản trực tiếp cho Chủ kèo.
             </p>
           </div>
 
@@ -177,33 +177,45 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Col 3: Trust & Escrow */}
+          {/* Col 3: Transparency & Legal */}
           <div className="space-y-1.5 sm:col-span-2">
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Cam kết Bảo vệ Lông thủ & Chủ sân (CLVL Escrow)</span>
+              <span>Minh Bạch Cộng Đồng &amp; Giao Dịch Trực Tiếp (P2P)</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 text-[11.5px] text-slate-600">
               <div className="flex items-start gap-1.5 rounded-xl bg-slate-50 p-2.5 border border-slate-100">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Chống bùng kèo 100%:</strong> Giữ chỗ tự động bằng VietQR, hoàn tiền 100% nếu hủy trước hạn quy định.
+                  <strong>VietQR P2P trực tiếp Host:</strong> Nền tảng chỉ tạo mã QR hỗ trợ, không thu hộ và không giữ tiền của người dùng.
                 </span>
               </div>
               <div className="flex items-start gap-1.5 rounded-xl bg-slate-50 p-2.5 border border-slate-100">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Hệ thống Điểm Uy Tín:</strong> Đánh giá minh bạch trình độ (Yếu, TB-, TB, TB+, Khá) và lịch sử tham gia.
+                  <strong>Điểm Uy Tín Cộng Đồng:</strong> Đánh giá minh bạch trình độ (Yếu, TB-, TB, TB+, Khá) và lịch sử tham gia.
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Copyright */}
+        {/* Bottom Copyright & Legal Links */}
         <div className="pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span>© {new Date().getFullYear()} danhcaulong.com (CLVL). All rights reserved.</span>
-          <span>Cộng đồng Cầu Lông Vãng Lai Việt Nam 🇻🇳</span>
+          <span>
+            © {new Date().getFullYear()} danhcaulong.com (CLVL) · Dự án cộng đồng thử nghiệm (Beta).
+          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/terms" className="font-semibold text-slate-500 hover:text-emerald-700 transition">
+              Điều khoản sử dụng
+            </Link>
+            <span>·</span>
+            <Link href="/privacy" className="font-semibold text-slate-500 hover:text-emerald-700 transition">
+              Chính sách bảo mật
+            </Link>
+            <span>·</span>
+            <span>Cộng đồng Cầu Lông Việt Nam 🇻🇳</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -49,7 +49,7 @@ export default function AdminDashboardPage() {
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            Giám sát vận hành toàn diện: thành viên, buổi chơi, mạng lưới sân và quỹ Escrow
+            Giám sát vận hành toàn diện: thành viên, buổi chơi, mạng lưới sân và nhật ký P2P
           </p>
         </div>
 
@@ -162,11 +162,11 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
 
-        {/* 4. Tiền Cọc Đang Giữ (Escrow) */}
+        {/* 4. Nhật ký P2P đã ghi nhận */}
         <div className="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 relative overflow-hidden">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Tiền Cọc Đang Giữ
+              Cọc P2P Ghi Nhận
             </span>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
               <CreditCard className="h-5 w-5" />
@@ -206,7 +206,7 @@ export default function AdminDashboardPage() {
                 Có {overview.disputes.pending} khiếu nại đang chờ Admin phán quyết!
               </p>
               <p className="text-xs text-rose-300">
-                Hãy kiểm tra và quyết định hoàn tiền cho người chơi hoặc mở giải ngân cho Host.
+                Hãy kiểm tra báo cáo vi phạm để đánh giá uy tín hoặc khóa tài khoản vi phạm.
               </p>
             </div>
           </div>

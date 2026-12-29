@@ -48,13 +48,13 @@ const navItems = [
     badge: null,
   },
   {
-    name: "Khiếu nại & Tranh chấp",
+    name: "Báo cáo vi phạm",
     href: "/admin/disputes",
     icon: Scale,
-    badge: "Escrow",
+    badge: "Uy tín",
   },
   {
-    name: "Giao dịch & Cọc",
+    name: "Nhật ký P2P",
     href: "/admin/payments",
     icon: CreditCard,
     badge: null,

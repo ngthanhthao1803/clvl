@@ -62,22 +62,23 @@ function sanitizeSessionForViewer(session, viewer = null) {
 export async function handleSessionCancellationRefunds(session, cancelReason = "") {
   const heldPayments = await Payment.find({
     session: session._id,
-    status: { $in: ["escrow_held", "pending"] },
+    status: { $in: ["escrow_held", "completed", "pending"] },
   });
 
   if (heldPayments.length > 0) {
     for (const payment of heldPayments) {
-      if (payment.status === "escrow_held") {
+      if (payment.status === "escrow_held" || payment.status === "completed") {
         payment.status = "refunded";
         payment.refundedAt = new Date();
-        payment.refundReason = cancelReason || "Buổi chơi đã bị hủy - Tự động hoàn cọc 100%";
+        payment.refundReason =
+          cancelReason || "Buổi chơi đã bị hủy — Vui lòng liên hệ Host hoàn tiền P2P";
         await payment.save();
 
         await createNotification({
           recipient: payment.payer,
           type: "system",
-          title: "Hoàn cọc 100% - Buổi chơi đã bị hủy",
-          message: `Buổi chơi "${session.title}" đã bị hủy. Khoản cọc ${payment.amount.toLocaleString()}đ của bạn đã được hoàn lại đầy đủ.`,
+          title: "Buổi chơi đã bị hủy — Lưu ý hoàn cọc P2P",
+          message: `Buổi chơi "${session.title}" đã bị hủy. Nếu bạn đã chuyển khoản cọc ${payment.amount.toLocaleString()}đ trực tiếp cho Host, vui lòng liên hệ Host trong phòng chat để nhận hoàn trả.`,
           session: session._id,
         });
       } else if (payment.status === "pending") {
@@ -87,7 +88,7 @@ export async function handleSessionCancellationRefunds(session, cancelReason = "
     }
 
     for (const player of session.players) {
-      if (player.paymentStatus === "escrow_held") {
+      if (player.paymentStatus === "escrow_held" || player.paymentStatus === "paid") {
         player.paymentStatus = "refunded";
         player.attendanceStatus = "cancelled_refund";
       }
@@ -531,6 +532,26 @@ export async function respondToJoinRequest(sessionId, hostId, userId, approve) {
     }
     participant.status = "joined";
     session.currentPlayersCount = (session.currentPlayersCount || 0) + 1;
+
+    // Nếu thành viên có giao dịch cọc P2P đang chờ Host xác nhận thì tự động đánh dấu đã nhận tiền
+    const pendingP2pPayment = await Payment.findOne({
+      session: session._id,
+      payer: userId,
+      status: "pending",
+    }).sort({ createdAt: -1 });
+
+    if (pendingP2pPayment) {
+      pendingP2pPayment.status = "completed";
+      pendingP2pPayment.paidAt = new Date();
+      pendingP2pPayment.escrowReleasedAt = new Date();
+      await pendingP2pPayment.save();
+
+      participant.paymentStatus = "paid";
+      participant.paidAmount = pendingP2pPayment.amount;
+      session.totalEscrowHeld =
+        (session.totalEscrowHeld || 0) + pendingP2pPayment.amount;
+    }
+
     syncSessionStatus(session);
     await session.save();
 
@@ -538,27 +559,42 @@ export async function respondToJoinRequest(sessionId, hostId, userId, approve) {
       recipient: userId,
       actor: hostId,
       type: "session_join_approved",
-      title: "Yêu cầu được chấp nhận",
-      message: `Yêu cầu tham gia ${session.title} đã được chấp nhận`,
+      title: pendingP2pPayment
+        ? "Host đã xác nhận chuyển khoản & duyệt slot"
+        : "Yêu cầu được chấp nhận",
+      message: pendingP2pPayment
+        ? `Host đã xác nhận khoản cọc ${pendingP2pPayment.amount.toLocaleString()}đ và duyệt bạn vào danh sách chính thức buổi "${session.title}".`
+        : `Yêu cầu tham gia ${session.title} đã được chấp nhận`,
       session: session._id,
     });
   } else {
     // mark as rejected
     participant.status = "rejected";
 
-    // Auto refund deposit if player had paid escrow
-    const heldPayment = await Payment.findOne({
+    const relatedPayment = await Payment.findOne({
       session: session._id,
       payer: userId,
-      status: "escrow_held",
-    });
-    if (heldPayment) {
-      heldPayment.status = "refunded";
-      heldPayment.refundedAt = new Date();
-      heldPayment.refundReason = "Yêu cầu tham gia bị Host từ chối - Tự động hoàn cọc 100%";
-      await heldPayment.save();
-      session.totalEscrowHeld = Math.max(0, (session.totalEscrowHeld || 0) - heldPayment.amount);
-      participant.paymentStatus = "refunded";
+      status: { $in: ["escrow_held", "completed", "pending"] },
+    }).sort({ createdAt: -1 });
+
+    if (relatedPayment) {
+      const wasPaid =
+        relatedPayment.status === "escrow_held" ||
+        relatedPayment.status === "completed";
+      relatedPayment.status = wasPaid ? "refunded" : "cancelled";
+      if (wasPaid) {
+        relatedPayment.refundedAt = new Date();
+        relatedPayment.refundReason =
+          "Yêu cầu tham gia bị Host từ chối — Liên hệ Host hoàn tiền P2P";
+        session.totalEscrowHeld = Math.max(
+          0,
+          (session.totalEscrowHeld || 0) - relatedPayment.amount,
+        );
+        participant.paymentStatus = "refunded";
+      } else {
+        participant.paymentStatus = "unpaid";
+      }
+      await relatedPayment.save();
     }
 
     await session.save();
@@ -568,8 +604,8 @@ export async function respondToJoinRequest(sessionId, hostId, userId, approve) {
       actor: hostId,
       type: "session_join_rejected",
       title: "Yêu cầu không được chấp nhận",
-      message: heldPayment
-        ? `Yêu cầu tham gia ${session.title} đã bị từ chối. Khoản cọc ${heldPayment.amount.toLocaleString()}đ đã được hoàn lại đầy đủ.`
+      message: relatedPayment
+        ? `Yêu cầu tham gia "${session.title}" không được chấp nhận. Nếu bạn đã chuyển khoản trực tiếp cho Host, hãy nhắn Host trong phòng chat để nhận hoàn trả.`
         : `Yêu cầu tham gia ${session.title} đã bị từ chối`,
       session: session._id,
     });
@@ -607,7 +643,7 @@ export async function leaveSession(sessionId, userId) {
   const payment = await Payment.findOne({
     session: session._id,
     payer: userId,
-    status: "escrow_held",
+    status: { $in: ["escrow_held", "completed"] },
   });
 
   const isEligibleForFullRefund = diffHours >= policyHours;
@@ -616,14 +652,14 @@ export async function leaveSession(sessionId, userId) {
     if (isEligibleForFullRefund) {
       payment.status = "refunded";
       payment.refundedAt = new Date();
-      payment.refundReason = `Rời buổi chơi trước ${policyHours}h - Tự động hoàn cọc 100%`;
+      payment.refundReason = `Rời buổi chơi trước ${policyHours}h — Đề nghị Host hoàn tiền P2P`;
       await payment.save();
       session.totalEscrowHeld = Math.max(0, (session.totalEscrowHeld || 0) - payment.amount);
       participant.paymentStatus = "refunded";
       participant.attendanceStatus = "cancelled_refund";
     } else {
       payment.status = "forfeited_to_host";
-      payment.refundReason = `Rời buổi chơi sát giờ (< ${policyHours}h) - Cọc bồi thường cho Host`;
+      payment.refundReason = `Rời buổi chơi sát giờ (< ${policyHours}h)`;
       await payment.save();
       participant.paymentStatus = "forfeited";
       participant.attendanceStatus = "no_show";

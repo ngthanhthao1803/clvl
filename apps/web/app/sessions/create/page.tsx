@@ -33,7 +33,8 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { MatchCard } from "@/components/cards/MatchCard";
 import { MapWrapper } from "@/components/map/MapWrapper";
 import { DualSkillRangeSlider } from "@/components/ui/DualSkillRangeSlider";
-import { api, sessionsApi, venuesApi } from "@/lib/api";
+import { api, sessionsApi, usersApi, venuesApi } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth-store";
 import {
   DEFAULT_BADMINTON_COVER,
   compressCoverImageFile,
@@ -188,7 +189,7 @@ const emptyForm: SessionFormState = {
   hasGenderPricing: false,
   priceFemale: 50000,
   priceSplit: true,
-  depositRequired: true,
+  depositRequired: false,
   depositAmount: 50000,
   cancelPolicyHours: 12,
   notes: "",
@@ -202,6 +203,25 @@ function CreateSessionForm() {
   const editSessionId = searchParams.get("edit");
   const submitLockRef = useRef(false);
   const coverFileInputRef = useRef<HTMLInputElement>(null);
+
+  const currentUser = useAuthStore((s) => s.user);
+  const [hostBank, setHostBank] = useState({
+    bankId: currentUser?.bankAccount?.bankId || "MB",
+    bankName: currentUser?.bankAccount?.bankName || "MBBank (Ngân hàng Quân Đội)",
+    accountNumber: currentUser?.bankAccount?.accountNumber || "",
+    accountHolder: currentUser?.bankAccount?.accountHolder || "",
+  });
+
+  useEffect(() => {
+    if (currentUser?.bankAccount?.accountNumber) {
+      setHostBank({
+        bankId: currentUser.bankAccount.bankId || "MB",
+        bankName: currentUser.bankAccount.bankName || "MBBank (Ngân hàng Quân Đội)",
+        accountNumber: currentUser.bankAccount.accountNumber || "",
+        accountHolder: currentUser.bankAccount.accountHolder || "",
+      });
+    }
+  }, [currentUser?.bankAccount]);
 
   const [form, setForm] = useState<SessionFormState>(emptyForm);
   const [selectedVenue, setSelectedVenue] = useState<VenueSuggestion | null>(null);
@@ -378,6 +398,34 @@ function CreateSessionForm() {
         throw new Error("Vui lòng chọn ít nhất một mức trình độ yêu cầu.");
       }
 
+      if (form.depositRequired) {
+        if (!hostBank.accountNumber.trim() || !hostBank.accountHolder.trim()) {
+          throw new Error(
+            "Vui lòng nhập số tài khoản ngân hàng và tên chủ tài khoản của bạn để người chơi quét mã VietQR chuyển cọc trực tiếp.",
+          );
+        }
+        // Lưu thông tin tài khoản nhận cọc trực tiếp của Host vào hồ sơ
+        if (
+          hostBank.accountNumber.trim() !==
+            (currentUser?.bankAccount?.accountNumber || "").trim() ||
+          hostBank.accountHolder.trim().toUpperCase() !==
+            (currentUser?.bankAccount?.accountHolder || "").trim().toUpperCase() ||
+          hostBank.bankId !== (currentUser?.bankAccount?.bankId || "")
+        ) {
+          const cleanBank = {
+            bankId: hostBank.bankId,
+            bankName: hostBank.bankName,
+            accountNumber: hostBank.accountNumber.trim(),
+            accountHolder: hostBank.accountHolder.trim().toUpperCase(),
+          };
+          await usersApi.updateMe({ bankAccount: cleanBank });
+          useAuthStore.setState((s) => ({
+            ...s,
+            user: s.user ? { ...s.user, bankAccount: cleanBank } : null,
+          }));
+        }
+      }
+
       const resolvedCover = resolveCoverImage(form.coverImage);
       const [fallbackLat, fallbackLng] = resolveLocationCoords(
         form.district,
@@ -529,7 +577,7 @@ function CreateSessionForm() {
 
             <span className="hidden items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700 sm:inline-flex">
               <ShieldCheck className="h-3.5 w-3.5 text-sky-600" />
-              VietQR Escrow
+              VietQR P2P trực tiếp
             </span>
           </div>
         </div>
@@ -1286,17 +1334,17 @@ function CreateSessionForm() {
                     )}
                   </div>
 
-                  {/* VietQR Escrow Deposit Settings */}
+                  {/* VietQR P2P Direct Deposit Settings */}
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3 sm:p-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="h-4 w-4 text-emerald-600 flex-shrink-0" />
                         <div>
                           <div className="text-xs font-bold text-slate-900 sm:text-sm">
-                            Ký quỹ đặt cọc VietQR (Chống bùng kèo)
+                            Yêu cầu chuyển cọc trực tiếp cho Host (VietQR P2P)
                           </div>
                           <div className="text-[10.5px] text-slate-600 leading-tight">
-                            Người chơi quét VietQR đặt cọc. Quyết toán tự động sau trận.
+                            Hệ thống tạo mã VietQR trỏ thẳng vào STK ngân hàng của bạn. Bạn tự kiểm tra & duyệt slot.
                           </div>
                         </div>
                       </div>
@@ -1320,6 +1368,88 @@ function CreateSessionForm() {
 
                     {form.depositRequired && (
                       <div className="mt-3 space-y-3 border-t border-emerald-200/80 pt-3">
+                        {/* Host P2P Bank Info */}
+                        <div className="rounded-xl border border-emerald-200 bg-white p-3 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-emerald-900">
+                              Tài khoản ngân hàng của bạn (Nhận cọc trực tiếp)
+                            </span>
+                            <span className="text-[10px] font-semibold text-slate-400">
+                              Nền tảng không giữ tiền hộ
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <select
+                              value={hostBank.bankId}
+                              onChange={(e) => {
+                                const bankOptions: Record<string, string> = {
+                                  MB: "MBBank (Ngân hàng Quân Đội)",
+                                  VCB: "Vietcombank",
+                                  TCB: "Techcombank",
+                                  CTG: "VietinBank",
+                                  BIDV: "BIDV",
+                                  VPB: "VPBank",
+                                  ACB: "ACB",
+                                  TPB: "TPBank",
+                                  VBA: "Agribank",
+                                  OCB: "OCB",
+                                  SHB: "SHB",
+                                  HDB: "HDBank",
+                                  STB: "Sacombank",
+                                  VIB: "VIB",
+                                  MSB: "MSB (Ngân hàng Hàng Hải)",
+                                };
+                                setHostBank((p) => ({
+                                  ...p,
+                                  bankId: e.target.value,
+                                  bankName: bankOptions[e.target.value] || e.target.value,
+                                }));
+                              }}
+                              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500"
+                            >
+                              <option value="MB">MBBank</option>
+                              <option value="VCB">Vietcombank</option>
+                              <option value="TCB">Techcombank</option>
+                              <option value="CTG">VietinBank</option>
+                              <option value="BIDV">BIDV</option>
+                              <option value="VPB">VPBank</option>
+                              <option value="ACB">ACB</option>
+                              <option value="TPB">TPBank</option>
+                              <option value="VBA">Agribank</option>
+                              <option value="OCB">OCB</option>
+                              <option value="SHB">SHB</option>
+                              <option value="HDB">HDBank</option>
+                              <option value="STB">Sacombank</option>
+                              <option value="VIB">VIB</option>
+                              <option value="MSB">MSB</option>
+                            </select>
+                            <input
+                              type="text"
+                              value={hostBank.accountNumber}
+                              onChange={(e) =>
+                                setHostBank((p) => ({
+                                  ...p,
+                                  accountNumber: e.target.value,
+                                }))
+                              }
+                              placeholder="Số tài khoản của bạn"
+                              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-900 outline-none focus:border-emerald-500"
+                            />
+                            <input
+                              type="text"
+                              value={hostBank.accountHolder}
+                              onChange={(e) =>
+                                setHostBank((p) => ({
+                                  ...p,
+                                  accountHolder: e.target.value.toUpperCase(),
+                                }))
+                              }
+                              placeholder="TÊN CHỦ TK (KHÔNG DẤU)"
+                              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold uppercase text-slate-900 outline-none focus:border-emerald-500"
+                            />
+                          </div>
+                        </div>
+
                         {/* Deposit Amount */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
@@ -1621,7 +1751,7 @@ function CreateSessionForm() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <ShieldCheck className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                  <span>Ký quỹ VietQR an toàn · Tự động cấp mã Check-in</span>
+                  <span>Hỗ trợ mã VietQR trực tiếp Host · Tự động cấp mã Check-in</span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -1687,7 +1817,7 @@ function CreateSessionForm() {
                   <li className="flex items-start gap-2">
                     <Check className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600 mt-0.5" />
                     <span>
-                      <strong>Ký quỹ VietQR:</strong> Giúp hạn chế đến 98% tình trạng người tham gia bùng kèo.
+                      <strong>VietQR P2P trực tiếp:</strong> Giúp người chơi chuyển cọc thẳng tới tài khoản Host, giảm tình trạng bùng kèo.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
