@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Smartphone, Download, X } from "lucide-react";
+import { Smartphone, Download, X, MessageSquarePlus } from "lucide-react";
 import { BrandEmblem } from "@/components/ui/BrandLogo";
+import { useFeedbackStore } from "@/stores/feedback-store";
 
 export function Footer() {
+  const openFeedback = useFeedbackStore((s) => s.open);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showIosGuide, setShowIosGuide] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
@@ -184,6 +186,14 @@ export function Footer() {
             © {new Date().getFullYear()} danhcaulong.com (CLVL) · Dự án cộng đồng (Beta)
           </span>
           <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => openFeedback("feature")}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700 transition-colors"
+            >
+              <MessageSquarePlus className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+              <span>Góp ý cho Admin</span>
+            </button>
             <Link href="/terms" className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors">
               Điều khoản sử dụng
             </Link>

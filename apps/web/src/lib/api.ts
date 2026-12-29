@@ -160,5 +160,22 @@ export const adminApi = {
   ) => api.post(`/admin/disputes/${id}/resolve`, payload),
   getPayments: (params: Record<string, unknown> = {}) =>
     api.get("/admin/payments", { params }),
+  getFeedbacks: (params: Record<string, unknown> = {}) =>
+    api.get("/admin/feedback", { params }),
+  updateFeedback: (
+    id: string,
+    payload: { status?: string; adminNote?: string },
+  ) => api.patch(`/admin/feedback/${id}`, payload),
+  deleteFeedback: (id: string) => api.delete(`/admin/feedback/${id}`),
+};
+
+export const feedbackApi = {
+  submit: (payload: {
+    category?: "feature" | "bug" | "venue" | "ui" | "other";
+    message: string;
+    senderName?: string;
+    senderContact?: string;
+    pageUrl?: string;
+  }) => api.post("/feedback", payload),
 };
 

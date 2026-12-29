@@ -12,10 +12,12 @@ import {
   UserRound,
   Crown,
   Bookmark,
+  MessageSquarePlus,
 } from "lucide-react";
 import { notificationsApi } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
 import { useSavedSessionsStore } from "@/stores/saved-sessions-store";
+import { useFeedbackStore } from "@/stores/feedback-store";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
@@ -23,6 +25,7 @@ export function Navbar() {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const savedCount = useSavedSessionsStore((state) => state.savedIds.length);
+  const openFeedback = useFeedbackStore((state) => state.open);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -102,6 +105,16 @@ export function Navbar() {
           </Link>
 
           <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => openFeedback("feature")}
+            className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-300 bg-white text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white"
+            title="Gửi góp ý cho Admin"
+            aria-label="Gửi góp ý cho Admin"
+          >
+            <MessageSquarePlus className="h-4 w-4" />
+          </button>
 
           <Link
             href="/?chip=saved"
@@ -211,6 +224,16 @@ export function Navbar() {
             )}
 
           <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => openFeedback("feature")}
+            className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-300 bg-white text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white"
+            title="Gửi góp ý cho Admin"
+            aria-label="Gửi góp ý cho Admin"
+          >
+            <MessageSquarePlus className="h-4 w-4" />
+          </button>
 
           <Link
             href="/?chip=saved"

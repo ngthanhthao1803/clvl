@@ -18,6 +18,7 @@ import {
   ExternalLink,
   Crown,
   AlertTriangle,
+  MessageSquarePlus,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -57,6 +58,12 @@ const navItems = [
     name: "Nhật ký P2P",
     href: "/admin/payments",
     icon: CreditCard,
+    badge: null,
+  },
+  {
+    name: "Góp ý người dùng",
+    href: "/admin/feedback",
+    icon: MessageSquarePlus,
     badge: null,
   },
 ];

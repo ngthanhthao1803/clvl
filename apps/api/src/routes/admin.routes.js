@@ -1,6 +1,13 @@
 import { Router } from "express";
 import { authenticateJwt } from "../middlewares/jwt.middleware.js";
 import { requireAdmin } from "../middlewares/admin.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
+import { updateFeedbackSchema } from "../validators/feedback.validator.js";
+import {
+  getAdminFeedbacksController,
+  updateAdminFeedbackController,
+  deleteAdminFeedbackController,
+} from "../controllers/feedback.controller.js";
 import {
   getDashboardStatsController,
   getUsersController,
@@ -50,5 +57,14 @@ router.post("/disputes/:id/resolve", resolveDisputeController);
 
 // Quản lý giao dịch (Payments & Escrow)
 router.get("/payments", getPaymentsController);
+
+// Quản lý góp ý người dùng (Feedback)
+router.get("/feedback", getAdminFeedbacksController);
+router.patch(
+  "/feedback/:id",
+  validate(updateFeedbackSchema),
+  updateAdminFeedbackController,
+);
+router.delete("/feedback/:id", deleteAdminFeedbackController);
 
 export default router;

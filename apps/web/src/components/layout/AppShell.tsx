@@ -6,6 +6,7 @@ import { Navbar } from "./Navbar";
 import { BottomNavigation } from "./BottomNavigation";
 import { Footer } from "./Footer";
 import { ToastContainer } from "@/components/ui/ToastContainer";
+import { FeedbackModal } from "@/components/modals/FeedbackModal";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -29,6 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </main>
       {!isChatRoom && <Footer />}
       <BottomNavigation />
+      <FeedbackModal />
       <ToastContainer />
     </>
   );
