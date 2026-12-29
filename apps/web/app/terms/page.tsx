@@ -14,35 +14,35 @@ export default function TermsPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-emerald-700 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-emerald-700 dark:text-slate-400 dark:hover:text-emerald-400 transition"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Trang chủ</span>
         </Link>
-        <span className="rounded-sm bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+        <span className="rounded-sm bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
           Phiên bản cộng đồng (Beta)
         </span>
       </div>
 
-      <article className="rounded-sm border border-slate-300/90 bg-white p-6 sm:p-8 space-y-6">
-        <header className="border-b border-slate-100 pb-5 space-y-2">
-          <div className="inline-flex items-center gap-2 text-emerald-700">
+      <article className="rounded-sm border border-slate-300/90 bg-white p-6 sm:p-8 space-y-6 dark:border-slate-700/90 dark:bg-slate-900">
+        <header className="border-b border-slate-100 dark:border-slate-800 pb-5 space-y-2">
+          <div className="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
             <FileText className="h-5 w-5" />
             <span className="text-xs font-extrabold uppercase tracking-wider">
               Điều Khoản Sử Dụng
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100">
             Điều Khoản Sử Dụng &amp; Miễn Trừ Trách Nhiệm
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Cập nhật lần cuối: Tháng 12/2026 · Áp dụng cho website danhcaulong.com (CLVL).
           </p>
         </header>
 
         {/* Highlight Disclaimer */}
-        <div className="rounded-sm border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950 flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
+        <div className="rounded-sm border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
           <div className="space-y-1">
             <p className="font-bold">
               Tuyên bố về vai trò nền tảng &amp; giao dịch tài chính (P2P):
@@ -56,8 +56,8 @@ export default function TermsPage() {
           </div>
         </div>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-extrabold text-slate-900">
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
             1. Bản chất dịch vụ &amp; phạm vi sử dụng
           </h2>
           <p>
@@ -65,8 +65,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-extrabold text-slate-900">
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
             2. Giao dịch chia tiền sân &amp; đặt cọc trực tiếp (VietQR P2P)
           </h2>
           <ul className="list-disc pl-5 space-y-1.5">
@@ -85,8 +85,8 @@ export default function TermsPage() {
           </ul>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-extrabold text-slate-900">
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
             3. Quy tắc ứng xử cộng đồng
           </h2>
           <p>Người dùng cam kết không sử dụng nền tảng cho các hành vi sau:</p>
@@ -100,8 +100,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-extrabold text-slate-900">
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
             4. Thông tin sân cầu lông &amp; yêu cầu chỉnh sửa/gỡ bỏ
           </h2>
           <p>
@@ -110,8 +110,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-extrabold text-slate-900">
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
             5. Miễn trừ trách nhiệm về an toàn thể thao
           </h2>
           <p>
@@ -119,14 +119,14 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <footer className="border-t border-slate-100 pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <footer className="border-t border-slate-100 dark:border-slate-800 pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <span>
               Xem thêm:{" "}
               <Link
                 href="/privacy"
-                className="font-bold text-emerald-700 hover:underline"
+                className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
               >
                 Chính sách Bảo mật &amp; Dữ liệu cá nhân
               </Link>

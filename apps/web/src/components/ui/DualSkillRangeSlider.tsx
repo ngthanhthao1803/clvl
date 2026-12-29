@@ -332,7 +332,7 @@ export function DualSkillRangeSlider({
       {/* Header Info & Live Skill Badge */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Trình độ <span className="text-rose-500">*</span>
           </span>
         </div>
@@ -341,7 +341,7 @@ export function DualSkillRangeSlider({
 
       {/* DUAL SLIDER BOX */}
       <div
-        className="relative rounded-sm border border-slate-300 bg-slate-50 p-4 pt-6 touch-none"
+        className="relative rounded-sm border border-slate-300 bg-slate-50 p-4 pt-6 touch-none dark:border-slate-700 dark:bg-slate-800/60"
         style={{ touchAction: "none" }}
       >
         <div className="relative mx-2 sm:mx-5">
@@ -349,12 +349,12 @@ export function DualSkillRangeSlider({
           <div
             ref={trackRef}
             onPointerDown={handleTrackPointerDown}
-            className="relative h-2.5 w-full cursor-pointer rounded-sm bg-slate-200 flex items-center touch-none"
+            className="relative h-2.5 w-full cursor-pointer rounded-sm bg-slate-200 dark:bg-slate-700 flex items-center touch-none"
             style={{ touchAction: "none" }}
           >
             {/* Active Range Highlight Track */}
             <div
-              className={`absolute top-0 h-full rounded-sm bg-emerald-700 ${isDragging ? "transition-none" : "transition-all duration-150"
+              className={`absolute top-0 h-full rounded-sm bg-emerald-700 dark:bg-emerald-500 ${isDragging ? "transition-none" : "transition-all duration-150"
                 }`}
               style={{
                 left: `${minPercent}%`,
@@ -378,13 +378,13 @@ export function DualSkillRangeSlider({
               }}
               onKeyDown={handleKeyDown("min")}
               style={{ left: `${minPercent}%` }}
-              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-6 w-6 rounded-sm border-2 border-emerald-800 bg-white shadow-sm cursor-grab active:cursor-grabbing focus:outline-none flex items-center justify-center touch-none select-none before:absolute before:-inset-3 before:content-[''] ${isDragging ? "transition-none" : "transition-all duration-150"
+              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-6 w-6 rounded-sm border-2 border-emerald-800 bg-white dark:border-emerald-400 dark:bg-slate-900 shadow-sm cursor-grab active:cursor-grabbing focus:outline-none flex items-center justify-center touch-none select-none before:absolute before:-inset-3 before:content-[''] ${isDragging ? "transition-none" : "transition-all duration-150"
                 } ${dragMode === "min" || dragMode === "both"
-                  ? "z-30 border-slate-900"
+                  ? "z-30 border-slate-900 dark:border-white"
                   : ""
                 }`}
             >
-              <div className="h-2 w-0.5 bg-emerald-800" />
+              <div className="h-2 w-0.5 bg-emerald-800 dark:bg-emerald-400" />
             </div>
 
             {/* RIGHT THUMB (MAX SKILL) */}
@@ -403,13 +403,13 @@ export function DualSkillRangeSlider({
               }}
               onKeyDown={handleKeyDown("max")}
               style={{ left: `${maxPercent}%` }}
-              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-6 w-6 rounded-sm border-2 border-slate-900 bg-white shadow-sm cursor-grab active:cursor-grabbing focus:outline-none flex items-center justify-center touch-none select-none before:absolute before:-inset-3 before:content-[''] ${isDragging ? "transition-none" : "transition-all duration-150"
+              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 h-6 w-6 rounded-sm border-2 border-slate-900 bg-white dark:border-slate-200 dark:bg-slate-900 shadow-sm cursor-grab active:cursor-grabbing focus:outline-none flex items-center justify-center touch-none select-none before:absolute before:-inset-3 before:content-[''] ${isDragging ? "transition-none" : "transition-all duration-150"
                 } ${dragMode === "max" || dragMode === "both"
-                  ? "z-30 border-emerald-700"
+                  ? "z-30 border-emerald-700 dark:border-emerald-400"
                   : ""
                 }`}
             >
-              <div className="h-2 w-0.5 bg-slate-900" />
+              <div className="h-2 w-0.5 bg-slate-900 dark:bg-slate-200" />
             </div>
           </div>
 
@@ -457,28 +457,28 @@ export function DualSkillRangeSlider({
                 >
                   <div
                     className={`transition-all ${isEndpoint
-                      ? "h-3 w-0.5 bg-slate-900"
+                      ? "h-3 w-0.5 bg-slate-900 dark:bg-slate-100"
                       : isInRange
-                        ? "h-2 w-0.5 bg-emerald-700"
+                        ? "h-2 w-0.5 bg-emerald-700 dark:bg-emerald-400"
                         : isMajor
-                          ? "h-2 w-0.5 bg-slate-400 group-hover:bg-slate-600"
-                          : "h-1 w-0.5 bg-slate-300 group-hover:bg-slate-500"
+                          ? "h-2 w-0.5 bg-slate-400 group-hover:bg-slate-600 dark:bg-slate-600 dark:group-hover:bg-slate-400"
+                          : "h-1 w-0.5 bg-slate-300 group-hover:bg-slate-500 dark:bg-slate-700 dark:group-hover:bg-slate-500"
                       }`}
                   />
 
                   {isMajor ? (
                     <span
                       className={`mt-1 text-[11px] transition whitespace-nowrap ${isEndpoint
-                        ? "font-bold text-slate-900"
+                        ? "font-bold text-slate-900 dark:text-slate-100"
                         : isInRange
-                          ? "font-semibold text-emerald-800"
-                          : "font-medium text-slate-500 group-hover:text-slate-900"
+                          ? "font-semibold text-emerald-800 dark:text-emerald-400"
+                          : "font-medium text-slate-500 group-hover:text-slate-900 dark:text-slate-400 dark:group-hover:text-slate-200"
                         }`}
                     >
                       {skill}
                     </span>
                   ) : (
-                    <span className="hidden sm:inline text-[9px] text-slate-400 font-normal mt-1 opacity-0 group-hover:opacity-100 transition whitespace-nowrap">
+                    <span className="hidden sm:inline text-[9px] text-slate-400 dark:text-slate-500 font-normal mt-1 opacity-0 group-hover:opacity-100 transition whitespace-nowrap">
                       {skill}
                     </span>
                   )}
@@ -489,18 +489,18 @@ export function DualSkillRangeSlider({
         </div>
 
         {/* Selected Range Summary Bar */}
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-slate-200 bg-white px-3 py-2">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Đã chọn:
             </span>
-            <span className="rounded-sm border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-900">
+            <span className="rounded-sm border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
               {minSkillName}
             </span>
             {!isSingleLevel && (
               <>
-                <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
-                <span className="rounded-sm border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-900">
+                <ArrowRight className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
+                <span className="rounded-sm border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                   {maxSkillName}
                 </span>
               </>

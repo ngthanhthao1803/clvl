@@ -242,7 +242,7 @@ function buildPopupHtml(
     : null;
   const distBadge =
     distKm !== null
-      ? `<span class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">${formatDistanceKm(
+      ? `<span class="inline-flex items-center rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-200">${formatDistanceKm(
           distKm,
         )} (~${estimateTravelMinutes(distKm)}p)</span>`
       : "";
@@ -251,40 +251,44 @@ function buildPopupHtml(
 
   return `
     <div class="p-0.5 min-w-[230px] max-w-[270px] font-sans">
-      <div class="flex items-center justify-between gap-1 border-b border-slate-100 pb-1.5 mb-1.5">
+      <div class="flex items-center justify-between gap-1 border-b border-slate-100 dark:border-slate-800 pb-1.5 mb-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wider ${
-          isVenueOnly ? "text-slate-700" : "text-emerald-700"
+          isVenueOnly
+            ? "text-slate-700 dark:text-slate-300"
+            : "text-emerald-700 dark:text-emerald-400"
         }">
           ${isVenueOnly ? "Sân cầu lông" : "Kèo đang mở"}
         </span>
         <div class="flex items-center gap-1">
           ${distBadge}
-          <span class="text-[10px] font-medium text-slate-500">${
+          <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">${
             venue.district || ""
           }</span>
         </div>
       </div>
 
-      <h4 class="font-semibold text-slate-900 text-xs sm:text-[13px] leading-snug">${
+      <h4 class="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-[13px] leading-snug">${
         venue.name
       }</h4>
 
       ${
         venue.address
-          ? `<p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${venue.address}</p>`
+          ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${venue.address}</p>`
           : ""
       }
 
       ${
         venue.sessionTitle
-          ? `<div class="mt-2 p-2 bg-slate-50 rounded-[2px] border border-slate-200 text-xs text-slate-900">
+          ? `<div class="mt-2 p-2 bg-slate-50 dark:bg-slate-800/80 rounded-[2px] border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100">
               <div class="font-semibold line-clamp-1">${venue.sessionTitle}</div>
-              <div class="flex items-center justify-between text-[10.5px] text-slate-600 mt-1 font-medium tabular-nums">
+              <div class="flex items-center justify-between text-[10.5px] text-slate-600 dark:text-slate-300 mt-1 font-medium tabular-nums">
                 <span>${formattedTime || "Sắp diễn ra"}</span>
                 ${
                   venue.slotsLeft !== undefined
                     ? `<span class="font-semibold ${
-                        venue.slotsLeft > 0 ? "text-emerald-700" : "text-rose-600"
+                        venue.slotsLeft > 0
+                          ? "text-emerald-700 dark:text-emerald-400"
+                          : "text-rose-600 dark:text-rose-400"
                       }">${
                         venue.slotsLeft > 0
                           ? `Còn ${venue.slotsLeft} chỗ`
@@ -295,29 +299,29 @@ function buildPopupHtml(
               </div>
             </div>`
           : isVenueOnly
-            ? `<div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+            ? `<div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                 ${
                   venue.courtCount
-                    ? `<span class="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700">${venue.courtCount} sân</span>`
+                    ? `<span class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-medium text-slate-700 dark:text-slate-200">${venue.courtCount} sân</span>`
                     : ""
                 }
                 ${
                   venue.rating
-                    ? `<span class="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700">${Number(
+                    ? `<span class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-medium text-slate-700 dark:text-slate-200">${Number(
                         venue.rating,
                       ).toFixed(1)} / 5</span>`
                     : ""
                 }
                 ${
                   venue.phone
-                    ? `<span class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">${venue.phone}</span>`
+                    ? `<span class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-slate-600 dark:text-slate-300">${venue.phone}</span>`
                     : ""
                 }
               </div>`
             : ""
       }
 
-      <div class="mt-2.5 flex items-center gap-1.5 pt-2 border-t border-slate-100">
+      <div class="mt-2.5 flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
         ${
           venue.sessionId
             ? `<a href="/sessions/${venue.sessionId}" class="flex-1 text-center py-1.5 px-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-[2px] text-[11px] font-semibold transition">Xem chi tiết</a>`
@@ -335,7 +339,7 @@ function buildPopupHtml(
                 }" class="flex-1 text-center py-1.5 px-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-[2px] text-[11px] font-semibold transition">Tạo kèo tại sân</a>`
               : ""
         }
-        <a href="${navUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-[2px] text-[11px] font-medium inline-flex items-center gap-1 transition" title="Mở Google Maps chỉ đường">
+        <a href="${navUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[2px] text-[11px] font-medium inline-flex items-center gap-1 transition" title="Mở Google Maps chỉ đường">
           <span>Chỉ đường</span>
           <span>↗</span>
         </a>
@@ -519,12 +523,12 @@ const VN_SOVEREIGNTY_LABELS: Array<{
     VN_SOVEREIGNTY_LABELS.forEach((item) => {
       const html =
         item.kind === "archipelago"
-          ? `<div style="transform:translate(-50%,-50%);white-space:nowrap;text-align:center;background:rgba(248,250,252,0.94);border:1px solid rgba(15,23,42,0.2);border-radius:4px;padding:2px 7px;box-shadow:0 1px 4px rgba(15,23,42,0.12);">
-              <div style="font-size:10px;font-weight:700;color:#0f172a;letter-spacing:0.01em;line-height:1.2;">${item.title}</div>
-              <div style="font-size:8.5px;font-weight:600;color:#047857;line-height:1.15;">${item.subtitle ?? ""}</div>
+          ? `<div class="vn-sovereignty-card" style="transform:translate(-50%,-50%);white-space:nowrap;text-align:center;background:rgba(248,250,252,0.94);border:1px solid rgba(15,23,42,0.2);border-radius:4px;padding:2px 7px;box-shadow:0 1px 4px rgba(15,23,42,0.12);">
+              <div class="vn-sovereignty-title" style="font-size:10px;font-weight:700;color:#0f172a;letter-spacing:0.01em;line-height:1.2;">${item.title}</div>
+              <div class="vn-sovereignty-sub" style="font-size:8.5px;font-weight:600;color:#047857;line-height:1.15;">${item.subtitle ?? ""}</div>
             </div>`
-          : `<div style="transform:translate(-50%,-50%);white-space:nowrap;text-align:center;background:rgba(241,245,249,0.85);border-radius:3px;padding:2px 7px;">
-              <span style="font-size:9.5px;font-weight:700;letter-spacing:0.16em;color:#334155;">${item.title}</span>
+          : `<div class="vn-sovereignty-sea" style="transform:translate(-50%,-50%);white-space:nowrap;text-align:center;background:rgba(241,245,249,0.85);border-radius:3px;padding:2px 7px;">
+              <span class="vn-sovereignty-sea-text" style="font-size:9.5px;font-weight:700;letter-spacing:0.16em;color:#334155;">${item.title}</span>
             </div>`;
 
       L.marker(item.coords, {
@@ -803,7 +807,7 @@ const VN_SOVEREIGNTY_LABELS: Array<{
     })
       .addTo(map)
       .bindPopup(
-        '<div class="font-sans text-xs font-semibold text-slate-900 p-1">Vị trí hiện tại của bạn</div>',
+        '<div class="font-sans text-xs font-semibold text-slate-900 dark:text-slate-100 p-1">Vị trí hiện tại của bạn</div>',
         { className: "custom-leaflet-popup" },
       );
 
@@ -956,9 +960,10 @@ const VN_SOVEREIGNTY_LABELS: Array<{
       )}
 
       <div
-        className={`relative isolate overflow-hidden border border-slate-300 bg-slate-100 transition-all ${
+        data-map-style={tileStyle}
+        className={`clvl-map-root relative isolate overflow-hidden border border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-900 transition-all ${
           isFullscreen
-            ? "fixed inset-2 sm:inset-4 z-[999] !h-auto !w-auto rounded-sm shadow-2xl border-slate-400"
+            ? "fixed inset-2 sm:inset-4 z-[999] !h-auto !w-auto rounded-sm shadow-2xl border-slate-400 dark:border-slate-600"
             : `z-0 ${className}`
         }`}
       >
@@ -973,9 +978,9 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                 type="button"
                 onClick={fitAllMarkers}
                 title="Thu phóng vừa tất cả các điểm trên bản đồ"
-                className="flex items-center gap-1.5 rounded-sm bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm border border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition"
+                className="flex items-center gap-1.5 rounded-sm bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm border border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white transition"
               >
-                <ScanSearch className="h-3.5 w-3.5 text-slate-500" />
+                <ScanSearch className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                 <span className="hidden sm:inline">Xem tất cả</span>
               </button>
             )}
@@ -986,15 +991,15 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                   type="button"
                   onClick={() => setIsStyleMenuOpen((prev) => !prev)}
                   title="Chuyển lớp bản đồ"
-                  className="flex items-center gap-1.5 rounded-sm bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm border border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition"
+                  className="flex items-center gap-1.5 rounded-sm bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm border border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white transition"
                 >
-                  <Layers className="h-3.5 w-3.5 text-slate-500" />
+                  <Layers className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                   <span>{TILE_STYLES[tileStyle].shortLabel}</span>
                 </button>
 
                 {isStyleMenuOpen && (
-                  <div className="absolute right-0 mt-1 w-48 rounded-sm border border-slate-300 bg-white p-1 shadow-lg z-[460]">
-                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="absolute right-0 mt-1 w-48 rounded-sm border border-slate-300 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900 z-[460]">
+                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       Lớp bản đồ
                     </div>
                     {(Object.keys(TILE_STYLES) as TileStyleKey[]).map((key) => {
@@ -1009,8 +1014,8 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                           }}
                           className={`flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-xs font-medium transition ${
                             active
-                              ? "bg-slate-900 text-white font-semibold"
-                              : "text-slate-700 hover:bg-slate-100"
+                              ? "bg-slate-900 text-white font-semibold dark:bg-slate-100 dark:text-slate-950"
+                              : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                           }`}
                         >
                           <span>{TILE_STYLES[key].label}</span>
@@ -1029,10 +1034,10 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                 title={
                   isFullscreen ? "Thu nhỏ bản đồ (Esc)" : "Toàn màn hình"
                 }
-                className="flex items-center justify-center rounded-sm bg-white p-1.5 text-slate-700 shadow-sm border border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition"
+                className="flex items-center justify-center rounded-sm bg-white p-1.5 text-slate-700 shadow-sm border border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white transition"
               >
                 {isFullscreen ? (
-                  <Minimize2 className="h-3.5 w-3.5 text-slate-800" />
+                  <Minimize2 className="h-3.5 w-3.5 text-slate-800 dark:text-slate-100" />
                 ) : (
                   <Maximize2 className="h-3.5 w-3.5" />
                 )}
@@ -1041,7 +1046,7 @@ const VN_SOVEREIGNTY_LABELS: Array<{
           </div>
 
           {pickerMode && (
-            <div className="rounded-sm bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white shadow-sm">
+            <div className="rounded-sm bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white shadow-sm border border-slate-700">
               Chạm bản đồ hoặc kéo ghim đỏ để đặt vị trí sân
             </div>
           )}
@@ -1054,17 +1059,17 @@ const VN_SOVEREIGNTY_LABELS: Array<{
             onClick={handleLocateMe}
             disabled={locating}
             title="Định vị GPS của tôi"
-            className={`absolute right-2.5 z-[420] flex items-center gap-1.5 rounded-sm bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm border border-slate-300 hover:bg-slate-50 transition ${
+            className={`absolute right-2.5 z-[420] flex items-center gap-1.5 rounded-sm bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm border border-slate-300 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 transition ${
               showPreviewCard && activeVenue ? "bottom-36 sm:bottom-32" : "bottom-3"
             }`}
           >
             <Locate
               className={`h-3.5 w-3.5 ${
                 locating
-                  ? "animate-spin text-emerald-700"
+                  ? "animate-spin text-emerald-700 dark:text-emerald-400"
                   : userLocation
-                    ? "text-emerald-700"
-                    : "text-slate-600"
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-slate-600 dark:text-slate-300"
               }`}
             />
             <span>
@@ -1079,26 +1084,26 @@ const VN_SOVEREIGNTY_LABELS: Array<{
 
         {/* Interactive Bottom Preview Card Overlay */}
         {showPreviewCard && activeVenue && (
-          <div className="absolute inset-x-2.5 bottom-2.5 z-[440] mx-auto max-w-md rounded-sm border border-slate-300 bg-white p-3 shadow-lg">
-            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
+          <div className="absolute inset-x-2.5 bottom-2.5 z-[440] mx-auto max-w-md rounded-sm border border-slate-300 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 {processedVenues.length > 1 && (
-                  <div className="inline-flex items-center rounded-sm border border-slate-200 bg-slate-50">
+                  <div className="inline-flex items-center rounded-sm border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
                     <button
                       type="button"
                       onClick={() => handleCycleVenue(-1)}
-                      className="p-0.5 text-slate-600 hover:bg-white hover:text-slate-900"
+                      className="p-0.5 text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
                       title="Điểm trước"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
                     </button>
-                    <span className="px-1.5 text-[10px] font-semibold text-slate-700 tabular-nums">
+                    <span className="px-1.5 text-[10px] font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
                       {selectedIndex + 1}/{processedVenues.length}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCycleVenue(1)}
-                      className="p-0.5 text-slate-600 hover:bg-white hover:text-slate-900"
+                      className="p-0.5 text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
                       title="Điểm tiếp theo"
                     >
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -1106,14 +1111,14 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                   </div>
                 )}
 
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {activeVenue.itemType === "venue" && !activeVenue.sessionId
                     ? "Sân cầu lông"
                     : "Kèo đang mở"}
                 </span>
 
                 {activeDistanceKm !== null && (
-                  <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 tabular-nums">
+                  <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200 tabular-nums">
                     {formatDistanceKm(activeDistanceKm)} · ~
                     {estimateTravelMinutes(activeDistanceKm)}p
                   </span>
@@ -1124,7 +1129,7 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                 <button
                   type="button"
                   onClick={() => onSelectVenue("")}
-                  className="rounded-sm p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+                  className="rounded-sm p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition"
                   title="Đóng"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -1134,11 +1139,11 @@ const VN_SOVEREIGNTY_LABELS: Array<{
 
             <div className="mt-2 flex items-start justify-between gap-2.5">
               <div className="min-w-0 flex-1">
-                <h4 className="truncate text-xs sm:text-[13px] font-semibold text-slate-900">
+                <h4 className="truncate text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100">
                   {activeVenue.name}
                 </h4>
-                <p className="flex items-center gap-1 text-[11px] text-slate-500 truncate mt-0.5">
-                  <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
+                <p className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  <MapPin className="h-3 w-3 text-slate-400 dark:text-slate-500 shrink-0" />
                   <span className="truncate">
                     {activeVenue.address ||
                       `${activeVenue.district || ""}, ${
@@ -1149,12 +1154,12 @@ const VN_SOVEREIGNTY_LABELS: Array<{
 
                 {activeVenue.sessionTitle ? (
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
-                    <span className="font-medium text-slate-700 truncate max-w-[200px]">
+                    <span className="font-medium text-slate-700 dark:text-slate-200 truncate max-w-[200px]">
                       {activeVenue.sessionTitle}
                     </span>
                     {activeVenue.datetime && (
-                      <span className="inline-flex items-center gap-1 text-slate-500 tabular-nums">
-                        <Clock className="h-3 w-3 text-slate-400" />
+                      <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 tabular-nums">
+                        <Clock className="h-3 w-3 text-slate-400 dark:text-slate-500" />
                         {formatShortTime(activeVenue.datetime)}
                       </span>
                     )}
@@ -1162,8 +1167,8 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                       <span
                         className={`inline-flex items-center gap-1 font-semibold ${
                           activeVenue.slotsLeft > 0
-                            ? "text-emerald-700"
-                            : "text-rose-600"
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-rose-600 dark:text-rose-400"
                         }`}
                       >
                         <Users className="h-3 w-3" />
@@ -1174,20 +1179,20 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                     )}
                   </div>
                 ) : (
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                     {activeVenue.courtCount && (
-                      <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700">
+                      <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                         {activeVenue.courtCount} sân
                       </span>
                     )}
                     {activeVenue.rating && (
-                      <span className="inline-flex items-center gap-0.5 rounded-sm bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700">
+                      <span className="inline-flex items-center gap-0.5 rounded-sm bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                         <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                         {Number(activeVenue.rating).toFixed(1)}
                       </span>
                     )}
                     {activeVenue.phone && (
-                      <span className="text-slate-500">{activeVenue.phone}</span>
+                      <span className="text-slate-500 dark:text-slate-400">{activeVenue.phone}</span>
                     )}
                   </div>
                 )}
@@ -1195,21 +1200,21 @@ const VN_SOVEREIGNTY_LABELS: Array<{
 
               {activeVenue.price !== undefined && (
                 <div className="shrink-0 text-right">
-                  <div className="text-xs sm:text-sm font-bold text-emerald-700 tabular-nums">
+                  <div className="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     {activeVenue.price > 0
                       ? `${activeVenue.price.toLocaleString("vi-VN")}đ`
                       : "Chia sân"}
                   </div>
-                  <span className="text-[10px] text-slate-400">/ người</span>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500">/ người</span>
                 </div>
               )}
             </div>
 
-            <div className="mt-2.5 flex items-center gap-1.5 pt-2 border-t border-slate-200">
+            <div className="mt-2.5 flex items-center gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
               {activeVenue.sessionId ? (
                 <Link
                   href={`/sessions/${activeVenue.sessionId}`}
-                  className="flex-1 inline-flex items-center justify-center rounded-sm bg-emerald-700 hover:bg-emerald-800 py-1.5 px-3 text-xs font-semibold text-white transition"
+                  className="flex-1 inline-flex items-center justify-center rounded-sm bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 py-1.5 px-3 text-xs font-semibold text-white transition"
                 >
                   Xem chi tiết
                 </Link>
@@ -1224,7 +1229,7 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                   )}&city=${encodeURIComponent(
                     activeVenue.city || "Hồ Chí Minh",
                   )}&lat=${activeVenue.rawLat}&lng=${activeVenue.rawLng}`}
-                  className="flex-1 inline-flex items-center justify-center gap-1 rounded-sm bg-emerald-700 hover:bg-emerald-800 py-1.5 px-3 text-xs font-semibold text-white transition"
+                  className="flex-1 inline-flex items-center justify-center gap-1 rounded-sm bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 py-1.5 px-3 text-xs font-semibold text-white transition"
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                   <span>Tạo kèo tại sân</span>
@@ -1234,7 +1239,7 @@ const VN_SOVEREIGNTY_LABELS: Array<{
               {activeVenue.venueId && (
                 <Link
                   href={`/venues/${activeVenue.venueId}`}
-                  className="inline-flex items-center rounded-sm border border-slate-300 bg-white hover:bg-slate-50 py-1.5 px-2.5 text-xs font-medium text-slate-700 transition"
+                  className="inline-flex items-center rounded-sm border border-slate-300 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 py-1.5 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 transition"
                 >
                   Chi tiết sân
                 </Link>
@@ -1247,7 +1252,7 @@ const VN_SOVEREIGNTY_LABELS: Array<{
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-sm bg-slate-900 hover:bg-slate-800 py-1.5 px-2.5 text-xs font-semibold text-white transition"
+                className="inline-flex items-center gap-1 rounded-sm bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white py-1.5 px-2.5 text-xs font-semibold text-white transition"
                 title="Chỉ đường qua Google Maps"
               >
                 <Navigation className="h-3 w-3" />

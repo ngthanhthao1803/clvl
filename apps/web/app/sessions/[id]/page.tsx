@@ -395,7 +395,7 @@ export default function SessionDetailsPage() {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
-        <p className="text-xs font-semibold text-slate-500">
+        <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           Đang tải thông tin buổi chơi...
         </p>
       </div>
@@ -405,18 +405,18 @@ export default function SessionDetailsPage() {
   if (!session) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-center p-6">
-        <div className="h-12 w-12 rounded-sm border border-slate-200 bg-white flex items-center justify-center text-slate-400">
+        <div className="h-12 w-12 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 dark:text-slate-500">
           <Calendar className="h-6 w-6" />
         </div>
-        <h2 className="text-lg font-bold text-slate-900">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
           Không tìm thấy buổi chơi
         </h2>
-        <p className="text-xs text-slate-500 max-w-sm">
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
           Buổi chơi này có thể đã bị xóa hoặc đường dẫn không chính xác.
         </p>
         <Link
           href="/explore"
-          className="mt-2 rounded-sm bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+          className="mt-2 rounded-sm bg-slate-900 dark:bg-slate-100 px-4 py-2 text-xs font-semibold text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white transition-colors"
         >
           Khám phá kèo khác
         </Link>
@@ -592,7 +592,7 @@ export default function SessionDetailsPage() {
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/explore"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Tất cả kèo</span>
@@ -602,13 +602,13 @@ export default function SessionDetailsPage() {
           <button
             type="button"
             onClick={handleCopyRecruitText}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             title="Sao chép tin tuyển vãng lai chuẩn Zalo / Facebook"
           >
             {copiedRecruit ? (
-              <Check className="h-3.5 w-3.5 text-emerald-700" />
+              <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
             ) : (
-              <ClipboardList className="h-3.5 w-3.5 text-slate-500" />
+              <ClipboardList className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
             )}
             <span className="hidden sm:inline">
               {copiedRecruit ? "Đã chép tin" : "Copy tin Zalo/FB"}
@@ -618,10 +618,10 @@ export default function SessionDetailsPage() {
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             title="Chia sẻ kèo"
           >
-            <Share2 className="h-3.5 w-3.5 text-slate-500" />
+            <Share2 className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
             <span className="hidden sm:inline">Chia sẻ</span>
           </button>
 
@@ -630,14 +630,14 @@ export default function SessionDetailsPage() {
             onClick={handleToggleSave}
             className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors ${
               isSaved
-                ? "bg-amber-50 text-amber-900 border-amber-300"
-                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                ? "bg-amber-50 dark:bg-amber-950/55 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700/80"
+                : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
             title={isSaved ? "Bỏ lưu kèo" : "Lưu kèo"}
           >
             <Bookmark
               className={`h-3.5 w-3.5 ${
-                isSaved ? "fill-amber-500 text-amber-600" : "text-slate-500"
+                isSaved ? "fill-amber-500 text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"
               }`}
             />
             <span>{isSaved ? "Đã lưu" : "Lưu"}</span>
@@ -646,16 +646,16 @@ export default function SessionDetailsPage() {
           <button
             type="button"
             onClick={handleChatClick}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
           >
-            <MessageSquare className="h-3.5 w-3.5 text-slate-500" />
+            <MessageSquare className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
             <span className="hidden sm:inline">Chat</span>
           </button>
 
           {canEdit && (
             <Link
               href={`/sessions/create?edit=${sessionId}`}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-700 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors"
             >
               <Edit3 className="h-3.5 w-3.5" />
               <span>Sửa</span>
@@ -666,15 +666,15 @@ export default function SessionDetailsPage() {
 
       {/* 2. Status Alert Bar */}
       {isLiveSession && (
-        <div className="flex items-center gap-2 rounded-sm border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800">
+        <div className="flex items-center gap-2 rounded-sm border border-rose-300 dark:border-rose-700/80 bg-rose-50 dark:bg-rose-950/55 px-3.5 py-2 text-xs font-semibold text-rose-800 dark:text-rose-300">
           <span className="flex h-2 w-2 rounded-full bg-rose-600" />
           <span>Buổi chơi đang diễn ra tại sân</span>
         </div>
       )}
 
       {isPastSession && (
-        <div className="flex items-center gap-2 rounded-sm border border-slate-300 bg-slate-100 px-3.5 py-2 text-xs text-slate-600">
-          <Clock className="h-3.5 w-3.5 text-slate-500" />
+        <div className="flex items-center gap-2 rounded-sm border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 text-xs text-slate-600 dark:text-slate-400">
+          <Clock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
           <span>Buổi chơi này đã kết thúc. Bạn đang xem thông tin lưu trữ.</span>
         </div>
       )}
@@ -683,21 +683,21 @@ export default function SessionDetailsPage() {
         <div
           className={`rounded-sm border px-3.5 py-2 text-xs font-semibold flex items-center justify-between gap-2 ${
             notice.type === "success"
-              ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+              ? "border-emerald-300 dark:border-emerald-700/80 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300"
               : notice.type === "error"
-                ? "border-rose-300 bg-rose-50 text-rose-900"
-                : "border-amber-300 bg-amber-50 text-amber-900"
+                ? "border-rose-300 dark:border-rose-700/80 bg-rose-50 dark:bg-rose-950/55 text-rose-900 dark:text-rose-200"
+                : "border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/55 text-amber-900 dark:text-amber-200"
           }`}
         >
           <span>{notice.text}</span>
-          <button onClick={() => setNotice(null)} className="text-slate-500 hover:text-slate-900">
+          <button onClick={() => setNotice(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
       {/* 3. Hero Banner — Crisp & Structured */}
-      <div className="relative rounded-sm overflow-hidden border border-slate-300/90 bg-white">
+      <div className="relative rounded-sm overflow-hidden border border-slate-300/90 dark:border-slate-700/90 bg-white dark:bg-slate-900">
         <div className="relative h-48 sm:h-60 w-full overflow-hidden bg-slate-900">
           <img
             src={coverImage}
@@ -773,20 +773,20 @@ export default function SessionDetailsPage() {
               {session.courtNumber && (
                 <span className="text-emerald-300 font-semibold">(Sân {session.courtNumber})</span>
               )}
-              <span className="text-slate-400">·</span>
+              <span className="text-slate-400 dark:text-slate-500">·</span>
               <span>{session.district ? `${session.district}` : session.city || "TP.HCM"}</span>
             </p>
           </div>
         </div>
 
         {/* Host & Time Strip */}
-        <div className="p-3.5 sm:p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             {host?.avatar || (host?.gender === "female" ? "/images/avatars/warrior-female.jpg" : host?.gender === "male" ? "/images/avatars/warrior-male.jpg" : "") ? (
               <img
                 src={host?.avatar || (host?.gender === "female" ? "/images/avatars/warrior-female.jpg" : "/images/avatars/warrior-male.jpg")}
                 alt={hostName}
-                className="h-8 w-8 rounded-sm object-cover shrink-0 border border-slate-300"
+                className="h-8 w-8 rounded-sm object-cover shrink-0 border border-slate-300 dark:border-slate-700"
               />
             ) : (
               <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-slate-800 text-white font-bold text-xs shrink-0">
@@ -795,14 +795,14 @@ export default function SessionDetailsPage() {
             )}
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-slate-900">{hostName}</span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100">{hostName}</span>
                 {isVerifiedHost && (
-                  <span className="text-emerald-700 font-semibold text-[10.5px] inline-flex items-center gap-0.5">
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold text-[10.5px] inline-flex items-center gap-0.5">
                     <ShieldCheck className="h-3 w-3" /> Uy tín
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500 tabular-nums">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                 Chủ kèo · Điểm uy tín: {hostReputation}
               </p>
             </div>
@@ -812,25 +812,25 @@ export default function SessionDetailsPage() {
             {session.contactPhone ? (
               <a
                 href={`tel:${session.contactPhone.replace(/\s+/g, "")}`}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 transition-colors tabular-nums"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-300 dark:border-emerald-700/80 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors tabular-nums"
                 title="SĐT / Zalo liên hệ Chủ kèo"
               >
-                <Phone className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                <Phone className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span>Zalo/SĐT: {session.contactPhone}</span>
               </a>
             ) : session.hasContactPhone ? (
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-500">
-                <Phone className="h-3 w-3 text-slate-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <Phone className="h-3 w-3 text-slate-400 dark:text-slate-500" />
                 <span>SĐT Host hiện sau khi tham gia</span>
               </span>
             ) : null}
 
-            <div className="flex items-center gap-2 text-slate-700 bg-white px-3 py-1.5 rounded-sm border border-slate-300 tabular-nums">
-              <Clock className="h-3.5 w-3.5 text-slate-500 shrink-0" />
-              <span className="font-bold text-slate-900">
+            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-sm border border-slate-300 dark:border-slate-700 tabular-nums">
+              <Clock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+              <span className="font-bold text-slate-900 dark:text-slate-100">
                 {timeFormatted} ({durationLabel})
               </span>
-              <span className="text-slate-300">|</span>
+              <span className="text-slate-300 dark:text-slate-700">|</span>
               <span className="capitalize">{dateFormatted}</span>
             </div>
           </div>
@@ -839,7 +839,7 @@ export default function SessionDetailsPage() {
 
       {/* 3.5 Participant Pass — Flat, Solid, Sharp */}
       {myPlayer && (
-        <div className="overflow-hidden rounded-sm border border-slate-800 bg-slate-900 text-white">
+        <div className="overflow-hidden rounded-sm border border-slate-800 bg-slate-900 text-white dark:border-emerald-700/60 dark:bg-slate-950">
           <div className="flex flex-col md:flex-row md:items-stretch">
             <div className="flex-1 p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
@@ -981,7 +981,7 @@ export default function SessionDetailsPage() {
               ) : !hasAttended ? (
                 <>
                   <div className="text-left md:text-center">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
                       Khi đến sân
                     </span>
                     <span className="text-[11px] text-slate-300">
@@ -1003,7 +1003,7 @@ export default function SessionDetailsPage() {
                     <CheckCircle2 className="h-4 w-4" />
                     Đã Check-in
                   </span>
-                  <p className="text-[10.5px] text-slate-400 mt-0.5">
+                  <p className="text-[10.5px] text-slate-400 dark:text-slate-500 mt-0.5">
                     Chúc bạn có buổi chơi vui vẻ
                   </p>
                 </div>
@@ -1017,26 +1017,26 @@ export default function SessionDetailsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 space-y-4">
           {/* Players Roster */}
-          <div className="rounded-sm border border-slate-300/90 bg-white p-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+          <div className="rounded-sm border border-slate-300/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700">
               <div>
-                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <Users className="h-4 w-4 text-slate-600" />
+                <h2 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
+                  <Users className="h-4 w-4 text-slate-600 dark:text-slate-400" />
                   Danh sách người chơi ({currentCount}/{maxCount})
                 </h2>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {slotsLeft > 0 ? `Còn ${slotsLeft} chỗ trống` : "Đã đủ người tham gia"}
                 </p>
               </div>
 
               <div className="flex items-center gap-1 text-xs font-bold tabular-nums">
-                <span className="text-emerald-700">{currentCount}</span>
-                <span className="text-slate-400">/</span>
-                <span className="text-slate-600">{maxCount}</span>
+                <span className="text-emerald-700 dark:text-emerald-400">{currentCount}</span>
+                <span className="text-slate-400 dark:text-slate-500">/</span>
+                <span className="text-slate-600 dark:text-slate-400">{maxCount}</span>
               </div>
             </div>
 
-            <div className="divide-y divide-slate-200/70 mt-1">
+            <div className="divide-y divide-slate-200/70 dark:divide-slate-800 mt-1">
               {activePlayers.map((p: any, idx: number) => {
                 const isHost = p.status === "host";
                 const rawPlayerId = p.user?._id ?? p.user?.id ?? p.user;
@@ -1046,48 +1046,48 @@ export default function SessionDetailsPage() {
                 return (
                   <div
                     key={playerId}
-                    className="flex items-center justify-between gap-3 py-2.5 px-1 hover:bg-slate-50 transition-colors"
+                    className="flex items-center justify-between gap-3 py-2.5 px-1 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {p.user?.avatar || (p.user?.gender === "female" ? "/images/avatars/warrior-female.jpg" : p.user?.gender === "male" ? "/images/avatars/warrior-male.jpg" : "") ? (
                         <img
                           src={p.user?.avatar || (p.user?.gender === "female" ? "/images/avatars/warrior-female.jpg" : "/images/avatars/warrior-male.jpg")}
                           alt={p.user?.name || "Player"}
-                          className="h-8 w-8 rounded-sm object-cover shrink-0 border border-slate-300"
+                          className="h-8 w-8 rounded-sm object-cover shrink-0 border border-slate-300 dark:border-slate-700"
                         />
                       ) : (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-slate-100 text-slate-700 font-bold text-xs shrink-0 border border-slate-300">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs shrink-0 border border-slate-300 dark:border-slate-700">
                           {(p.user?.name?.[0] || "P").toUpperCase()}
                         </div>
                       )}
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-semibold text-xs text-slate-900 truncate">
+                          <span className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">
                             {p.user?.name ?? "Người chơi"}
                           </span>
                           {p.user?.gender === "female" && (
-                            <span className="text-[10px] text-rose-600 font-semibold">Nữ</span>
+                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold">Nữ</span>
                           )}
                           {p.user?.gender === "male" && (
-                            <span className="text-[10px] text-slate-500 font-semibold">Nam</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">Nam</span>
                           )}
                           {isHost && (
-                            <span className="rounded-sm bg-slate-900 px-1.5 py-0.5 text-[9px] font-bold text-white leading-none">
+                            <span className="rounded-sm bg-slate-900 dark:bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-white dark:text-slate-950 leading-none">
                               HOST
                             </span>
                           )}
                           {isMe && (
-                            <span className="rounded-sm bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800 leading-none">
+                            <span className="rounded-sm bg-emerald-100 dark:bg-emerald-950/75 border border-emerald-200 dark:border-emerald-800/70 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800 dark:text-emerald-300 leading-none">
                               BẠN
                             </span>
                           )}
                           {p.guestCount > 0 && (
-                            <span className="rounded-sm bg-slate-100 border border-slate-300 px-1.5 py-0.5 text-[9.5px] font-bold text-slate-800 leading-none tabular-nums">
+                            <span className="rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 text-[9.5px] font-bold text-slate-800 dark:text-slate-200 leading-none tabular-nums">
                               +{p.guestCount} bạn
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5 text-[10.5px] text-slate-500 mt-0.5 tabular-nums">
+                        <div className="flex items-center gap-1.5 text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                           <SkillBadge level={p.user?.skillLevel || "TB"} className="text-[9.5px] px-1 py-0" />
                           <span>· Uy tín {p.user?.reputation ?? 100}</span>
                         </div>
@@ -1096,7 +1096,7 @@ export default function SessionDetailsPage() {
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       {p.status === "pending" ? (
-                        <span className="rounded-sm px-2 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-300">
+                        <span className="rounded-sm px-2 py-0.5 text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/55 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/80">
                           Chờ cọc / Duyệt
                         </span>
                       ) : (
@@ -1104,10 +1104,10 @@ export default function SessionDetailsPage() {
                           <span
                             className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold border ${
                               p.paymentStatus === "escrow_held" || p.paymentStatus === "paid"
-                                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70"
                                 : p.paymentStatus === "forfeited"
-                                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                                  : "bg-slate-100 text-slate-600 border-slate-200"
+                                  ? "bg-rose-50 dark:bg-rose-950/55 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/70"
+                                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700"
                             }`}
                           >
                             {p.paymentStatus === "escrow_held" || p.paymentStatus === "paid"
@@ -1120,10 +1120,10 @@ export default function SessionDetailsPage() {
                           <span
                             className={`rounded-sm px-2 py-0.5 text-[10px] font-semibold border ${
                               p.attendanceStatus === "attended"
-                                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70"
                                 : p.attendanceStatus === "no_show"
-                                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                                  : "bg-slate-100 text-slate-500 border-slate-200"
+                                  ? "bg-rose-50 dark:bg-rose-950/55 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/70"
+                                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700"
                             }`}
                           >
                             {p.attendanceStatus === "attended" ? "Có mặt" : "Chờ đến"}
@@ -1134,7 +1134,7 @@ export default function SessionDetailsPage() {
                       {canEdit && !isHost && p.attendanceStatus !== "no_show" && (
                         <button
                           onClick={() => markNoShowMutation.mutate(playerId)}
-                          className="rounded-sm border border-rose-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-rose-700 hover:bg-rose-50"
+                          className="rounded-sm border border-rose-300 dark:border-rose-700/80 bg-white dark:bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60"
                           title="Báo vắng không đến"
                         >
                           Báo vắng
@@ -1148,17 +1148,17 @@ export default function SessionDetailsPage() {
               {Array.from({ length: emptySlotsCount }).map((_, idx) => (
                 <div
                   key={`empty-${idx}`}
-                  className="flex items-center justify-between gap-3 py-2.5 px-1 text-slate-400"
+                  className="flex items-center justify-between gap-3 py-2.5 px-1 text-slate-400 dark:text-slate-500"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-sm border border-dashed border-slate-300 flex items-center justify-center text-xs font-semibold text-slate-400 tabular-nums">
+                    <div className="h-8 w-8 rounded-sm border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
                       {currentCount + idx + 1}
                     </div>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-400 dark:text-slate-500">
                       Vị trí trống
                     </span>
                   </div>
-                  <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-sm border border-emerald-200">
+                  <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-sm border border-emerald-200 dark:border-emerald-800/70">
                     Đang mở
                   </span>
                 </div>
@@ -1167,20 +1167,20 @@ export default function SessionDetailsPage() {
           </div>
 
           {/* Community Cancellation & P2P Policy Card */}
-          <div className="rounded-sm border border-slate-300/90 bg-slate-50 p-4">
+          <div className="rounded-sm border border-slate-300/90 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-800/70 p-4">
             <div className="flex items-start gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
+              <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
                   Quy ước tham gia &amp; chuyển khoản trực tiếp (VietQR P2P)
                 </h3>
                 {session.depositRequired ? (
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                     Chủ kèo yêu cầu cọc <strong>{(session.depositAmount || 50000).toLocaleString()}đ</strong> qua mã VietQR chuyển khoản trực tiếp vào tài khoản của Host.
                     Hủy trước <strong>{session.cancelPolicyHours || 12}h</strong> hãy nhắn trực tiếp Host để hoàn tiền. Nền tảng chỉ tạo mã QR hỗ trợ, không giữ tiền hộ.
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                     Kèo không yêu cầu cọc trước. Thanh toán tiền sân trực tiếp cho Host tại sân.
                     Nếu bận, vui lòng hủy trước {session.cancelPolicyHours || 12}h để nhường chỗ cho người khác.
                   </p>
@@ -1242,24 +1242,24 @@ export default function SessionDetailsPage() {
             };
 
             return (
-              <div className="rounded-sm border border-slate-300/90 bg-white p-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+              <div className="rounded-sm border border-slate-300/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-700">
                   <div className="min-w-0">
-                    <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                      <MapPin className="h-4 w-4 text-slate-600 shrink-0" />
+                    <h2 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4 text-slate-600 dark:text-slate-400 shrink-0" />
                       <span>Địa chỉ &amp; bản đồ sân đấu</span>
                     </h2>
-                    <p className="text-xs font-semibold text-slate-900 mt-1">
+                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 mt-1">
                       {session.venueName}
                       {session.courtNumber
                         ? ` (Sân số ${session.courtNumber})`
                         : ""}
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5">{fullAddress}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{fullAddress}</p>
 
                     {distKm !== null && (
-                      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-sm bg-slate-100 border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-800 tabular-nums">
-                        <Locate className="h-3.5 w-3.5 text-emerald-700" />
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+                        <Locate className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                         <span>
                           Cách bạn {formatDistanceKm(distKm)} · Khoảng{" "}
                           {estimateTravelMinutes(distKm)} phút đi xe máy
@@ -1274,10 +1274,10 @@ export default function SessionDetailsPage() {
                         type="button"
                         onClick={handleMeasureDistance}
                         disabled={locatingDistance}
-                        className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
+                        className="inline-flex items-center gap-1 rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors"
                       >
                         <Locate
-                          className={`h-3.5 w-3.5 text-slate-500 ${
+                          className={`h-3.5 w-3.5 text-slate-500 dark:text-slate-400 ${
                             locatingDistance ? "animate-spin" : ""
                           }`}
                         />
@@ -1293,10 +1293,10 @@ export default function SessionDetailsPage() {
                         navigator.clipboard.writeText(fullAddress);
                         toast.success("Đã sao chép địa chỉ sân!");
                       }}
-                      className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors"
+                      className="inline-flex items-center gap-1 rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors"
                       title="Sao chép địa chỉ sân"
                     >
-                      <Copy className="h-3.5 w-3.5 text-slate-500" />
+                      <Copy className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                       <span>Chép địa chỉ</span>
                     </button>
 
@@ -1308,7 +1308,7 @@ export default function SessionDetailsPage() {
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-sm bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors shrink-0"
+                      className="inline-flex items-center gap-1 rounded-sm bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white transition-colors shrink-0"
                     >
                       <Navigation className="h-3.5 w-3.5" />
                       <span>Chỉ đường</span>
@@ -1316,7 +1316,7 @@ export default function SessionDetailsPage() {
                   </div>
                 </div>
 
-                <div className="relative z-0 isolate mt-3 overflow-hidden rounded-sm border border-slate-300">
+                <div className="relative z-0 isolate mt-3 overflow-hidden rounded-sm border border-slate-300 dark:border-slate-700">
                   <MapWrapper
                     venues={[
                       {
@@ -1354,12 +1354,12 @@ export default function SessionDetailsPage() {
 
           {/* Notes */}
           {session.notes && (
-            <div className="rounded-sm border border-slate-300/90 bg-white p-4">
-              <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <Info className="h-4 w-4 text-slate-600" />
+            <div className="rounded-sm border border-slate-300/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4">
+              <h2 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
+                <Info className="h-4 w-4 text-slate-600 dark:text-slate-400" />
                 Ghi chú từ Host
               </h2>
-              <p className="mt-1.5 text-xs text-slate-600 whitespace-pre-line leading-relaxed">
+              <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 whitespace-pre-line leading-relaxed">
                 {session.notes}
               </p>
             </div>
@@ -1368,42 +1368,42 @@ export default function SessionDetailsPage() {
 
         {/* Right Column (5 cols): Sticky Booking Hub & Host Tools */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="sticky top-[4.25rem] rounded-sm border border-slate-300/90 bg-white p-5">
+          <div className="sticky top-[4.25rem] rounded-sm border border-slate-300/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-5">
             {session.hasGenderPricing && session.priceFemale !== undefined ? (
-              <div className="pb-3 border-b border-slate-200 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="pb-3 border-b border-slate-200 dark:border-slate-700 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <span>Phí sân theo giới tính</span>
                   {session.depositRequired && (
-                    <span className="text-[10.5px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-sm border border-emerald-200 tabular-nums">
+                    <span className="text-[10.5px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-sm border border-emerald-200 dark:border-emerald-800/70 tabular-nums">
                       Cọc {(session.depositAmount || 50000).toLocaleString()}đ
                     </span>
                   )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 tabular-nums">
-                  <div className="rounded-sm border border-slate-200 bg-slate-50 p-2.5 text-center">
-                    <div className="text-[11px] font-semibold text-slate-600">
+                  <div className="rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-2.5 text-center">
+                    <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                       Tiền Nam
                     </div>
-                    <div className="text-base font-bold text-slate-900 mt-0.5">
+                    <div className="text-base font-bold text-slate-900 dark:text-slate-100 mt-0.5">
                       {(session.price || 0) > 0 ? `${(session.price || 0).toLocaleString("vi-VN")}đ` : "Miễn phí"}
                     </div>
                   </div>
 
-                  <div className="rounded-sm border border-rose-200 bg-rose-50/50 p-2.5 text-center">
-                    <div className="text-[11px] font-semibold text-rose-700">
+                  <div className="rounded-sm border border-rose-200 dark:border-rose-800/70 bg-rose-50/50 dark:bg-rose-950/45 p-2.5 text-center">
+                    <div className="text-[11px] font-semibold text-rose-700 dark:text-rose-300">
                       Tiền Nữ
                     </div>
-                    <div className="text-base font-bold text-rose-900 mt-0.5">
+                    <div className="text-base font-bold text-rose-900 dark:text-rose-200 mt-0.5">
                       {(session.priceFemale || 0) > 0 ? `${(session.priceFemale || 0).toLocaleString("vi-VN")}đ` : "Miễn phí"}
                     </div>
                   </div>
                 </div>
 
                 {user && (
-                  <div className="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-sm border border-slate-200 flex items-center justify-between tabular-nums">
+                  <div className="text-[11px] text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/70 p-2 rounded-sm border border-slate-200 dark:border-slate-700 flex items-center justify-between tabular-nums">
                     <span>Mức phí áp dụng cho bạn:</span>
-                    <span className="font-bold text-emerald-700">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
                       {user.gender === "female"
                         ? ((session.priceFemale || 0) > 0 ? `${(session.priceFemale || 0).toLocaleString("vi-VN")}đ (Nữ)` : "Miễn phí (Nữ)")
                         : `${(session.price || 0).toLocaleString("vi-VN")}đ (Nam)`}
@@ -1412,18 +1412,18 @@ export default function SessionDetailsPage() {
                 )}
               </div>
             ) : (
-              <div className="flex items-baseline justify-between pb-3 border-b border-slate-200 tabular-nums">
+              <div className="flex items-baseline justify-between pb-3 border-b border-slate-200 dark:border-slate-700 tabular-nums">
                 <div>
-                  <span className="text-2xl font-bold text-emerald-700">
+                  <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                     {(session.price || 0) > 0 ? `${(session.price || 0).toLocaleString("vi-VN")} đ` : "Chia sân"}
                   </span>
                   {(session.price || 0) > 0 && (
-                    <span className="text-xs text-slate-500 font-medium ml-1">/ người</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium ml-1">/ người</span>
                   )}
                 </div>
 
                 {session.depositRequired && (
-                  <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-sm border border-emerald-200">
+                  <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-sm border border-emerald-200 dark:border-emerald-800/70">
                     Cọc {(session.depositAmount || 50000).toLocaleString()}đ
                   </span>
                 )}
@@ -1432,7 +1432,7 @@ export default function SessionDetailsPage() {
 
             {/* Slots Summary */}
             <div className="py-3 flex items-center justify-between text-xs font-semibold tabular-nums">
-              <span className="text-slate-600">Chỗ trống</span>
+              <span className="text-slate-600 dark:text-slate-400">Chỗ trống</span>
               <span className={slotsLeft > 0 ? "text-emerald-700" : "text-rose-600"}>
                 {currentCount}/{maxCount} · {slotsLeft > 0 ? `Còn ${slotsLeft} chỗ` : "Đã hết chỗ"}
               </span>
@@ -1442,7 +1442,7 @@ export default function SessionDetailsPage() {
             <div className="space-y-2.5 pt-1">
               {!myPlayer ? (
                 isPastSession ? (
-                  <button disabled className="w-full rounded-sm bg-slate-100 border border-slate-200 py-2.5 text-xs font-semibold text-slate-400 cursor-not-allowed">
+                  <button disabled className="w-full rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-2.5 text-xs font-semibold text-slate-400 dark:text-slate-500 cursor-not-allowed">
                     Buổi chơi đã kết thúc
                   </button>
                 ) : isFull ? (
@@ -1459,8 +1459,8 @@ export default function SessionDetailsPage() {
                       disabled={waitlistMutation.isPending}
                       className={`w-full rounded-sm py-2.5 px-3 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 ${
                         session.isOnWaitlist
-                          ? "border border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
-                          : "border border-emerald-700 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                          ? "border border-slate-900 dark:border-slate-100 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white"
+                          : "border border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
                       }`}
                     >
                       <Bell className="h-3.5 w-3.5" />
@@ -1475,7 +1475,7 @@ export default function SessionDetailsPage() {
                       </span>
                     </button>
                     {session.waitlistCount > 0 && (
-                      <p className="text-center text-[11px] text-slate-500 tabular-nums">
+                      <p className="text-center text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                         Hiện có {session.waitlistCount} người đang chờ chỗ trống
                       </p>
                     )}
@@ -1483,12 +1483,12 @@ export default function SessionDetailsPage() {
                 ) : (
                   <div className="space-y-2.5">
                     {slotsLeft >= 2 && (
-                      <div className="rounded-sm border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+                      <div className="rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-2.5 space-y-1.5">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-semibold text-slate-700">
+                          <span className="font-semibold text-slate-700 dark:text-slate-300">
                             Số người đi cùng
                           </span>
-                          <span className="text-slate-500 tabular-nums">
+                          <span className="text-slate-500 dark:text-slate-400 tabular-nums">
                             Đăng ký {1 + guestCount} chỗ
                           </span>
                         </div>
@@ -1504,10 +1504,10 @@ export default function SessionDetailsPage() {
                                 onClick={() => setGuestCount(g)}
                                 className={`rounded-sm border py-1 text-[11px] font-semibold transition-colors tabular-nums ${
                                   active
-                                    ? "border-slate-900 bg-slate-900 text-white"
+                                    ? "border-slate-900 dark:border-slate-100 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
                                     : disabled
-                                      ? "border-slate-200 bg-slate-100 text-slate-300 cursor-not-allowed"
-                                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+                                      ? "border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-300 cursor-not-allowed"
+                                      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-500"
                                 }`}
                               >
                                 {g === 0 ? "1 mình" : `+${g} bạn`}
@@ -1547,16 +1547,16 @@ export default function SessionDetailsPage() {
               ) : (
                 <div className="space-y-2">
                   {isPending && session.depositRequired && !hasPaidDeposit ? (
-                    <div className="p-2.5 rounded-sm bg-amber-50 border border-amber-300 text-xs text-amber-900 flex items-start gap-2">
-                      <Clock className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                    <div className="p-2.5 rounded-sm bg-amber-50 dark:bg-amber-950/55 border border-amber-300 dark:border-amber-700/80 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                      <Clock className="h-4 w-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
                       <span>
                         Bạn đã đăng ký slot tạm thời. Hãy bấm{" "}
                         <strong>Đặt cọc VietQR cho Host</strong> rồi chờ Chủ kèo xác nhận duyệt slot chính thức.
                       </span>
                     </div>
                   ) : (
-                    <div className="p-2.5 rounded-sm bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                    <div className="p-2.5 rounded-sm bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-xs font-semibold text-emerald-900 dark:text-emerald-300 flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                       <span>
                         {isPending
                           ? "Đang chờ Host xét duyệt"
@@ -1605,9 +1605,9 @@ export default function SessionDetailsPage() {
                     <button
                       type="button"
                       onClick={() => setIsReceiptModalOpen(true)}
-                      className="w-full rounded-sm border border-emerald-300 bg-emerald-50 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 transition-colors flex items-center justify-center gap-1.5"
+                      className="w-full rounded-sm border border-emerald-300 dark:border-emerald-700/80 bg-emerald-50 dark:bg-emerald-950/60 py-2 text-xs font-semibold text-emerald-900 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors flex items-center justify-center gap-1.5"
                     >
-                      <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                      <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                       <span>Xem xác nhận cọc P2P</span>
                     </button>
                   )}
@@ -1618,14 +1618,14 @@ export default function SessionDetailsPage() {
                         <button
                           type="button"
                           onClick={() => setIsCheckInModalOpen(true)}
-                          className="w-full rounded-sm bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
+                          className="w-full rounded-sm bg-slate-900 dark:bg-slate-100 py-2.5 text-xs font-semibold text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white transition-colors flex items-center justify-center gap-2"
                         >
                           <MapPin className="h-4 w-4" />
                           <span>Check-in tại sân</span>
                         </button>
                       ) : (
-                        <div className="p-2 text-center rounded-sm bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center justify-center gap-1.5">
-                          <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                        <div className="p-2 text-center rounded-sm bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-xs font-semibold text-emerald-900 dark:text-emerald-300 flex items-center justify-center gap-1.5">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                           <span>Đã check-in có mặt tại sân</span>
                         </div>
                       )}
@@ -1637,7 +1637,7 @@ export default function SessionDetailsPage() {
                       type="button"
                       disabled={hasRatedHost}
                       onClick={() => setIsRatingModalOpen(true)}
-                      className="w-full rounded-sm border border-amber-300 bg-amber-50 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60"
+                      className="w-full rounded-sm border border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/55 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60"
                     >
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                       <span>
@@ -1653,7 +1653,7 @@ export default function SessionDetailsPage() {
                       type="button"
                       onClick={() => cancelBookingMutation.mutate()}
                       disabled={cancelBookingMutation.isPending}
-                      className="w-full rounded-sm border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-colors"
+                      className="w-full rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-700 transition-colors"
                     >
                       Hủy tham gia
                     </button>
@@ -1663,7 +1663,7 @@ export default function SessionDetailsPage() {
                     <button
                       type="button"
                       onClick={() => setIsDisputeModalOpen(true)}
-                      className="w-full rounded-sm border border-rose-200 bg-rose-50 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition-colors flex items-center justify-center gap-1"
+                      className="w-full rounded-sm border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/55 py-1.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors flex items-center justify-center gap-1"
                     >
                       <ShieldAlert className="h-3.5 w-3.5" />
                       <span>Báo cáo kèo ảo / Host vắng</span>
@@ -1673,59 +1673,59 @@ export default function SessionDetailsPage() {
               )}
             </div>
 
-            <p className="text-[11px] text-slate-500 mt-3 pt-3 border-t border-slate-200 flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <span>Giao dịch P2P trực tiếp Host ↔ Người chơi · Nền tảng không thu giữ tiền</span>
             </p>
           </div>
 
           {/* Host Management Controls */}
           {canEdit && (
-            <div className="rounded-sm border border-slate-300/90 bg-white p-4 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-900">
+            <div className="rounded-sm border border-slate-300/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-700">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
                   Quản lý buổi chơi (Host)
                 </span>
-                <span className="rounded-sm bg-slate-900 text-white px-1.5 py-0.5 text-[9.5px] font-bold">
+                <span className="rounded-sm bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 px-1.5 py-0.5 text-[9.5px] font-bold">
                   CHỦ KÈO
                 </span>
               </div>
 
               <Link
                 href={`/sessions/create?clone=${sessionId}`}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 transition-colors"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors"
               >
-                <Repeat className="h-3.5 w-3.5 text-emerald-700" />
+                <Repeat className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                 <span>Nhân bản kèo cho tuần sau</span>
               </Link>
 
-              <div className="rounded-sm border border-slate-200 bg-slate-50 p-3">
-                <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1">
-                  <KeyRound className="h-3.5 w-3.5 text-slate-500" />
+              <div className="rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-3">
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                  <KeyRound className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                   Mã check-in cho khách đến sân:
                 </span>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <span className="rounded-sm border border-slate-300 bg-white px-3 py-1 text-base font-bold tracking-widest text-slate-900 font-mono">
+                  <span className="rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1 text-base font-bold tracking-widest text-slate-900 dark:text-slate-100 font-mono">
                     {session.checkInCode || "123456"}
                   </span>
                   <button
                     onClick={copyCheckInCode}
-                    className="rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                    className="rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                   >
                     {copiedCode ? "Đã chép" : "Sao chép"}
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-sm border border-slate-200 bg-slate-50 p-3">
-                <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1">
-                  <Wallet className="h-3.5 w-3.5 text-slate-500" />
+              <div className="rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-3">
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1">
+                  <Wallet className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                   Tổng cọc P2P đã xác nhận:
                 </span>
-                <div className="text-base font-bold text-emerald-700 mt-0.5 tabular-nums">
+                <div className="text-base font-bold text-emerald-700 dark:text-emerald-400 mt-0.5 tabular-nums">
                   {(session.totalEscrowHeld || 0).toLocaleString("vi-VN")} đ
                 </div>
-                <p className="text-[10.5px] text-slate-500 mt-0.5">
+                <p className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">
                   Tiền cọc được người chơi chuyển thẳng vào STK ngân hàng của bạn.
                 </p>
                 <button
@@ -1749,7 +1749,7 @@ export default function SessionDetailsPage() {
 
               {(session.players || []).filter((p: any) => p.status === "pending").length > 0 && (
                 <div className="pt-1">
-                  <span className="text-xs font-bold text-slate-800">
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                     Chờ kiểm tra cọc &amp; duyệt ({(session.players || []).filter((p: any) => p.status === "pending").length})
                   </span>
                   <div className="mt-1.5 space-y-1.5">
@@ -1758,14 +1758,14 @@ export default function SessionDetailsPage() {
                       .map((p: any, idx: number) => (
                         <div
                           key={String(p.user?._id ?? p.user?.id ?? p.user ?? idx)}
-                          className="flex items-center justify-between rounded-sm border border-slate-200 bg-slate-50 p-2 text-xs"
+                          className="flex items-center justify-between rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-2 text-xs"
                         >
                           <div>
-                            <p className="font-semibold text-slate-900">
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">
                               {p.user?.name ?? "Người chơi"}
                               {p.guestCount > 0 ? ` (+${p.guestCount} bạn)` : ""}
                             </p>
-                            <p className="text-[10px] text-slate-500">
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400">
                               Trình: {p.user?.skillLevel || "TB"}
                               {session.depositRequired ? " · Kiểm tra STK trước khi duyệt" : ""}
                             </p>
@@ -1789,7 +1789,7 @@ export default function SessionDetailsPage() {
                                   approve: false,
                                 })
                               }
-                              className="rounded-sm border border-slate-300 bg-white px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100"
+                              className="rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
                             >
                               Từ chối
                             </button>
@@ -1805,24 +1805,24 @@ export default function SessionDetailsPage() {
       </div>
 
       {/* 5. Mobile Floating Action Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-slate-300 px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 lg:hidden">
+      <div className="fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-slate-900 border-t border-slate-300 dark:border-slate-700 px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 lg:hidden">
         <div className="min-w-0">
           {session.hasGenderPricing && session.priceFemale !== undefined ? (
             <div className="flex items-center gap-1.5 text-xs font-bold tabular-nums">
-              <span className="text-slate-800">
+              <span className="text-slate-800 dark:text-slate-200">
                 Nam {(session.price || 0) > 0 ? `${Math.round((session.price || 0) / 1000)}k` : "0k"}
               </span>
-              <span className="text-slate-300">|</span>
-              <span className="text-rose-700">
+              <span className="text-slate-300 dark:text-slate-700">|</span>
+              <span className="text-rose-700 dark:text-rose-300">
                 Nữ {(session.priceFemale || 0) > 0 ? `${Math.round((session.priceFemale || 0) / 1000)}k` : "0k"}
               </span>
             </div>
           ) : (
-            <span className="text-base font-bold text-emerald-700 leading-none tabular-nums">
+            <span className="text-base font-bold text-emerald-700 dark:text-emerald-400 leading-none tabular-nums">
               {(session.price || 0) > 0 ? `${(session.price || 0).toLocaleString("vi-VN")}đ` : "Chia sân"}
             </span>
           )}
-          <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
             {slotsLeft > 0 ? `Còn ${slotsLeft} chỗ trống` : "Đã hết chỗ"}
           </p>
         </div>
@@ -1831,7 +1831,7 @@ export default function SessionDetailsPage() {
           <button
             type="button"
             onClick={handleChatClick}
-            className="flex h-9 w-9 items-center justify-center rounded-sm border border-slate-300 bg-white text-slate-700"
+            className="flex h-9 w-9 items-center justify-center rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300"
             title="Phòng Chat"
           >
             <MessageSquare className="h-4 w-4" />
@@ -1839,7 +1839,7 @@ export default function SessionDetailsPage() {
 
           {!myPlayer ? (
             isPastSession ? (
-              <span className="text-xs font-semibold text-slate-400 px-2">Đã kết thúc</span>
+              <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 px-2">Đã kết thúc</span>
             ) : isFull ? (
               <button
                 type="button"
@@ -1851,7 +1851,7 @@ export default function SessionDetailsPage() {
                   waitlistMutation.mutate();
                 }}
                 disabled={waitlistMutation.isPending}
-                className="inline-flex items-center gap-1 rounded-sm border border-slate-900 bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-sm border border-slate-900 dark:border-slate-100 bg-slate-900 dark:bg-slate-100 px-3 py-2 text-xs font-semibold text-white dark:text-slate-950 disabled:opacity-50"
               >
                 <Bell className="h-3.5 w-3.5" />
                 <span>{session.isOnWaitlist ? "Đang chờ chỗ" : "Báo khi có chỗ"}</span>
@@ -1891,12 +1891,12 @@ export default function SessionDetailsPage() {
             <button
               type="button"
               onClick={() => setIsCheckInModalOpen(true)}
-              className="rounded-sm bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-sm bg-slate-900 dark:bg-slate-100 px-4 py-2 text-xs font-semibold text-white dark:text-slate-950"
             >
               Check-in sân
             </button>
           ) : (
-            <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-2 rounded-sm border border-emerald-200">
+            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-2 rounded-sm border border-emerald-200 dark:border-emerald-800/70">
               Đã giữ chỗ
             </span>
           )}

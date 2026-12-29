@@ -6,10 +6,10 @@ type SkillBadgeProps = {
 };
 
 const toneClasses = {
-  gray: "bg-slate-100 text-slate-700 border-slate-200",
-  blue: "bg-slate-100 text-slate-800 border-slate-300",
-  green: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  red: "bg-rose-50 text-rose-800 border-rose-200",
+  gray: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+  blue: "bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700",
+  green: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70",
+  red: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70",
 } as const;
 
 const resolveTone = (value: string) => {
@@ -35,7 +35,7 @@ export function SkillBadge({ level, className }: SkillBadgeProps) {
     return (
       <span
         className={clsx(
-          "inline-flex items-center rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-700",
+          "inline-flex items-center rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",
           className,
         )}
       >

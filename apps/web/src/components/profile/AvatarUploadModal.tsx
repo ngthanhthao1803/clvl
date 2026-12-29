@@ -302,19 +302,19 @@ export function AvatarUploadModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-3 backdrop-blur-xs sm:p-4 animate-in fade-in">
-      <div className="flex max-h-[86dvh] w-full max-w-lg flex-col overflow-hidden rounded-sm border border-slate-200/90 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3 backdrop-blur-xs sm:p-4 animate-in fade-in">
+      <div className="flex max-h-[86dvh] w-full max-w-lg flex-col overflow-hidden rounded-sm border border-slate-200/90 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-emerald-100 text-emerald-700">
+            <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-400">
               <Camera className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 Đổi ảnh đại diện
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Tải ảnh lên và căn chỉnh hoặc chọn mẫu phong cách CLVL
               </p>
             </div>
@@ -322,15 +322,15 @@ export function AvatarUploadModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-sm text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="flex h-8 w-8 items-center justify-center rounded-sm text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Modal Segmented Tabs */}
-        <div className="border-b border-slate-100 px-5 pt-3">
-          <div className="grid grid-cols-2 gap-1 rounded-sm bg-slate-100 p-1">
+        <div className="border-b border-slate-100 dark:border-slate-800 px-5 pt-3">
+          <div className="grid grid-cols-2 gap-1 rounded-sm bg-slate-100 dark:bg-slate-800 p-1">
             <button
               type="button"
               onClick={() => {
@@ -338,8 +338,8 @@ export function AvatarUploadModal({
                 setErrorMsg(null);
               }}
               className={`flex items-center justify-center gap-1.5 rounded-sm py-1.5 text-xs font-semibold transition ${activeTab === "upload"
-                  ? "bg-white text-emerald-950 shadow-xs font-bold"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-emerald-950 shadow-xs font-bold dark:bg-slate-900 dark:text-emerald-300"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
                 }`}
             >
               <Upload className="h-3.5 w-3.5" />
@@ -352,8 +352,8 @@ export function AvatarUploadModal({
                 setErrorMsg(null);
               }}
               className={`flex items-center justify-center gap-1.5 rounded-sm py-1.5 text-xs font-semibold transition ${activeTab === "presets"
-                  ? "bg-white text-emerald-950 shadow-xs font-bold"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white text-emerald-950 shadow-xs font-bold dark:bg-slate-900 dark:text-emerald-300"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
                 }`}
             >
               <User className="h-3.5 w-3.5" />
@@ -365,7 +365,7 @@ export function AvatarUploadModal({
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {errorMsg && (
-            <div className="rounded-sm border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-700">
+            <div className="rounded-sm border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300">
               {errorMsg}
             </div>
           )}
@@ -385,23 +385,23 @@ export function AvatarUploadModal({
                 /* File Dropzone - Native Label for Mobile Reliability */
                 <label
                   htmlFor="avatar-file-upload-input"
-                  className={`group flex w-full cursor-pointer flex-col items-center justify-center rounded-sm border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 text-center transition hover:border-emerald-400 hover:bg-emerald-50/40 ${
+                  className={`group flex w-full cursor-pointer flex-col items-center justify-center rounded-sm border-2 border-dashed border-slate-200 bg-slate-50/60 p-8 text-center transition hover:border-emerald-400 hover:bg-emerald-50/40 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-emerald-500 dark:hover:bg-slate-800 ${
                     isLoadingFile ? "pointer-events-none opacity-60" : ""
                   }`}
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-white shadow-xs text-slate-400 transition group-hover:scale-110 group-hover:text-emerald-600">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-white shadow-xs text-slate-400 transition group-hover:scale-110 group-hover:text-emerald-600 dark:bg-slate-900 dark:text-slate-400 dark:group-hover:text-emerald-400">
                     {isLoadingFile ? (
                       <div className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
                     ) : (
                       <Upload className="h-6 w-6" />
                     )}
                   </div>
-                  <div className="mt-3 text-sm font-bold text-slate-800 group-hover:text-emerald-700">
+                  <div className="mt-3 text-sm font-bold text-slate-800 group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-400">
                     {isLoadingFile
                       ? "Đang xử lý ảnh từ điện thoại..."
                       : "Chọn ảnh từ điện thoại hoặc máy tính"}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Hỗ trợ PNG, JPG, WebP, HEIC. Tự động căn chỉnh khung tròn & nén nhẹ.
                   </p>
                   <span className="mt-4 inline-flex items-center gap-1 rounded-sm bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition group-hover:bg-emerald-700">
@@ -444,16 +444,16 @@ export function AvatarUploadModal({
                   </div>
 
                   {/* Zoom & Rotation Controls */}
-                  <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+                  <div className="rounded-sm border border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/70 p-3 space-y-2.5">
                     {/* Zoom Slider */}
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-semibold text-slate-700 w-12">
+                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 w-12">
                         Thu phóng:
                       </span>
                       <button
                         type="button"
                         onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))}
-                        className="flex h-7 w-7 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                        className="flex h-7 w-7 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-700"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
@@ -464,27 +464,27 @@ export function AvatarUploadModal({
                         step="0.05"
                         value={zoom}
                         onChange={(e) => setZoom(parseFloat(e.target.value))}
-                        className="h-1.5 flex-1 cursor-pointer appearance-none rounded-sm bg-slate-200 accent-emerald-600"
+                        className="h-1.5 flex-1 cursor-pointer appearance-none rounded-sm bg-slate-200 dark:bg-slate-700 accent-emerald-600"
                       />
                       <button
                         type="button"
                         onClick={() => setZoom((z) => Math.min(3, z + 0.1))}
-                        className="flex h-7 w-7 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                        className="flex h-7 w-7 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-700"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="text-[11px] font-bold text-slate-600 w-8 text-right">
+                      <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 w-8 text-right">
                         {Math.round(zoom * 100)}%
                       </span>
                     </div>
 
                     {/* Extra adjustment tools */}
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-200/60">
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-700">
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setRotation((r) => (r + 90) % 360)}
-                          className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                          className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
                         >
                           <RotateCw className="h-3 w-3" />
                           <span>Xoay 90°</span>
@@ -496,7 +496,7 @@ export function AvatarUploadModal({
                             setRotation(0);
                             setOffset({ x: 0, y: 0 });
                           }}
-                          className="rounded-sm border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
+                          className="rounded-sm border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-700"
                         >
                           Căn giữa lại
                         </button>
@@ -504,7 +504,7 @@ export function AvatarUploadModal({
 
                       <label
                         htmlFor="avatar-file-upload-input"
-                        className="cursor-pointer text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 underline"
+                        className="cursor-pointer text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 underline"
                       >
                         Chọn ảnh khác
                       </label>
@@ -517,7 +517,7 @@ export function AvatarUploadModal({
             /* Presets Grid */
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
                   Chọn avatar theo phong cách của bạn:
                 </span>
                 <button
@@ -525,7 +525,7 @@ export function AvatarUploadModal({
                   onClick={() => {
                     setSelectedPresetUrl(getDefaultAvatar(userName));
                   }}
-                  className="text-[11px] font-semibold text-emerald-700 hover:underline"
+                  className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
                 >
                   Dùng chữ cái mặc định
                 </button>
@@ -540,11 +540,11 @@ export function AvatarUploadModal({
                       type="button"
                       onClick={() => setSelectedPresetUrl(preset.dataUrl)}
                       className={`group relative flex flex-col items-center rounded-sm border p-3 text-center transition-all ${isSelected
-                          ? "border-emerald-500 bg-emerald-50/80 ring-2 ring-emerald-500 shadow-xs"
-                          : "border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50"
+                          ? "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/60 ring-2 ring-emerald-500 shadow-xs"
+                          : "border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-emerald-500 dark:hover:bg-slate-700/70"
                         }`}
                     >
-                      <div className="relative h-16 w-16 overflow-hidden rounded-full ring-2 ring-white shadow-sm transition-transform group-hover:scale-105">
+                      <div className="relative h-16 w-16 overflow-hidden rounded-full ring-2 ring-white dark:ring-slate-900 shadow-sm transition-transform group-hover:scale-105">
                         <img
                           src={preset.dataUrl}
                           alt={preset.name}
@@ -556,10 +556,10 @@ export function AvatarUploadModal({
                           </div>
                         )}
                       </div>
-                      <div className="mt-2 font-bold text-xs text-slate-800 leading-tight">
+                      <div className="mt-2 font-bold text-xs text-slate-800 dark:text-slate-100 leading-tight">
                         {preset.name}
                       </div>
-                      <span className="mt-0.5 inline-block rounded-sm bg-slate-100 px-1.5 py-0.2 text-[9.5px] font-medium text-slate-500">
+                      <span className="mt-0.5 inline-block rounded-sm bg-slate-100 dark:bg-slate-700 px-1.5 py-0.2 text-[9.5px] font-medium text-slate-500 dark:text-slate-300">
                         {preset.tag}
                       </span>
                     </button>
@@ -571,11 +571,11 @@ export function AvatarUploadModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/50 px-5 py-3.5">
+        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-900 px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-sm border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="rounded-sm border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Hủy bỏ
           </button>

@@ -24,7 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Navbar />
-      <main className="mx-auto min-h-[calc(100vh-3.5rem)] max-w-7xl px-3 pb-16 pt-3 sm:px-6 sm:pt-6 lg:px-8 text-slate-900">
+      <main className="mx-auto min-h-[calc(100vh-3.5rem)] max-w-7xl px-3 pb-16 pt-3 sm:px-6 sm:pt-6 lg:px-8 text-slate-900 dark:text-slate-100">
         {children}
       </main>
       {!isChatRoom && <Footer />}

@@ -44,14 +44,14 @@ export function BottomNavigation() {
   }
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-2 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] dark:border-slate-800 dark:bg-slate-900 md:hidden">
       <div className="mx-auto grid max-w-md grid-cols-5 items-center">
         <Link
           href="/"
           className={`flex flex-col items-center gap-0.5 py-1 text-center transition-colors ${
             isHome
-              ? "text-emerald-700 font-semibold"
-              : "text-slate-500 hover:text-slate-800 font-medium"
+              ? "text-emerald-700 font-semibold dark:text-emerald-400"
+              : "text-slate-500 hover:text-slate-800 font-medium dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           <Home className="h-[18px] w-[18px]" />
@@ -62,8 +62,8 @@ export function BottomNavigation() {
           href="/my-sessions"
           className={`flex flex-col items-center gap-0.5 py-1 text-center transition-colors ${
             isMySessions
-              ? "text-emerald-700 font-semibold"
-              : "text-slate-500 hover:text-slate-800 font-medium"
+              ? "text-emerald-700 font-semibold dark:text-emerald-400"
+              : "text-slate-500 hover:text-slate-800 font-medium dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           <CalendarCheck2 className="h-[18px] w-[18px]" />
@@ -78,8 +78,8 @@ export function BottomNavigation() {
           <div
             className={`flex h-9 w-11 items-center justify-center rounded-sm text-white transition-colors ${
               isCreate
-                ? "bg-emerald-800"
-                : "bg-emerald-700 hover:bg-emerald-800"
+                ? "bg-emerald-800 dark:bg-emerald-700"
+                : "bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
             }`}
           >
             <Plus className="h-5 w-5 stroke-[2.5]" />
@@ -90,14 +90,14 @@ export function BottomNavigation() {
           href="/notifications"
           className={`relative flex flex-col items-center gap-0.5 py-1 text-center transition-colors ${
             isNotifications
-              ? "text-emerald-700 font-semibold"
-              : "text-slate-500 hover:text-slate-800 font-medium"
+              ? "text-emerald-700 font-semibold dark:text-emerald-400"
+              : "text-slate-500 hover:text-slate-800 font-medium dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           <div className="relative inline-flex">
             <Bell className="h-[18px] w-[18px]" />
             {unreadCount > 0 ? (
-              <span className="absolute -right-2 -top-1.5 min-w-4 h-4 rounded bg-rose-600 px-1 text-[9px] font-bold leading-none text-white flex items-center justify-center tabular-nums">
+              <span className="absolute -right-2 -top-1.5 min-w-4 h-4 rounded-sm bg-rose-600 px-1 text-[9px] font-bold leading-none text-white flex items-center justify-center tabular-nums">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             ) : null}
@@ -110,8 +110,8 @@ export function BottomNavigation() {
           suppressHydrationWarning
           className={`flex flex-col items-center gap-0.5 py-1 text-center transition-colors ${
             isProfile
-              ? "text-emerald-700 font-semibold"
-              : "text-slate-500 hover:text-slate-800 font-medium"
+              ? "text-emerald-700 font-semibold dark:text-emerald-400"
+              : "text-slate-500 hover:text-slate-800 font-medium dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           {currentUser ? (

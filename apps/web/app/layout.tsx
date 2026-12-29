@@ -114,6 +114,11 @@ export default function RootLayout({
   return (
     <html lang="vi" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('clvl-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
+          }}
+        />
         <meta
           name="google-site-verification"
           content="AdkiqQPY_Vsgm3FAUIvFZpAwN3v2ZhepDsTH8CW60go"

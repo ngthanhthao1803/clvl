@@ -14,7 +14,7 @@ function ExploreRedirect() {
 
   return (
     <div className="flex h-[40vh] items-center justify-center">
-      <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+      <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
         <span className="h-4 w-4 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
         <span>Đang chuyển hướng về Trang chủ CLVL...</span>
       </div>

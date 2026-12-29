@@ -188,7 +188,7 @@ export default function ProfilePage() {
     return (
       <div className="mx-auto max-w-3xl py-20 text-center">
         <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
-        <p className="mt-3 text-xs font-semibold text-slate-500">
+        <p className="mt-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
           Đang tải hồ sơ tay vợt...
         </p>
       </div>
@@ -197,12 +197,12 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-md rounded-sm border border-slate-200 bg-white p-8 text-center shadow-xs">
+      <div className="mx-auto max-w-md rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center shadow-xs">
         <AlertCircle className="mx-auto h-10 w-10 text-rose-500" />
-        <h2 className="mt-3 text-base font-bold text-slate-900">
+        <h2 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
           Không tìm thấy hồ sơ người chơi
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           Tài khoản này có thể đã bị xóa hoặc đường dẫn không chính xác.
         </p>
         <Link
@@ -239,14 +239,14 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-3xl space-y-4 pb-16 sm:space-y-5">
       {/* Toast Alert */}
       {successToast && (
-        <div className="fixed top-16 right-4 z-50 flex items-center gap-2 rounded-sm border border-emerald-300 bg-white px-4 py-3 text-xs font-bold text-emerald-800 shadow-xl animate-in slide-in-from-top-2">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <div className="fixed top-16 right-4 z-50 flex items-center gap-2 rounded-sm border border-emerald-300 dark:border-emerald-700/80 bg-white dark:bg-slate-900 px-4 py-3 text-xs font-bold text-emerald-800 dark:text-emerald-300 shadow-xl animate-in slide-in-from-top-2">
+          <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           <span>{successToast}</span>
         </div>
       )}
 
       {/* HERO PROFILE CARD */}
-      <section className="overflow-hidden rounded-sm border border-slate-200/90 bg-white shadow-xs">
+      <section className="overflow-hidden rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 shadow-xs">
         {/* Badminton Sport Banner */}
         <div className="relative h-28 w-full overflow-hidden bg-gradient-to-r from-emerald-800 via-teal-700 to-slate-900 sm:h-36">
           {/* Subtle decorative court pattern */}
@@ -288,7 +288,7 @@ export default function ProfilePage() {
             <div className="flex items-end gap-3.5 -mt-12 sm:-mt-14">
               {/* Avatar Circle with edit button */}
               <div className="group relative h-24 w-24 sm:h-28 sm:w-28 aspect-square flex-shrink-0">
-                <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-md ring-1 ring-slate-200/80">
+                <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-white dark:border-slate-900 bg-slate-100 dark:bg-slate-800 shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700">
                   <img
                     src={avatarUrl}
                     alt={user.name}
@@ -313,7 +313,7 @@ export default function ProfilePage() {
                     type="button"
                     onClick={() => setIsAvatarModalOpen(true)}
                     title="Đổi ảnh đại diện"
-                    className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-white shadow-md transition hover:bg-emerald-700 active:scale-95"
+                    className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white dark:border-slate-900 bg-emerald-600 text-white shadow-md transition hover:bg-emerald-700 active:scale-95"
                   >
                     <Camera className="h-4 w-4" />
                   </button>
@@ -322,25 +322,25 @@ export default function ProfilePage() {
 
               <div className="min-w-0 pb-1">
                 <div className="flex items-center gap-2">
-                  <h1 className="truncate text-lg font-black text-slate-900 sm:text-2xl">
+                  <h1 className="truncate text-lg font-black text-slate-900 dark:text-slate-100 sm:text-2xl">
                     {user.name}
                   </h1>
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                   <SkillBadge level={user.skillLevel ?? "TB"} />
                   {user.gender === "female" && (
-                    <span className="inline-flex items-center rounded-sm bg-rose-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 border border-rose-200">
+                    <span className="inline-flex items-center rounded-sm bg-rose-50 dark:bg-rose-950/55 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70">
                       Nữ
                     </span>
                   )}
                   {user.gender === "male" && (
-                    <span className="inline-flex items-center rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 border border-slate-200">
+                    <span className="inline-flex items-center rounded-sm bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                       Nam
                     </span>
                   )}
                   <span>·</span>
                   <span className="flex items-center gap-1 font-medium">
-                    <MapPin className="h-3 w-3 text-emerald-600" />
+                    <MapPin className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                     {[user.district, user.city].filter(Boolean).join(", ") ||
                       "Hồ Chí Minh"}
                   </span>
@@ -354,9 +354,9 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setIsAvatarModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 shadow-2xs transition hover:bg-slate-50 dark:hover:bg-slate-800"
                 >
-                  <Camera className="h-3.5 w-3.5 text-emerald-600" />
+                  <Camera className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Đổi ảnh</span>
                 </button>
                 <button
@@ -373,16 +373,16 @@ export default function ProfilePage() {
 
           {/* Bio text */}
           {user.bio ? (
-            <div className="mt-3 rounded-sm bg-slate-50 p-3 text-xs leading-relaxed text-slate-700 border border-slate-100">
+            <div className="mt-3 rounded-sm bg-slate-50 dark:bg-slate-800/70 p-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-slate-800">
               "{user.bio}"
             </div>
           ) : isOwner ? (
-            <div className="mt-3 rounded-sm border border-dashed border-slate-200 bg-slate-50/50 p-2.5 text-center text-xs text-slate-400">
+            <div className="mt-3 rounded-sm border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 p-2.5 text-center text-xs text-slate-400 dark:text-slate-500">
               Bạn chưa có lời giới thiệu.{" "}
               <button
                 type="button"
                 onClick={() => setActiveTab("edit")}
-                className="font-bold text-emerald-700 hover:underline"
+                className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
               >
                 Thêm ngay
               </button>
@@ -390,39 +390,39 @@ export default function ProfilePage() {
           ) : null}
 
           {/* Sport Stats Counter Bar (4 metrics in 1 row) */}
-          <div className="mt-4 grid grid-cols-4 gap-2 rounded-sm bg-slate-50/80 p-2.5 border border-slate-100 sm:p-3">
+          <div className="mt-4 grid grid-cols-4 gap-2 rounded-sm bg-slate-50/80 dark:bg-slate-800/80 p-2.5 border border-slate-100 dark:border-slate-800 sm:p-3">
             <div className="text-center">
-              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+              <div className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 Trận đấu
               </div>
-              <div className="mt-0.5 text-sm font-black text-slate-900 sm:text-base">
+              <div className="mt-0.5 text-sm font-black text-slate-900 dark:text-slate-100 sm:text-base">
                 {user.totalMatches ?? 0}
               </div>
             </div>
-            <div className="text-center border-l border-slate-200/80">
-              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="text-center border-l border-slate-200/80 dark:border-slate-800">
+              <div className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 Đã Host
               </div>
-              <div className="mt-0.5 text-sm font-black text-emerald-700 sm:text-base">
+              <div className="mt-0.5 text-sm font-black text-emerald-700 dark:text-emerald-400 sm:text-base">
                 {createdSessions.length || user.hostedMatchesCount || 0}
               </div>
             </div>
-            <div className="text-center border-l border-slate-200/80">
-              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="text-center border-l border-slate-200/80 dark:border-slate-800">
+              <div className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 Uy tín
               </div>
               <div
-                className={`mt-0.5 text-sm font-black sm:text-base ${isLowReputation ? "text-rose-600" : "text-slate-900"
+                className={`mt-0.5 text-sm font-black sm:text-base ${isLowReputation ? "text-rose-600 dark:text-rose-400" : "text-slate-900 dark:text-slate-100"
                   }`}
               >
                 {reputation}/100
               </div>
             </div>
-            <div className="text-center border-l border-slate-200/80">
-              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="text-center border-l border-slate-200/80 dark:border-slate-800">
+              <div className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                 Đánh giá
               </div>
-              <div className="mt-0.5 flex items-center justify-center gap-0.5 text-sm font-black text-amber-600 sm:text-base">
+              <div className="mt-0.5 flex items-center justify-center gap-0.5 text-sm font-black text-amber-600 dark:text-amber-400 sm:text-base">
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                 <span>{user.rating?.toFixed(1) ?? "5.0"}</span>
               </div>
@@ -431,10 +431,10 @@ export default function ProfilePage() {
 
           {/* Badminton Playstyle Specs Pill Bar */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="rounded-sm bg-slate-100 border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-800">
+            <span className="rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200">
               Tay thuận: {handLabel}
             </span>
-            <span className="rounded-sm bg-slate-100 border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-800">
+            <span className="rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-200">
               Lối đánh: {positionLabel}
             </span>
           </div>
@@ -442,13 +442,13 @@ export default function ProfilePage() {
       </section>
 
       {/* INTERACTIVE NAVIGATION TABS */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200/90 pb-2">
+      <div className="flex items-center gap-1.5 border-b border-slate-200/90 dark:border-slate-700/90 pb-2">
         <button
           type="button"
           onClick={() => setActiveTab("sessions")}
           className={`flex items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-bold transition ${activeTab === "sessions"
             ? "bg-emerald-600 text-white shadow-xs"
-            : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            : "border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
             }`}
         >
           <Trophy className="h-3.5 w-3.5" />
@@ -456,7 +456,7 @@ export default function ProfilePage() {
           <span
             className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${activeTab === "sessions"
               ? "bg-white/20 text-white"
-              : "bg-slate-100 text-slate-600"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
               }`}
           >
             {createdSessions.length}
@@ -470,7 +470,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab("bank")}
               className={`flex items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-bold transition ${activeTab === "bank"
                 ? "bg-emerald-600 text-white shadow-xs"
-                : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                : "border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
                 }`}
             >
               <Building2 className="h-3.5 w-3.5" />
@@ -482,7 +482,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab("edit")}
               className={`flex items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-bold transition ${activeTab === "edit"
                 ? "bg-emerald-600 text-white shadow-xs"
-                : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                : "border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
                 }`}
             >
               <Edit3 className="h-3.5 w-3.5" />
@@ -500,7 +500,7 @@ export default function ProfilePage() {
               {[1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-32 rounded-sm border border-slate-200 bg-white p-4 shadow-xs animate-pulse"
+                  className="h-32 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-xs animate-pulse"
                 />
               ))}
             </div>
@@ -514,14 +514,14 @@ export default function ProfilePage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-sm border border-slate-200/90 bg-white p-8 text-center shadow-xs sm:p-10">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-sm bg-emerald-50 text-emerald-600">
+            <div className="rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-8 text-center shadow-xs sm:p-10">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-sm bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
                 <Trophy className="h-6 w-6" />
               </div>
-              <h3 className="mt-3 text-sm font-bold text-slate-900 sm:text-base">
+              <h3 className="mt-3 text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                 Chưa tổ chức buổi chơi nào
               </h3>
-              <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500">
+              <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
                 {isOwner
                   ? "Tạo buổi chơi đầu tiên để kết nối các bạn lông thủ phong trào tại khu vực của bạn!"
                   : "Người chơi này hiện chưa đăng lịch tổ chức buổi cầu lông nào."}
@@ -545,16 +545,16 @@ export default function ProfilePage() {
       {/* TAB CONTENT 2: TÀI KHOẢN NGÂN HÀNG HOST (isOwner only) */}
       {isOwner && activeTab === "bank" && (
         <RequireAuth>
-          <section className="rounded-sm border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5 space-y-4">
-            <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-100 text-emerald-700">
+          <section className="rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4 shadow-xs sm:p-5 space-y-4">
+            <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-100 dark:bg-emerald-950/75 text-emerald-700 dark:text-emerald-400">
                 <Building2 className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                   Tài khoản ngân hàng nhận tiền cọc & chia sân
                 </h2>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Dùng để tạo mã VietQR chuyển khoản trực tiếp (P2P) từ người chơi tới tài khoản của bạn khi bạn mở kèo có cọc. Nền tảng không thu giữ tiền hộ.
                 </p>
               </div>
@@ -562,7 +562,7 @@ export default function ProfilePage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                   Ngân hàng thụ hưởng:
                 </label>
                 <select
@@ -575,7 +575,7 @@ export default function ProfilePage() {
                       bankName: selected?.name || e.target.value,
                     }));
                   }}
-                  className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                  className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800"
                 >
                   {BANK_LIST.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -586,7 +586,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                   Số tài khoản:
                 </label>
                 <input
@@ -596,12 +596,12 @@ export default function ProfilePage() {
                     setBankForm((p) => ({ ...p, accountNumber: e.target.value }))
                   }
                   placeholder="Ví dụ: 0988888888"
-                  className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                  className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                   Tên chủ tài khoản (Viết hoa không dấu):
                 </label>
                 <input
@@ -614,13 +614,13 @@ export default function ProfilePage() {
                     }))
                   }
                   placeholder="Ví dụ: NGUYEN VAN A"
-                  className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                  className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-bold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-              <span className="text-[11px] text-slate-500">
+            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
                 Thông tin được dùng để tạo mã VietQR P2P trực tiếp tới bạn.
               </span>
               <button
@@ -649,34 +649,34 @@ export default function ProfilePage() {
       {/* TAB CONTENT 3: CHỈNH SỬA HỒ SƠ & CÀI ĐẶT (isOwner only) */}
       {isOwner && activeTab === "edit" && (
         <RequireAuth>
-          <section className="rounded-sm border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5 space-y-4">
-            <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-100 text-emerald-700">
+          <section className="rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4 shadow-xs sm:p-5 space-y-4">
+            <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-100 dark:bg-emerald-950/75 text-emerald-700 dark:text-emerald-400">
                 <Edit3 className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                   Chỉnh sửa thông tin cá nhân
                 </h2>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Cập nhật tên, trình độ và phong cách thi đấu cầu lông của bạn.
                 </p>
               </div>
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-sm border border-slate-200/80 bg-slate-50/70 p-3">
+              <div className="flex items-center justify-between rounded-sm border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 p-3">
                 <div className="flex items-center gap-3">
                   <img
                     src={avatarUrl}
                     alt={user.name}
-                    className="h-12 w-12 rounded-full object-cover border-2 border-white shadow-xs"
+                    className="h-12 w-12 rounded-full object-cover border-2 border-white dark:border-slate-800 shadow-xs"
                   />
                   <div>
-                    <div className="text-xs font-bold text-slate-900">
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
                       Ảnh đại diện cá nhân
                     </div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       Tải ảnh từ điện thoại hoặc chọn mẫu CLVL
                     </div>
                   </div>
@@ -692,7 +692,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                   Tên hiển thị:
                 </label>
                 <input
@@ -701,12 +701,12 @@ export default function ProfilePage() {
                   onChange={(e) =>
                     setEditForm((p) => ({ ...p, name: e.target.value }))
                   }
-                  className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                  className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                   Giới thiệu bản thân (Bio):
                 </label>
                 <textarea
@@ -716,13 +716,13 @@ export default function ProfilePage() {
                     setEditForm((p) => ({ ...p, bio: e.target.value }))
                   }
                   placeholder="Chia sẻ kinh nghiệm chơi cầu lông, sở thích hoặc thói quen..."
-                  className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 p-2.5 text-xs font-medium text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                  className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 p-2.5 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                     Giới tính:
                   </label>
                   <select
@@ -730,7 +730,7 @@ export default function ProfilePage() {
                     onChange={(e) =>
                       setEditForm((p) => ({ ...p, gender: e.target.value }))
                     }
-                    className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white cursor-pointer"
+                    className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 cursor-pointer"
                   >
                     <option value="male">Nam</option>
                     <option value="female">Nữ</option>
@@ -739,7 +739,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                     Trình độ:
                   </label>
                   <select
@@ -747,7 +747,7 @@ export default function ProfilePage() {
                     onChange={(e) =>
                       setEditForm((p) => ({ ...p, skillLevel: e.target.value }))
                     }
-                    className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white cursor-pointer"
+                    className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 cursor-pointer"
                   >
                     {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map((group) => (
                       <optgroup key={group} label={group}>
@@ -762,7 +762,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                     Tay thuận:
                   </label>
                   <select
@@ -770,7 +770,7 @@ export default function ProfilePage() {
                     onChange={(e) =>
                       setEditForm((p) => ({ ...p, dominantHand: e.target.value }))
                     }
-                    className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                    className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800"
                   >
                     <option value="right">Tay phải</option>
                     <option value="left">Tay trái</option>
@@ -781,7 +781,7 @@ export default function ProfilePage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                     Vị trí ưa thích:
                   </label>
                   <select
@@ -792,7 +792,7 @@ export default function ProfilePage() {
                         preferredPosition: e.target.value,
                       }))
                     }
-                    className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                    className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800"
                   >
                     <option value="all-round">Công thủ toàn diện</option>
                     <option value="front">Bắt lưới & Tạt cầu</option>
@@ -801,7 +801,7 @@ export default function ProfilePage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                     Tỉnh / Thành phố:
                   </label>
                   <select
@@ -815,7 +815,7 @@ export default function ProfilePage() {
                         district: dists[0] || "",
                       }));
                     }}
-                    className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white cursor-pointer"
+                    className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 cursor-pointer"
                   >
                     <optgroup label="">
                       {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
@@ -836,7 +836,7 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                   Quận / Huyện thường chơi:
                 </label>
                 <div className="relative mt-1">
@@ -848,7 +848,7 @@ export default function ProfilePage() {
                       setEditForm((p) => ({ ...p, district: e.target.value }))
                     }
                     placeholder="Chọn hoặc nhập quận/huyện..."
-                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800"
                   />
                   <datalist id="profile-district-options">
                     {getDistricts(editForm.city).map((d) => (
@@ -859,7 +859,7 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
               <button
                 type="button"
                 disabled={updateProfileMutation.isPending}
@@ -881,14 +881,14 @@ export default function ProfilePage() {
             </div>
 
             {/* Logout Action */}
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-xs text-slate-500">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 Đăng xuất khỏi phiên làm việc hiện tại
               </span>
               <button
                 type="button"
                 onClick={signOutSession}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 transition hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>Đăng xuất</span>
@@ -896,13 +896,13 @@ export default function ProfilePage() {
             </div>
 
             {/* Danger Zone: Delete Account & Personal Data */}
-            <div className="rounded-sm border border-rose-200 bg-rose-50/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-sm border border-rose-200 dark:border-rose-800/70 bg-rose-50/50 dark:bg-rose-950/45 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <h3 className="text-xs font-extrabold text-rose-800 flex items-center gap-1.5">
+                <h3 className="text-xs font-extrabold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Xóa tài khoản &amp; dữ liệu cá nhân</span>
                 </h3>
-                <p className="text-[11px] text-rose-700/80 leading-relaxed">
+                <p className="text-[11px] text-rose-700/80 dark:text-rose-300/80 leading-relaxed">
                   Vô hiệu hóa tài khoản vĩnh viễn và xóa sạch email, số điện thoại, ảnh đại diện, thông tin ngân hàng của bạn khỏi hệ thống.
                 </p>
               </div>
@@ -913,7 +913,7 @@ export default function ProfilePage() {
                   setDeleteError(null);
                   setIsDeleteModalOpen(true);
                 }}
-                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-sm border border-rose-300 bg-white px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-600 hover:text-white transition active:scale-95"
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-sm border border-rose-300 dark:border-rose-700/80 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white transition active:scale-95"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Xóa tài khoản</span>
@@ -930,46 +930,46 @@ export default function ProfilePage() {
           onClick={() => setIsDeleteModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-sm border border-rose-200 bg-white p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-sm border border-rose-200 dark:border-rose-800/70 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2 text-rose-600">
+            <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
               <Trash2 className="h-5 w-5" />
               <span className="text-xs font-extrabold uppercase tracking-wider">
                 Xác nhận xóa tài khoản
               </span>
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-base font-black text-slate-900">
+              <h3 className="text-base font-black text-slate-900 dark:text-slate-100">
                 Bạn chắc chắn muốn xóa tài khoản &amp; dữ liệu cá nhân?
               </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Hành động này <strong>không thể hoàn tác</strong>. Toàn bộ email, số điện thoại, ảnh đại diện, lời giới thiệu và tài khoản ngân hàng của bạn sẽ bị xóa sạch và ẩn danh hóa ngay lập tức.
               </p>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                Nhập chữ <span className="font-mono text-rose-600">XOA</span> để xác nhận:
+              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                Nhập chữ <span className="font-mono text-rose-600 dark:text-rose-400">XOA</span> để xác nhận:
               </label>
               <input
                 type="text"
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
                 placeholder="Nhập XOA"
-                className="w-full rounded-sm border border-slate-300 px-3 py-2 text-xs font-bold uppercase text-slate-900 outline-none focus:border-rose-500"
+                className="w-full rounded-sm border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-bold uppercase text-slate-900 dark:text-slate-100 outline-none focus:border-rose-500"
               />
             </div>
 
             {deleteError && (
-              <p className="text-xs font-semibold text-rose-600">{deleteError}</p>
+              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">{deleteError}</p>
             )}
 
             <div className="flex items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="flex-1 rounded-sm border border-slate-200 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                className="flex-1 rounded-sm border border-slate-200 dark:border-slate-700 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 Hủy bỏ
               </button>

@@ -585,7 +585,7 @@ function CreateSessionForm() {
       <RequireAuth>
         <div className="mx-auto max-w-xl py-16 text-center">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
-          <p className="mt-3 text-sm font-medium text-slate-600">
+          <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
             Đang tải thông tin buổi chơi...
           </p>
         </div>
@@ -597,10 +597,10 @@ function CreateSessionForm() {
     <RequireAuth>
       <div className="mx-auto max-w-5xl space-y-4 pb-16 sm:space-y-6 sm:pb-24">
         {/* Top Header: Compact & Mobile-friendly */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 sm:pb-4">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3 sm:pb-4">
           <div className="flex items-center gap-2 sm:gap-3">
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">
+              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
                 {isEditing
                   ? "Chỉnh sửa buổi cầu lông"
                   : isCloning
@@ -615,31 +615,31 @@ function CreateSessionForm() {
             <button
               type="button"
               onClick={() => setShowMobilePreview((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 lg:hidden"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800 lg:hidden"
             >
               {showMobilePreview ? (
                 <>
-                  <EyeOff className="h-3.5 w-3.5 text-slate-500" />
+                  <EyeOff className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
                   <span>Ẩn thẻ</span>
                 </>
               ) : (
                 <>
-                  <Eye className="h-3.5 w-3.5 text-emerald-600" />
+                  <Eye className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Xem trước</span>
                 </>
               )}
             </button>
 
-            <span className="hidden items-center gap-1 rounded-sm border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 sm:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+            <span className="hidden items-center gap-1 rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 sm:inline-flex">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
               VietQR P2P trực tiếp
             </span>
           </div>
         </div>
 
         {isCloning && (
-          <div className="flex items-center gap-2 rounded-sm border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
-            <Clock className="h-4 w-4 shrink-0 text-emerald-700" />
+          <div className="flex items-center gap-2 rounded-sm border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-2.5 text-xs font-medium text-emerald-900 dark:text-emerald-300">
+            <Clock className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <span>
               Đã sao chép toàn bộ thông tin kèo cũ và tự động dời lịch sang tuần tới. Bạn có thể kiểm tra lại ngày giờ rồi bấm đăng ngay.
             </span>
@@ -647,24 +647,24 @@ function CreateSessionForm() {
         )}
 
         {formError && (
-          <div className="flex items-center gap-2.5 rounded-sm border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 sm:p-3.5 sm:text-sm">
-            <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 sm:h-5 sm:w-5" />
+          <div className="flex items-center gap-2.5 rounded-sm border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/55 p-3 text-xs text-rose-800 dark:text-rose-300 sm:p-3.5 sm:text-sm">
+            <AlertCircle className="h-4 w-4 flex-shrink-0 text-rose-600 dark:text-rose-400 sm:h-5 sm:w-5" />
             <span className="font-medium">{formError}</span>
           </div>
         )}
 
         {/* Mobile Live Preview Drawer (Collapsible) */}
         {showMobilePreview && (
-          <div className="rounded-sm border border-emerald-200 bg-emerald-50/40 p-3 shadow-xs lg:hidden">
-            <div className="mb-2 flex items-center justify-between text-xs font-bold text-emerald-900">
+          <div className="rounded-sm border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/45 p-3 shadow-xs lg:hidden">
+            <div className="mb-2 flex items-center justify-between text-xs font-bold text-emerald-900 dark:text-emerald-300">
               <span className="flex items-center gap-1.5">
-                <Eye className="h-3.5 w-3.5 text-emerald-700" />
+                <Eye className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                 Thẻ hiển thị thực tế
               </span>
               <button
                 type="button"
                 onClick={() => setShowMobilePreview(false)}
-                className="text-[11px] text-slate-500 hover:text-slate-800"
+                className="text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100"
               >
                 Đóng
               </button>
@@ -686,16 +686,16 @@ function CreateSessionForm() {
               className="space-y-4 sm:space-y-5"
             >
               {/* CARD 1: SÂN & THỜI GIAN & THỂ THỨC */}
-              <section className="rounded-sm border border-slate-200/90 bg-white p-4 shadow-xs sm:rounded-sm sm:p-5">
-                <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-sm bg-emerald-100 text-xs font-bold text-emerald-800">
+              <section className="rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4 shadow-xs sm:rounded-sm sm:p-5">
+                <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-sm bg-emerald-100 dark:bg-emerald-950/75 text-xs font-bold text-emerald-800 dark:text-emerald-300">
                     1
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                       Thông tin sân & Thời gian
                     </h2>
-                    <p className="text-[11px] text-slate-500 sm:text-xs">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
                       Thể thức thi đấu, địa điểm sân và lịch đánh
                     </p>
                   </div>
@@ -704,10 +704,10 @@ function CreateSessionForm() {
                 <div className="mt-3.5 space-y-3.5 sm:mt-4 sm:space-y-4">
                   {/* Match Type (Compact Segmented Tabs) */}
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                       Hình thức thi đấu
                     </label>
-                    <div className="mt-1.5 grid grid-cols-3 gap-1.5 rounded-sm bg-slate-100 p-1">
+                    <div className="mt-1.5 grid grid-cols-3 gap-1.5 rounded-sm bg-slate-100 dark:bg-slate-800 p-1">
                       {MATCH_TYPES.map((type) => {
                         const isSelected = form.matchType === type.value;
                         return (
@@ -721,13 +721,13 @@ function CreateSessionForm() {
                               }))
                             }
                             className={`flex flex-col items-center justify-center rounded-sm py-1.5 transition-all sm:py-2 ${isSelected
-                              ? "bg-white text-emerald-950 shadow-xs ring-1 ring-slate-200/80 font-bold"
-                              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+                              ? "bg-white dark:bg-slate-900 text-emerald-950 dark:text-emerald-200 shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-700 font-bold"
+                              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white/50 dark:hover:bg-slate-700/50"
                               }`}
                           >
                             <span className="text-base">{type.icon}</span>
                             <span className="text-xs">{type.title}</span>
-                            <span className="text-[9.5px] text-slate-400 font-normal">
+                            <span className="text-[9.5px] text-slate-400 dark:text-slate-500 font-normal">
                               {type.sub}
                             </span>
                           </button>
@@ -739,10 +739,10 @@ function CreateSessionForm() {
                   {/* Title */}
                   <div>
                     <div className="flex items-center justify-between">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Tên buổi chơi <span className="text-rose-500">*</span>
                       </label>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500">
                         {form.title.length}/120
                       </span>
                     </div>
@@ -754,12 +754,12 @@ function CreateSessionForm() {
                         setForm((prev) => ({ ...prev, title: e.target.value }))
                       }
                       placeholder="Ví dụ: Kèo đôi nam nữ tối thứ 6 phong trào vui vẻ..."
-                      className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                      className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                     />
 
                     {/* Compact Title Suggestions */}
                     <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                      <span className="text-[10px] text-slate-400">Gợi ý:</span>
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500">Gợi ý:</span>
                       {TITLE_SUGGESTIONS.map((sug) => (
                         <button
                           key={sug}
@@ -767,7 +767,7 @@ function CreateSessionForm() {
                           onClick={() =>
                             setForm((prev) => ({ ...prev, title: sug }))
                           }
-                          className="rounded-sm border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[10.5px] text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                          className="rounded-sm border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-2 py-0.5 text-[10.5px] text-slate-600 dark:text-slate-400 transition hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 hover:text-emerald-700 dark:hover:text-emerald-400"
                         >
                           {sug}
                         </button>
@@ -777,26 +777,26 @@ function CreateSessionForm() {
 
                   {/* Venue Search & Autocomplete */}
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                       Sân cầu lông <span className="text-rose-500">*</span>
                     </label>
 
                     {selectedVenue && form.venueName === selectedVenue.name ? (
-                      <div className="mt-1 flex items-center justify-between rounded-sm border border-emerald-300 bg-emerald-50/70 p-2.5 shadow-2xs sm:p-3">
+                      <div className="mt-1 flex items-center justify-between rounded-sm border border-emerald-300 dark:border-emerald-700/80 bg-emerald-50/70 dark:bg-emerald-950/60 p-2.5 shadow-2xs sm:p-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-sm bg-emerald-600 text-white">
                             <MapPin className="h-3.5 w-3.5" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="truncate text-xs font-bold text-slate-900 sm:text-sm">
+                              <span className="truncate text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                                 {selectedVenue.name}
                               </span>
-                              <span className="rounded bg-emerald-200/80 px-1.5 py-0.2 text-[10px] font-semibold text-emerald-900">
+                              <span className="rounded bg-emerald-200/80 dark:bg-emerald-900/70 px-1.5 py-0.2 text-[10px] font-semibold text-emerald-900 dark:text-emerald-300">
                                 Đã chọn
                               </span>
                             </div>
-                            <div className="truncate text-[11px] text-slate-500">
+                            <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
                               {[selectedVenue.district, selectedVenue.city]
                                 .filter(Boolean)
                                 .join(" · ")}
@@ -806,7 +806,7 @@ function CreateSessionForm() {
                         <button
                           type="button"
                           onClick={() => setSelectedVenue(null)}
-                          className="flex-shrink-0 rounded-sm border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                          className="flex-shrink-0 rounded-sm border border-emerald-300 dark:border-emerald-700/80 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 transition hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
                         >
                           Đổi sân
                         </button>
@@ -814,7 +814,7 @@ function CreateSessionForm() {
                     ) : (
                       <div className="mt-1 space-y-1.5">
                         <div className="relative">
-                          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400 dark:text-slate-500" />
                           <input
                             type="text"
                             value={form.venueName}
@@ -826,7 +826,7 @@ function CreateSessionForm() {
                               }));
                             }}
                             placeholder="Gõ tên sân (Kỳ Hòa, Lan Anh, Tân Bình, Quận 10...)"
-                            className="w-full rounded-sm border border-slate-200 bg-slate-50/50 pl-9 pr-8 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                            className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 pl-9 pr-8 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                           />
                           {form.venueName && (
                             <button
@@ -838,7 +838,7 @@ function CreateSessionForm() {
                                   venueId: undefined,
                                 }))
                               }
-                              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                              className="absolute right-2.5 top-2.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -846,12 +846,12 @@ function CreateSessionForm() {
                         </div>
 
                         {venueSearch.length >= 1 && (
-                          <div className="max-h-52 overflow-y-auto rounded-sm border border-emerald-200 bg-white p-1.5 shadow-sm">
-                            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                          <div className="max-h-52 overflow-y-auto rounded-sm border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 p-1.5 shadow-sm">
+                            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                               Gợi ý sân phù hợp ({venueSuggestions.length})
                             </div>
                             {venuesQuery.isLoading ? (
-                              <div className="p-2 text-center text-xs text-slate-500">
+                              <div className="p-2 text-center text-xs text-slate-500 dark:text-slate-400">
                                 Đang tìm kiếm sân...
                               </div>
                             ) : venueSuggestions.length > 0 ? (
@@ -864,22 +864,22 @@ function CreateSessionForm() {
                                       key={vId}
                                       type="button"
                                       onClick={() => selectVenueSuggestion(venue)}
-                                      className="flex items-center justify-between rounded-sm p-2 text-left transition hover:bg-emerald-50"
+                                      className="flex items-center justify-between rounded-sm p-2 text-left transition hover:bg-emerald-50 dark:hover:bg-emerald-950/70"
                                     >
                                       <div className="min-w-0 pr-2">
-                                        <div className="truncate text-xs font-semibold text-slate-900">
+                                        <div className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                                           {venue.name}
                                         </div>
-                                        <div className="truncate text-[11px] text-emerald-700">
+                                        <div className="truncate text-[11px] text-emerald-700 dark:text-emerald-400">
                                           {[venue.district, venue.city]
                                             .filter(Boolean)
                                             .join(" · ")}
                                         </div>
-                                        <div className="truncate text-[10px] text-slate-400">
+                                        <div className="truncate text-[10px] text-slate-400 dark:text-slate-500">
                                           {venue.address}
                                         </div>
                                       </div>
-                                      <span className="flex-shrink-0 rounded-sm bg-emerald-100 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">
+                                      <span className="flex-shrink-0 rounded-sm bg-emerald-100 dark:bg-emerald-950/75 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800 dark:text-emerald-300">
                                         Chọn
                                       </span>
                                     </button>
@@ -887,7 +887,7 @@ function CreateSessionForm() {
                                 })}
                               </div>
                             ) : (
-                              <div className="p-2 text-[11px] text-slate-500">
+                              <div className="p-2 text-[11px] text-slate-500 dark:text-slate-400">
                                 Không có trong danh mục. Bạn vẫn có thể dùng tên này và nhập Quận bên dưới.
                               </div>
                             )}
@@ -900,7 +900,7 @@ function CreateSessionForm() {
                   {/* District & City (Inline 2-cols) */}
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Quận / Huyện <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -914,7 +914,7 @@ function CreateSessionForm() {
                           }))
                         }
                         placeholder="Ví dụ: Quận 10, Tân Bình, Cầu Giấy..."
-                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                        className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                       />
                       <datalist id="session-create-districts">
                         {getDistricts(form.city).map((d) => (
@@ -923,7 +923,7 @@ function CreateSessionForm() {
                       </datalist>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Thành phố / Tỉnh <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -934,7 +934,7 @@ function CreateSessionForm() {
                           setForm((prev) => ({ ...prev, city: e.target.value }))
                         }
                         placeholder="Hồ Chí Minh, Hà Nội, Đà Nẵng..."
-                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                        className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                       />
                       <datalist id="session-create-cities">
                         {VIETNAM_PROVINCES.map((p) => (
@@ -963,20 +963,20 @@ function CreateSessionForm() {
                         : defaultLng;
 
                     return (
-                      <div className="rounded-sm border border-slate-200/90 bg-slate-50/60 p-3">
+                      <div className="rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-slate-50/60 dark:bg-slate-800/60 p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
-                            <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                            <MapPin className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                               Định vị sân trên bản đồ
                             </span>
                             {form.latitude && form.longitude ? (
-                              <span className="rounded-sm bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 tabular-nums">
+                              <span className="rounded-sm bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300 tabular-nums">
                                 Đã ghim tọa độ ({form.latitude.toFixed(4)},{" "}
                                 {form.longitude.toFixed(4)})
                               </span>
                             ) : (
-                              <span className="rounded-sm bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                              <span className="rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-400">
                                 Tự động theo khu vực
                               </span>
                             )}
@@ -993,7 +993,7 @@ function CreateSessionForm() {
                                     longitude: undefined,
                                   }))
                                 }
-                                className="text-[10.5px] font-semibold text-slate-500 hover:text-rose-600"
+                                className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 hover:text-rose-600"
                               >
                                 Đặt lại tọa độ
                               </button>
@@ -1001,7 +1001,7 @@ function CreateSessionForm() {
                             <button
                               type="button"
                               onClick={() => setShowMapPicker((prev) => !prev)}
-                              className="rounded-sm border border-slate-200 bg-white px-2.5 py-1 text-[10.5px] font-bold text-emerald-700 hover:bg-emerald-50 transition"
+                              className="rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 transition"
                             >
                               {showMapPicker ? "Thu gọn bản đồ" : "Mở bản đồ ghim sân"}
                             </button>
@@ -1031,7 +1031,7 @@ function CreateSessionForm() {
                               showFitBoundsBtn={false}
                               className="h-[220px] w-full rounded-sm"
                             />
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                               <span>
                                 Chạm vào bản đồ hoặc kéo ghim đỏ{" "}
                                 <strong>Vị trí sân</strong> tới đúng cổng sân.
@@ -1046,7 +1046,7 @@ function CreateSessionForm() {
                                   }))
                                 }
                                 placeholder="Link Google Maps chỉ đường (không bắt buộc)..."
-                                className="sm:w-64 rounded-sm border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-emerald-500"
+                                className="sm:w-64 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-emerald-500"
                               />
                             </div>
                           </div>
@@ -1058,7 +1058,7 @@ function CreateSessionForm() {
                   {/* DateTime & Duration & Court / Shuttlecock */}
                   <div className="grid gap-3 sm:grid-cols-12">
                     <div className="sm:col-span-7">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Ngày & Giờ bắt đầu <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -1070,12 +1070,12 @@ function CreateSessionForm() {
                             datetime: e.target.value,
                           }))
                         }
-                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                        className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                       />
 
                       {/* Quick Time Helper Chips */}
                       <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                        <span className="text-[10px] text-slate-400">Chọn nhanh:</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500">Chọn nhanh:</span>
                         {[
                           { key: "tonight_18", label: "Tối nay 18:00" },
                           { key: "tonight_1930", label: "Tối nay 19:30" },
@@ -1091,7 +1091,7 @@ function CreateSessionForm() {
                                 datetime: getPresetDateTime(item.key as any),
                               }))
                             }
-                            className="rounded-sm border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[10.5px] text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                            className="rounded-sm border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-2 py-0.5 text-[10.5px] text-slate-600 dark:text-slate-400 transition hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 hover:text-emerald-700 dark:hover:text-emerald-400"
                           >
                             {item.label}
                           </button>
@@ -1100,7 +1100,7 @@ function CreateSessionForm() {
                     </div>
 
                     <div className="sm:col-span-5">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Thời lượng chơi
                       </label>
                       <div className="mt-1 grid grid-cols-2 gap-1.5">
@@ -1118,8 +1118,8 @@ function CreateSessionForm() {
                               }
                               className={`rounded-sm border py-2 text-xs font-semibold transition tabular-nums ${
                                 selected
-                                  ? "border-slate-900 bg-slate-900 text-white"
-                                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-white hover:border-slate-400"
+                                  ? "border-slate-900 dark:border-slate-100 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
+                                  : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-400 dark:hover:border-slate-500"
                               }`}
                             >
                               {opt.label}
@@ -1133,7 +1133,7 @@ function CreateSessionForm() {
                   {/* Court Number & Shuttlecock */}
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Số sân (không bắt buộc)
                       </label>
                       <input
@@ -1147,12 +1147,12 @@ function CreateSessionForm() {
                           }))
                         }
                         placeholder="Ví dụ: 3, 4 hoặc Sân 5 khu B"
-                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                        className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Loại cầu sử dụng (không bắt buộc)
                       </label>
                       <input
@@ -1166,7 +1166,7 @@ function CreateSessionForm() {
                           }))
                         }
                         placeholder="Ví dụ: Thành Công, Hải Yến, Yonex..."
-                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                        className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                       />
                       <div className="mt-1.5 flex flex-wrap gap-1">
                         {SHUTTLECOCK_PRESETS.map((brand) => (
@@ -1181,8 +1181,8 @@ function CreateSessionForm() {
                             }
                             className={`rounded-sm border px-2 py-0.5 text-[10.5px] font-medium transition ${
                               form.shuttlecock === brand
-                                ? "border-slate-900 bg-slate-900 text-white"
-                                : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400 hover:bg-white"
+                                ? "border-slate-900 dark:border-slate-100 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
+                                : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400 hover:border-slate-400 dark:hover:border-slate-500 hover:bg-white dark:hover:bg-slate-800"
                             }`}
                           >
                             {brand}
@@ -1195,16 +1195,16 @@ function CreateSessionForm() {
               </section>
 
               {/* CARD 2: NGƯỜI CHƠI, TRÌNH ĐỘ & CHI PHÍ */}
-              <section className="rounded-sm border border-slate-200/90 bg-white p-4 shadow-xs sm:rounded-sm sm:p-5">
-                <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-sm bg-emerald-100 text-xs font-bold text-emerald-800">
+              <section className="rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4 shadow-xs sm:rounded-sm sm:p-5">
+                <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-sm bg-emerald-100 dark:bg-emerald-950/75 text-xs font-bold text-emerald-800 dark:text-emerald-300">
                     2
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                       Quy mô, Trình độ & Chi phí
                     </h2>
-                    <p className="text-[11px] text-slate-500 sm:text-xs">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
                       Số người, giới hạn kỹ năng và chính sách cọc VietQR
                     </p>
                   </div>
@@ -1212,12 +1212,12 @@ function CreateSessionForm() {
 
                 <div className="mt-3.5 space-y-4 sm:mt-4 sm:space-y-4.5">
                   {/* Max Players Stepper: Compact Inline Row */}
-                  <div className="flex items-center justify-between gap-3 rounded-sm bg-slate-50/70 p-2.5 sm:p-3 border border-slate-200/70">
+                  <div className="flex items-center justify-between gap-3 rounded-sm bg-slate-50/70 dark:bg-slate-800/70 p-2.5 sm:p-3 border border-slate-200/70 dark:border-slate-800">
                     <div>
-                      <div className="text-xs font-bold text-slate-900 sm:text-sm">
+                      <div className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                         Số người tối đa
                       </div>
-                      <div className="text-[10.5px] text-slate-500">
+                      <div className="text-[10.5px] text-slate-500 dark:text-slate-400">
                         Bao gồm cả bạn (Host)
                       </div>
                     </div>
@@ -1230,12 +1230,12 @@ function CreateSessionForm() {
                             maxPlayers: Math.max(2, prev.maxPlayers - 1),
                           }))
                         }
-                        className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 active:scale-95"
+                        className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 transition hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 active:scale-95"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <div className="flex h-8 min-w-[70px] items-center justify-center rounded-sm border border-slate-200 bg-white text-xs font-bold text-slate-900 sm:text-sm">
-                        <Users className="mr-1 h-3.5 w-3.5 text-emerald-600" />
+                      <div className="flex h-8 min-w-[70px] items-center justify-center rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+                        <Users className="mr-1 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                         {form.maxPlayers} người
                       </div>
                       <button
@@ -1246,7 +1246,7 @@ function CreateSessionForm() {
                             maxPlayers: Math.min(32, prev.maxPlayers + 1),
                           }))
                         }
-                        className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 active:scale-95"
+                        className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 transition hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 active:scale-95"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -1268,7 +1268,7 @@ function CreateSessionForm() {
 
                   {/* Price Split vs Fixed Price */}
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                       Hình thức chi phí sân
                     </label>
                     <div className="mt-1.5 grid grid-cols-2 gap-2">
@@ -1282,19 +1282,19 @@ function CreateSessionForm() {
                           }))
                         }
                         className={`rounded-sm border p-2.5 text-left transition ${form.priceSplit
-                          ? "border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-300 font-semibold"
-                          : "border-slate-200 bg-white hover:bg-slate-50"
+                          ? "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/65 ring-1 ring-emerald-300 font-semibold"
+                          : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800"
                           }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-900">
+                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                             Chia đều tại sân
                           </span>
                           {form.priceSplit && (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                           )}
                         </div>
-                        <p className="mt-0.5 text-[10.5px] text-slate-500 leading-tight">
+                        <p className="mt-0.5 text-[10.5px] text-slate-500 dark:text-slate-400 leading-tight">
                           Tiền sân & cầu chia đều sau trận
                         </p>
                       </button>
@@ -1309,19 +1309,19 @@ function CreateSessionForm() {
                           }))
                         }
                         className={`rounded-sm border p-2.5 text-left transition ${!form.priceSplit
-                          ? "border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-300 font-semibold"
-                          : "border-slate-200 bg-white hover:bg-slate-50"
+                          ? "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/65 ring-1 ring-emerald-300 font-semibold"
+                          : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800"
                           }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-900">
+                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                             Cố định / người
                           </span>
                           {!form.priceSplit && (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                           )}
                         </div>
-                        <p className="mt-0.5 text-[10.5px] text-slate-500 leading-tight">
+                        <p className="mt-0.5 text-[10.5px] text-slate-500 dark:text-slate-400 leading-tight">
                           Thu phí trọn gói mỗi thành viên
                         </p>
                       </button>
@@ -1329,14 +1329,14 @@ function CreateSessionForm() {
 
                     {/* Fixed Price Settings */}
                     {!form.priceSplit && (
-                      <div className="mt-2 space-y-2.5 rounded-sm border border-slate-200 bg-slate-50/60 p-3">
+                      <div className="mt-2 space-y-2.5 rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 p-3">
                         {/* Toggle Gender Pricing */}
-                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800">
                           <div>
-                            <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                               Chế độ tiền Nam / Nữ khác nhau
                             </span>
-                            <p className="text-[10.5px] text-slate-500">
+                            <p className="text-[10.5px] text-slate-500 dark:text-slate-400">
                               Áp dụng mức phí riêng cho Nam và Nữ (Ưu đãi nữ chơi cầu)
                             </p>
                           </div>
@@ -1352,7 +1352,7 @@ function CreateSessionForm() {
                               }
                               className="peer sr-only"
                             />
-                            <div className="h-5 w-9 rounded-full bg-slate-200 transition after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:bg-emerald-600 peer-checked:after:translate-x-full peer-focus:outline-none" />
+                            <div className="h-5 w-9 rounded-full bg-slate-200 dark:bg-slate-700 transition after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:bg-emerald-600 peer-checked:after:translate-x-full peer-focus:outline-none" />
                           </label>
                         </div>
 
@@ -1360,8 +1360,8 @@ function CreateSessionForm() {
                           /* Two-column pricing: Nam & Nữ */
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             {/* Tiền Nam */}
-                            <div className="rounded-sm border border-blue-200 bg-white p-2.5">
-                              <div className="flex items-center justify-between text-xs font-bold text-blue-900 mb-1">
+                            <div className="rounded-sm border border-blue-200 dark:border-blue-800/70 bg-white dark:bg-slate-900 p-2.5">
+                              <div className="flex items-center justify-between text-xs font-bold text-blue-900 dark:text-blue-300 mb-1">
                                 <span className="flex items-center gap-1">
                                   Tiền Nam
                                 </span>
@@ -1378,9 +1378,9 @@ function CreateSessionForm() {
                                       price: Number(e.target.value),
                                     }))
                                   }
-                                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 px-2.5 py-1 text-xs font-bold text-slate-900 outline-none focus:border-blue-400 focus:bg-white"
+                                  className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-slate-100 outline-none focus:border-blue-400 focus:bg-white dark:focus:bg-slate-800"
                                 />
-                                <span className="text-[11px] text-slate-500 shrink-0">đ</span>
+                                <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">đ</span>
                               </div>
                               <div className="mt-1.5 flex flex-wrap gap-1">
                                 {[60000, 70000, 80000, 100000].map((amt) => (
@@ -1390,8 +1390,8 @@ function CreateSessionForm() {
                                     onClick={() => setForm((prev) => ({ ...prev, price: amt }))}
                                     className={`rounded px-1.5 py-0.5 text-[10px] font-semibold transition ${
                                       form.price === amt
-                                        ? "bg-blue-100 text-blue-800 font-bold border border-blue-300"
-                                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                        ? "bg-blue-100 dark:bg-blue-950/75 text-blue-800 dark:text-blue-300 font-bold border border-blue-300 dark:border-blue-700/80"
+                                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                                     }`}
                                   >
                                     {amt / 1000}k
@@ -1401,13 +1401,13 @@ function CreateSessionForm() {
                             </div>
 
                             {/* Tiền Nữ */}
-                            <div className="rounded-sm border border-rose-200 bg-white p-2.5">
-                              <div className="flex items-center justify-between text-xs font-bold text-rose-900 mb-1">
+                            <div className="rounded-sm border border-rose-200 dark:border-rose-800/70 bg-white dark:bg-slate-900 p-2.5">
+                              <div className="flex items-center justify-between text-xs font-bold text-rose-900 dark:text-rose-200 mb-1">
                                 <span className="flex items-center gap-1">
                                   Tiền Nữ
                                 </span>
                                 {form.priceFemale === 0 && (
-                                  <span className="text-[10px] bg-rose-100 text-rose-700 px-1.5 rounded-sm font-bold">
+                                  <span className="text-[10px] bg-rose-100 dark:bg-rose-950/75 text-rose-700 dark:text-rose-300 px-1.5 rounded-sm font-bold">
                                     Free Nữ
                                   </span>
                                 )}
@@ -1424,9 +1424,9 @@ function CreateSessionForm() {
                                       priceFemale: Number(e.target.value),
                                     }))
                                   }
-                                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 px-2.5 py-1 text-xs font-bold text-slate-900 outline-none focus:border-rose-400 focus:bg-white"
+                                  className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-slate-100 outline-none focus:border-rose-400 focus:bg-white dark:focus:bg-slate-800"
                                 />
-                                <span className="text-[11px] text-slate-500 shrink-0">đ</span>
+                                <span className="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">đ</span>
                               </div>
                               <div className="mt-1.5 flex flex-wrap gap-1">
                                 {[0, 40000, 50000, 60000].map((amt) => (
@@ -1436,8 +1436,8 @@ function CreateSessionForm() {
                                     onClick={() => setForm((prev) => ({ ...prev, priceFemale: amt }))}
                                     className={`rounded px-1.5 py-0.5 text-[10px] font-semibold transition ${
                                       form.priceFemale === amt
-                                        ? "bg-rose-100 text-rose-800 font-bold border border-rose-300"
-                                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                        ? "bg-rose-100 dark:bg-rose-950/75 text-rose-800 dark:text-rose-300 font-bold border border-rose-300 dark:border-rose-700/80"
+                                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                                     }`}
                                   >
                                     {amt === 0 ? "0đ (Free)" : `${amt / 1000}k`}
@@ -1461,9 +1461,9 @@ function CreateSessionForm() {
                                     price: Number(e.target.value),
                                   }))
                                 }
-                                className="w-28 rounded-sm border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 outline-none focus:border-emerald-400 sm:text-sm"
+                                className="w-28 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 sm:text-sm"
                               />
-                              <span className="text-xs text-slate-500 font-medium">
+                              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                                 đ / người
                               </span>
                             </div>
@@ -1478,8 +1478,8 @@ function CreateSessionForm() {
                                   }
                                   className={`rounded-sm border px-2 py-0.5 text-[10.5px] font-medium transition ${
                                     form.price === amt
-                                      ? "border-emerald-400 bg-emerald-100 text-emerald-800 font-bold"
-                                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                      ? "border-emerald-400 bg-emerald-100 dark:bg-emerald-950/75 text-emerald-800 dark:text-emerald-300 font-bold"
+                                      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
                                   }`}
                                 >
                                   {amt / 1000}k
@@ -1493,15 +1493,15 @@ function CreateSessionForm() {
                   </div>
 
                   {/* VietQR P2P Direct Deposit Settings */}
-                  <div className="rounded-sm border border-emerald-200 bg-emerald-50/50 p-3 sm:p-4">
+                  <div className="rounded-sm border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-950/50 p-3 sm:p-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
-                        <ShieldCheck className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                        <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                         <div>
-                          <div className="text-xs font-bold text-slate-900 sm:text-sm">
+                          <div className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                             Yêu cầu chuyển cọc trực tiếp cho Host (VietQR P2P)
                           </div>
-                          <div className="text-[10.5px] text-slate-600 leading-tight">
+                          <div className="text-[10.5px] text-slate-600 dark:text-slate-400 leading-tight">
                             Hệ thống tạo mã VietQR trỏ thẳng vào STK ngân hàng của bạn. Bạn tự kiểm tra & duyệt slot.
                           </div>
                         </div>
@@ -1520,19 +1520,19 @@ function CreateSessionForm() {
                           }
                           className="peer sr-only"
                         />
-                        <div className="h-5 w-9 rounded-full bg-slate-200 transition after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:bg-emerald-600 peer-checked:after:translate-x-full peer-focus:outline-none" />
+                        <div className="h-5 w-9 rounded-full bg-slate-200 dark:bg-slate-700 transition after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:bg-emerald-600 peer-checked:after:translate-x-full peer-focus:outline-none" />
                       </label>
                     </div>
 
                     {form.depositRequired && (
-                      <div className="mt-3 space-y-3 border-t border-emerald-200/80 pt-3">
+                      <div className="mt-3 space-y-3 border-t border-emerald-200/80 dark:border-emerald-800/70 pt-3">
                         {/* Host P2P Bank Info */}
-                        <div className="rounded-sm border border-emerald-200 bg-white p-3 space-y-2">
+                        <div className="rounded-sm border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 p-3 space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold text-emerald-900">
+                            <span className="text-[11px] font-bold text-emerald-900 dark:text-emerald-300">
                               Tài khoản ngân hàng của bạn (Nhận cọc trực tiếp)
                             </span>
-                            <span className="text-[10px] font-semibold text-slate-400">
+                            <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">
                               Nền tảng không giữ tiền hộ
                             </span>
                           </div>
@@ -1563,7 +1563,7 @@ function CreateSessionForm() {
                                   bankName: bankOptions[e.target.value] || e.target.value,
                                 }));
                               }}
-                              className="rounded-sm border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-500"
+                              className="rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                             >
                               <option value="MB">MBBank</option>
                               <option value="VCB">Vietcombank</option>
@@ -1591,7 +1591,7 @@ function CreateSessionForm() {
                                 }))
                               }
                               placeholder="Số tài khoản của bạn"
-                              className="rounded-sm border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-900 outline-none focus:border-emerald-500"
+                              className="rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                             />
                             <input
                               type="text"
@@ -1603,14 +1603,14 @@ function CreateSessionForm() {
                                 }))
                               }
                               placeholder="TÊN CHỦ TK (KHÔNG DẤU)"
-                              className="rounded-sm border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold uppercase text-slate-900 outline-none focus:border-emerald-500"
+                              className="rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-1.5 text-xs font-bold uppercase text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                             />
                           </div>
                         </div>
 
                         {/* Deposit Amount */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                             Tiền cọc mỗi người:
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1625,9 +1625,9 @@ function CreateSessionForm() {
                                   depositAmount: Number(e.target.value),
                                 }))
                               }
-                              className="w-24 rounded-sm border border-emerald-200 bg-white px-2 py-1 text-xs font-bold text-slate-900 outline-none focus:border-emerald-500"
+                              className="w-24 rounded-sm border border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-bold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                             />
-                            <span className="text-[11px] text-slate-500 font-medium mr-1">
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mr-1">
                               đ
                             </span>
                             {[30000, 50000, 70000, 100000].map((amt) => (
@@ -1642,7 +1642,7 @@ function CreateSessionForm() {
                                 }
                                 className={`rounded-sm border px-2 py-0.5 text-[10.5px] font-semibold transition ${form.depositAmount === amt
                                   ? "border-emerald-500 bg-emerald-600 text-white"
-                                  : "border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-100"
+                                  : "border-emerald-200 dark:border-emerald-800/70 bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
                                   }`}
                               >
                                 {amt === 50000 ? "50k (gợi ý)" : `${amt / 1000}k`}
@@ -1653,7 +1653,7 @@ function CreateSessionForm() {
 
                         {/* Cancellation Policy (Segmented 3-button row) */}
                         <div>
-                          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                             Hủy hoàn cọc 100%:
                           </span>
                           <div className="grid grid-cols-3 gap-1.5">
@@ -1671,14 +1671,14 @@ function CreateSessionForm() {
                                     }))
                                   }
                                   className={`rounded-sm border p-2 text-center transition ${isSelected
-                                    ? "border-emerald-500 bg-white shadow-2xs ring-1 ring-emerald-300 font-bold"
-                                    : "border-emerald-200/80 bg-emerald-50/40 hover:bg-white"
+                                    ? "border-emerald-500 bg-white dark:bg-slate-900 shadow-2xs ring-1 ring-emerald-300 font-bold"
+                                    : "border-emerald-200/80 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/45 hover:bg-white dark:hover:bg-slate-800"
                                     }`}
                                 >
-                                  <div className="text-xs text-slate-900">
+                                  <div className="text-xs text-slate-900 dark:text-slate-100">
                                     {pol.label}
                                   </div>
-                                  <div className="text-[10px] text-slate-500 font-normal">
+                                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
                                     {pol.desc}
                                   </div>
                                 </button>
@@ -1693,26 +1693,26 @@ function CreateSessionForm() {
               </section>
 
               {/* CARD 3: TÙY CHỌN (GHI CHÚ & ẢNH BÌA) - COLLAPSIBLE ACCORDION */}
-              <section className="rounded-sm border border-slate-200/90 bg-white shadow-xs sm:rounded-sm overflow-hidden transition">
+              <section className="rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 shadow-xs sm:rounded-sm overflow-hidden transition">
                 <button
                   type="button"
                   onClick={() => setIsOptionsOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between p-4 text-left hover:bg-slate-50/50 sm:p-5"
+                  className="flex w-full items-center justify-between p-4 text-left hover:bg-slate-50/50 dark:hover:bg-slate-800/60 sm:p-5"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-sm bg-slate-100 text-slate-600">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-sm bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                       <FileText className="h-3.5 w-3.5" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-slate-900 sm:text-base">
+                        <span className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                           Liên hệ, Ghi chú & Ảnh bìa tùy chọn
                         </span>
-                        <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                        <span className="rounded-sm bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
                           Không bắt buộc
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         {form.notes || form.coverImage || form.contactPhone
                           ? "Đã tùy chỉnh liên hệ / ghi chú / ảnh bìa"
                           : "SĐT/Zalo riêng cho thành viên, dặn dò và ảnh sân..."}
@@ -1720,7 +1720,7 @@ function CreateSessionForm() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 text-slate-400">
+                  <div className="flex items-center gap-1 text-slate-400 dark:text-slate-500">
                     {isOptionsOpen ? (
                       <ChevronUp className="h-5 w-5" />
                     ) : (
@@ -1730,11 +1730,11 @@ function CreateSessionForm() {
                 </button>
 
                 {isOptionsOpen && (
-                  <div className="border-t border-slate-100 p-4 pt-3.5 sm:p-5 sm:pt-4 space-y-4">
+                  <div className="border-t border-slate-100 dark:border-slate-800 p-4 pt-3.5 sm:p-5 sm:pt-4 space-y-4">
                     {/* Optional Host Contact Phone / Zalo (Visible only to joined participants) */}
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                           SĐT / Zalo liên hệ chủ sân (Tùy chọn)
                         </label>
                         {currentUser?.phone &&
@@ -1747,7 +1747,7 @@ function CreateSessionForm() {
                                   contactPhone: currentUser.phone || "",
                                 }))
                               }
-                              className="text-[11px] font-semibold text-emerald-700 hover:underline"
+                              className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
                             >
                               Điền từ hồ sơ ({currentUser.phone})
                             </button>
@@ -1764,16 +1764,16 @@ function CreateSessionForm() {
                           }))
                         }
                         placeholder="VD: 0901 234 567 (chỉ hiện với người đã đăng ký tham gia kèo)"
-                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                        className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                       />
-                      <p className="mt-1 text-[10.5px] text-slate-500">
+                      <p className="mt-1 text-[10.5px] text-slate-500 dark:text-slate-400">
                         Bảo mật: Người lạ chưa đăng ký sẽ không nhìn thấy số điện thoại này.
                       </p>
                     </div>
 
                     {/* Notes Textarea */}
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Ghi chú & Nội quy buổi chơi
                       </label>
                       <textarea
@@ -1784,7 +1784,7 @@ function CreateSessionForm() {
                           setForm((prev) => ({ ...prev, notes: e.target.value }))
                         }
                         placeholder="Ví dụ: Đánh sân số 3. Đã chuẩn bị sẵn nước khoáng và cầu. Anh em đến sớm 10 phút nhé..."
-                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 p-2.5 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                        className="mt-1 w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 p-2.5 text-xs font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-100 dark:focus:ring-emerald-900/50 sm:text-sm"
                       />
 
                       {/* Quick Note Tags */}
@@ -1802,7 +1802,7 @@ function CreateSessionForm() {
                                 return { ...prev, notes: updated };
                               });
                             }}
-                            className="rounded-sm border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[10.5px] text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                            className="rounded-sm border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 px-2 py-0.5 text-[10.5px] text-slate-600 dark:text-slate-400 transition hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/70 hover:text-emerald-700 dark:hover:text-emerald-400"
                           >
                             + {tag}
                           </button>
@@ -1813,7 +1813,7 @@ function CreateSessionForm() {
                     {/* Cover Image Upload & Default Image Preview */}
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                           Ảnh bìa buổi đánh
                         </label>
                         {form.coverImage &&
@@ -1823,13 +1823,13 @@ function CreateSessionForm() {
                             onClick={() =>
                               setForm((prev) => ({ ...prev, coverImage: "" }))
                             }
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300"
                           >
                             <Trash2 className="h-3 w-3" />
                             <span>Xóa · Dùng ảnh mặc định</span>
                           </button>
                         ) : (
-                          <span className="text-[10.5px] font-medium text-emerald-700">
+                          <span className="text-[10.5px] font-medium text-emerald-700 dark:text-emerald-400">
                             Mặc định dùng ảnh chuẩn CLVL nếu không tải lên
                           </span>
                         )}
@@ -1845,17 +1845,17 @@ function CreateSessionForm() {
                       />
 
                       {coverUploadError && (
-                        <div className="mb-2 flex items-center gap-2 rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-                          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                        <div className="mb-2 flex items-center gap-2 rounded-sm border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/55 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300">
+                          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                           <span>{coverUploadError}</span>
                         </div>
                       )}
 
-                      <div className="grid gap-3 sm:grid-cols-12 items-center rounded-sm border border-slate-200/90 bg-slate-50/60 p-3">
+                      <div className="grid gap-3 sm:grid-cols-12 items-center rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-slate-50/60 dark:bg-slate-800/60 p-3">
                         {/* Image Preview Box - Clickable Label on Mobile & Desktop */}
                         <label
                           htmlFor="session-cover-file-input"
-                          className="group relative sm:col-span-5 h-36 sm:h-32 cursor-pointer overflow-hidden rounded-sm border border-slate-200 bg-slate-900 block"
+                          className="group relative sm:col-span-5 h-36 sm:h-32 cursor-pointer overflow-hidden rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-900 block"
                         >
                           <img
                             src={resolveCoverImage(form.coverImage)}
@@ -1889,7 +1889,7 @@ function CreateSessionForm() {
 
                         {/* Upload Controls */}
                         <div className="sm:col-span-7 flex flex-col justify-center space-y-2">
-                          <p className="text-xs text-slate-600 leading-relaxed">
+                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                             Bạn có thể tải ảnh chụp sân cầu lông hoặc đội nhóm của mình lên. Nếu không tải ảnh, hệ thống sẽ tự động sử dụng <strong>ảnh mặc định</strong> bên cạnh.
                           </p>
                           <div className="flex flex-wrap items-center gap-2">
@@ -1929,13 +1929,13 @@ function CreateSessionForm() {
                                       coverImage: "",
                                     }))
                                   }
-                                  className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                                  className="inline-flex items-center gap-1 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-700"
                                 >
                                   <span>Dùng lại ảnh mặc định</span>
                                 </button>
                               )}
                           </div>
-                          <span className="text-[10.5px] text-slate-400">
+                          <span className="text-[10.5px] text-slate-400 dark:text-slate-500">
                             Hỗ trợ ảnh chụp từ Camera điện thoại, Thư viện ảnh (JPG, PNG, WebP, HEIC)
                           </span>
                         </div>
@@ -1946,16 +1946,16 @@ function CreateSessionForm() {
               </section>
 
               {/* ACTION BUTTON BAR: Compact & Clean */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-sm sm:rounded-sm border border-slate-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
-                <div className="flex items-center gap-2 text-xs text-slate-500">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-sm sm:rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-3.5 sm:p-4 shadow-xs">
+                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                   <span>Hỗ trợ mã VietQR trực tiếp Host · Tự động cấp mã Check-in</span>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Link
                     href="/"
-                    className="flex-1 sm:flex-initial text-center rounded-sm border border-slate-200 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                    className="flex-1 sm:flex-initial text-center rounded-sm border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 transition hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     Hủy bỏ
                   </Link>
@@ -1987,15 +1987,15 @@ function CreateSessionForm() {
           <div className="hidden lg:col-span-5 lg:block xl:col-span-4">
             <div className="sticky top-20 space-y-4">
               {/* Preview Card */}
-              <div className="rounded-sm border border-slate-200/90 bg-white p-4 shadow-xs">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div className="rounded-sm border border-slate-200/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-4 shadow-xs">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-sm bg-emerald-600" />
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                       Xem trước thẻ kèo
                     </h3>
                   </div>
-                  <span className="text-[10px] font-medium text-slate-400">
+                  <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
                     Live Preview
                   </span>
                 </div>
@@ -2006,26 +2006,26 @@ function CreateSessionForm() {
               </div>
 
               {/* Tips Card */}
-              <div className="rounded-sm border border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 to-white p-4 shadow-xs">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+              <div className="rounded-sm border border-emerald-200/80 dark:border-emerald-800/70 bg-gradient-to-br from-emerald-50/70 to-white dark:from-emerald-950/50 dark:to-slate-900 p-4 shadow-xs">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                   Lưu ý khi đăng kèo
                 </div>
-                <ul className="mt-2.5 space-y-2 text-xs text-slate-600 leading-relaxed">
+                <ul className="mt-2.5 space-y-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   <li className="flex items-start gap-2">
-                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600 mt-0.5" />
+                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
                     <span>
                       <strong>VietQR P2P trực tiếp:</strong> Giúp người chơi chuyển cọc thẳng tới tài khoản Host, giảm tình trạng bùng kèo.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600 mt-0.5" />
+                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
                     <span>
                       <strong>Trình độ rõ ràng:</strong> Chọn khoảng trình độ phù hợp giúp người xem dễ dàng quyết định tham gia.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600 mt-0.5" />
+                    <Check className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
                     <span>
                       <strong>Mã Check-in:</strong> Sau khi tạo xong, bạn sẽ nhận được mã 6 số để điểm danh tại sân.
                     </span>
@@ -2044,9 +2044,9 @@ export default function CreateSessionPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-16 text-center text-slate-500">
+        <div className="p-16 text-center text-slate-500 dark:text-slate-400">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
-          <p className="mt-3 text-sm font-medium text-slate-600">
+          <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-400">
             Đang tải biểu mẫu buổi chơi...
           </p>
         </div>

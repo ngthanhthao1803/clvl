@@ -129,9 +129,9 @@ function parseDateTime(datetimeStr?: string, durationMinutes = 120): TimeStatus 
     isStartingSoon: false,
     statusText: "",
     badgeStyle: {
-      bg: "bg-emerald-50",
-      text: "text-emerald-800",
-      border: "border-emerald-200/70",
+      bg: "bg-emerald-50 dark:bg-emerald-950/60",
+      text: "text-emerald-800 dark:text-emerald-300",
+      border: "border-emerald-200/70 dark:border-emerald-800/70",
     },
   };
 
@@ -192,9 +192,9 @@ function parseDateTime(datetimeStr?: string, durationMinutes = 120): TimeStatus 
   let dateLabel = formattedDate;
   let statusText = "";
   let badgeStyle = {
-    bg: "bg-emerald-50",
-    text: "text-emerald-800",
-    border: "border-emerald-200/70",
+    bg: "bg-emerald-50 dark:bg-emerald-950/60",
+    text: "text-emerald-800 dark:text-emerald-300",
+    border: "border-emerald-200/70 dark:border-emerald-800/70",
   };
 
   if (isPast) {
@@ -202,50 +202,50 @@ function parseDateTime(datetimeStr?: string, durationMinutes = 120): TimeStatus 
     dateLabel =
       dayDiff === 0 ? "Hôm nay (Đã qua)" : `${formattedDate} (Đã qua)`;
     badgeStyle = {
-      bg: "bg-slate-100",
-      text: "text-slate-500",
-      border: "border-slate-200",
+      bg: "bg-slate-100 dark:bg-slate-800",
+      text: "text-slate-500 dark:text-slate-400",
+      border: "border-slate-200 dark:border-slate-700",
     };
   } else if (isLive) {
     statusText = "Đang diễn ra";
     dateLabel = "Đang đánh ngay lúc này";
     badgeStyle = {
-      bg: "bg-rose-50",
-      text: "text-rose-700",
-      border: "border-rose-200",
+      bg: "bg-rose-50 dark:bg-rose-950/60",
+      text: "text-rose-700 dark:text-rose-300",
+      border: "border-rose-200 dark:border-rose-800/70",
     };
   } else if (isStartingSoon) {
     const minutesLeft = Math.max(1, Math.round(diffMs / (60 * 1000)));
     statusText = `Bắt đầu sau ${minutesLeft} phút`;
     dateLabel = `Sắp đấu (${minutesLeft}p)`;
     badgeStyle = {
-      bg: "bg-amber-50",
-      text: "text-amber-800",
-      border: "border-amber-300",
+      bg: "bg-amber-50 dark:bg-amber-950/60",
+      text: "text-amber-800 dark:text-amber-300",
+      border: "border-amber-300 dark:border-amber-800/70",
     };
   } else if (isTonight) {
     statusText = "Tối nay";
     dateLabel = "Tối nay";
     badgeStyle = {
-      bg: "bg-emerald-100/90",
-      text: "text-emerald-900",
-      border: "border-emerald-300",
+      bg: "bg-emerald-100/90 dark:bg-emerald-950/70",
+      text: "text-emerald-900 dark:text-emerald-300",
+      border: "border-emerald-300 dark:border-emerald-800/80",
     };
   } else if (isToday) {
     statusText = "Hôm nay";
     dateLabel = "Hôm nay";
     badgeStyle = {
-      bg: "bg-emerald-100/90",
-      text: "text-emerald-900",
-      border: "border-emerald-300",
+      bg: "bg-emerald-100/90 dark:bg-emerald-950/70",
+      text: "text-emerald-900 dark:text-emerald-300",
+      border: "border-emerald-300 dark:border-emerald-800/80",
     };
   } else if (isTomorrow) {
     statusText = "Ngày mai";
     dateLabel = "Ngày mai";
     badgeStyle = {
-      bg: "bg-sky-50",
-      text: "text-sky-800",
-      border: "border-sky-200",
+      bg: "bg-sky-50 dark:bg-sky-950/60",
+      text: "text-sky-800 dark:text-sky-300",
+      border: "border-sky-200 dark:border-sky-800/70",
     };
   } else if (dayDiff > 1 && dayDiff <= 6) {
     dateLabel = `${formattedDate} (${dayDiff} ngày tới)`;
@@ -456,7 +456,7 @@ export function MatchCard({
             alt={item.name}
             title={item.name}
             className={clsx(
-              "inline-block rounded-sm object-cover ring-1 ring-white shrink-0",
+              "inline-block rounded-sm object-cover ring-1 ring-white dark:ring-slate-900 shrink-0",
               sizeClass,
             )}
           />
@@ -465,7 +465,7 @@ export function MatchCard({
             key={idx}
             title={item.name}
             className={clsx(
-              "inline-flex items-center justify-center rounded-sm font-bold ring-1 ring-white shrink-0",
+              "inline-flex items-center justify-center rounded-sm font-bold ring-1 ring-white dark:ring-slate-900 shrink-0",
               sizeClass,
               item.tone,
             )}
@@ -477,7 +477,7 @@ export function MatchCard({
       {extraPlayersCount > 0 && (
         <span
           className={clsx(
-            "inline-flex items-center justify-center rounded-sm bg-slate-100 text-slate-700 font-bold ring-1 ring-white shrink-0",
+            "inline-flex items-center justify-center rounded-sm bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-bold ring-1 ring-white dark:ring-slate-900 shrink-0",
             sizeClass,
           )}
         >
@@ -495,8 +495,8 @@ export function MatchCard({
       href={`/sessions/${sessionId}`}
       suppressHydrationWarning
       className={clsx(
-        "group flex items-stretch gap-3 rounded-sm border border-slate-300/90 bg-white p-2.5 transition-colors hover:border-slate-500",
-        isPastSession && "opacity-75 hover:opacity-100 bg-slate-50/70",
+        "group flex items-stretch gap-3 rounded-sm border border-slate-300/90 bg-white p-2.5 transition-colors hover:border-slate-500 dark:border-slate-700/90 dark:bg-slate-900 dark:hover:border-slate-500",
+        isPastSession && "opacity-75 hover:opacity-100 bg-slate-50/70 dark:bg-slate-900/70",
         className,
       )}
     >
@@ -550,10 +550,10 @@ export function MatchCard({
           <div className="flex items-center gap-1 shrink-0">
             {session.depositRequired && (
               <span
-                className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 border border-slate-200 leading-none"
+                className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 leading-none"
                 title="Chuyển khoản cọc VietQR trực tiếp tới Chủ kèo"
               >
-                <ShieldCheck className="h-3 w-3 text-emerald-700" />
+                <ShieldCheck className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
                 <span className="hidden sm:inline">Cọc QR</span>
               </span>
             )}
@@ -563,7 +563,7 @@ export function MatchCard({
               suppressHydrationWarning
               onClick={handleShare}
               title="Chia sẻ kèo"
-              className="p-1 rounded-sm text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              className="p-1 rounded-sm text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <Share2 className="h-3.5 w-3.5" />
             </button>
@@ -576,8 +576,8 @@ export function MatchCard({
               className={clsx(
                 "p-1 rounded-sm transition-colors",
                 isSaved
-                  ? "text-amber-600 bg-amber-50 hover:bg-amber-100"
-                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100",
+                  ? "text-amber-600 bg-amber-50 hover:bg-amber-100 dark:text-amber-400 dark:bg-amber-950/60 dark:hover:bg-amber-900/60"
+                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-500 dark:hover:text-slate-100 dark:hover:bg-slate-800",
               )}
             >
               <Bookmark
@@ -589,21 +589,21 @@ export function MatchCard({
 
         {/* Row 2: Venue Name + District */}
         <div className="mt-1">
-          <h3 className="text-[13.5px] font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors line-clamp-1 leading-snug">
+          <h3 className="text-[13.5px] font-semibold text-slate-900 group-hover:text-emerald-800 dark:text-slate-100 dark:group-hover:text-emerald-400 transition-colors line-clamp-1 leading-snug">
             {session.venueName}
             {session.courtNumber ? (
-              <span className="font-medium text-slate-500 text-xs ml-1">
+              <span className="font-medium text-slate-500 dark:text-slate-400 text-xs ml-1">
                 (Sân {session.courtNumber})
               </span>
             ) : null}
           </h3>
-          <p className="flex items-center gap-1 text-[11.5px] text-slate-500 line-clamp-1 leading-tight mt-0.5">
-            <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
-            <span className="truncate font-medium text-slate-600">
+          <p className="flex items-center gap-1 text-[11.5px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight mt-0.5">
+            <MapPin className="h-3 w-3 text-slate-400 dark:text-slate-500 shrink-0" />
+            <span className="truncate font-medium text-slate-600 dark:text-slate-300">
               {session.district ? `${session.district}` : session.city || "TP.HCM"}
             </span>
-            <span className="text-slate-300">·</span>
-            <span className="truncate text-slate-500">{session.title}</span>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="truncate text-slate-500 dark:text-slate-400">{session.title}</span>
           </p>
         </div>
 
@@ -612,37 +612,37 @@ export function MatchCard({
           <SkillBadge level={skillLevel} className="text-[10px]" />
 
           {session.shuttlecock && (
-            <span className="rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 leading-none">
+            <span className="rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 leading-none">
               Cầu {session.shuttlecock}
             </span>
           )}
 
           {hostName && (
-            <div className="inline-flex items-center gap-1 text-slate-500 truncate max-w-[180px] sm:max-w-none">
+            <div className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400 truncate max-w-[180px] sm:max-w-none">
               <span>Host:</span>
-              <span className="font-medium text-slate-800 truncate">
+              <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
                 {hostName}
               </span>
               {hostReputation > 0 && (
-                <span className="text-slate-400 tabular-nums shrink-0">
+                <span className="text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
                   · Uy tín {hostReputation}
                 </span>
               )}
               {isVerifiedHost && (
-                <ShieldCheck className="h-3 w-3 text-emerald-700 shrink-0" />
+                <ShieldCheck className="h-3 w-3 text-emerald-700 dark:text-emerald-400 shrink-0" />
               )}
             </div>
           )}
         </div>
 
         {/* Row 4: Price + Avatar Stack + Slots (No redundant mini bar) */}
-        <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 pt-2 text-xs gap-2">
+        <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 dark:border-slate-800 pt-2 text-xs gap-2">
           {session.hasGenderPricing && session.priceFemale !== undefined ? (
             <div className="flex items-center gap-1.5 text-[11px] font-semibold tabular-nums shrink-0">
-              <span className="text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-sm border border-slate-200 leading-none">
+              <span className="text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-sm border border-slate-200 dark:text-slate-200 dark:bg-slate-800 dark:border-slate-700 leading-none">
                 Nam {session.price.toLocaleString("vi-VN")}đ
               </span>
-              <span className="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-sm border border-rose-200 leading-none">
+              <span className="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-sm border border-rose-200 dark:text-rose-300 dark:bg-rose-950/60 dark:border-rose-800/70 leading-none">
                 Nữ{" "}
                 {session.priceFemale > 0
                   ? `${session.priceFemale.toLocaleString("vi-VN")}đ`
@@ -651,13 +651,13 @@ export function MatchCard({
             </div>
           ) : (
             <div className="flex items-baseline gap-1 shrink-0 tabular-nums">
-              <span className="text-[13.5px] font-bold text-emerald-700 leading-none">
+              <span className="text-[13.5px] font-bold text-emerald-700 dark:text-emerald-400 leading-none">
                 {session.price > 0
                   ? `${session.price.toLocaleString("vi-VN")}đ`
                   : "Chia sân"}
               </span>
               {session.price > 0 && (
-                <span className="text-[10px] text-slate-400 font-normal">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">
                   / người
                 </span>
               )}
@@ -667,25 +667,25 @@ export function MatchCard({
           <div className="flex items-center gap-2 min-w-0">
             {renderAvatarStack("h-5 w-5 text-[9px]")}
 
-            <div className="flex items-center gap-1 text-[11px] text-slate-500 leading-none tabular-nums">
-              <span className="font-semibold text-slate-900">
+            <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 leading-none tabular-nums">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">
                 {currentCount}/{maxCount}
               </span>
               <span
                 className={clsx(
                   "hidden sm:inline text-[10.5px] font-medium",
                   isFull
-                    ? "text-slate-400"
+                    ? "text-slate-400 dark:text-slate-500"
                     : isAlmostFull
-                      ? "text-amber-700"
-                      : "text-emerald-700",
+                      ? "text-amber-700 dark:text-amber-400"
+                      : "text-emerald-700 dark:text-emerald-400",
                 )}
               >
                 · {isFull ? "Đủ" : `Còn ${slotsLeft}`}
               </span>
             </div>
 
-            <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-900 transition-colors" />
+            <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-900 dark:text-slate-500 dark:group-hover:text-slate-100 transition-colors" />
           </div>
         </div>
       </div>
@@ -700,8 +700,8 @@ export function MatchCard({
       href={`/sessions/${sessionId}`}
       suppressHydrationWarning
       className={clsx(
-        "group flex flex-col overflow-hidden rounded-sm border border-slate-300/90 bg-white transition-colors hover:border-slate-500",
-        isPastSession && "opacity-75 hover:opacity-100 bg-slate-50/70",
+        "group flex flex-col overflow-hidden rounded-sm border border-slate-300/90 bg-white transition-colors hover:border-slate-500 dark:border-slate-700/90 dark:bg-slate-900 dark:hover:border-slate-500",
+        isPastSession && "opacity-75 hover:opacity-100 bg-slate-50/70 dark:bg-slate-900/70",
         className,
       )}
     >
@@ -802,12 +802,12 @@ export function MatchCard({
             </span>
           </div>
 
-          <h3 className="mt-0.5 text-xs font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors line-clamp-1 leading-snug">
+          <h3 className="mt-0.5 text-xs font-semibold text-slate-900 group-hover:text-emerald-800 dark:text-slate-100 dark:group-hover:text-emerald-400 transition-colors line-clamp-1 leading-snug">
             {session.venueName}
           </h3>
 
-          <p className="flex items-center gap-1 text-[10.5px] text-slate-500 line-clamp-1 leading-tight mt-0.5">
-            <MapPin className="h-2.5 w-2.5 text-slate-400 shrink-0" />
+          <p className="flex items-center gap-1 text-[10.5px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight mt-0.5">
+            <MapPin className="h-2.5 w-2.5 text-slate-400 dark:text-slate-500 shrink-0" />
             <span className="truncate">
               {session.district || "TP.HCM"}
               {session.courtNumber ? ` · Sân ${session.courtNumber}` : ""}
@@ -818,7 +818,7 @@ export function MatchCard({
             <SkillBadge level={skillLevel} className="text-[9.5px]" />
             {hostName && (
               <span
-                className="text-[10px] text-slate-500 truncate max-w-[100px]"
+                className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[100px]"
                 title={hostName}
               >
                 {hostName}
@@ -827,26 +827,26 @@ export function MatchCard({
           </div>
         </div>
 
-        <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 pt-1.5 text-[10.5px] tabular-nums">
+        <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 dark:border-slate-800 pt-1.5 text-[10.5px] tabular-nums">
           <div className="flex items-center gap-1.5">
             {renderAvatarStack("h-4 w-4 text-[8px]")}
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
               {currentCount}/{maxCount}
             </span>
             <span
               className={clsx(
                 "font-medium text-[10px]",
                 isFull
-                  ? "text-slate-400"
+                  ? "text-slate-400 dark:text-slate-500"
                   : isAlmostFull
-                    ? "text-amber-700"
-                    : "text-emerald-700",
+                    ? "text-amber-700 dark:text-amber-400"
+                    : "text-emerald-700 dark:text-emerald-400",
               )}
             >
               · {slotsLeft > 0 ? `Còn ${slotsLeft}` : "Đủ"}
             </span>
           </div>
-          <ArrowRight className="h-3 w-3 text-slate-400 group-hover:text-slate-900 transition-colors" />
+          <ArrowRight className="h-3 w-3 text-slate-400 group-hover:text-slate-900 dark:text-slate-500 dark:group-hover:text-slate-100 transition-colors" />
         </div>
       </div>
     </Link>

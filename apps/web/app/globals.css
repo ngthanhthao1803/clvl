@@ -7,6 +7,10 @@
   color-scheme: light;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -17,6 +21,12 @@ body {
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+html.dark body {
+  background-color: #090e17;
+  color: #f1f5f9;
 }
 
 * {
@@ -82,4 +92,80 @@ a {
 .leaflet-container {
   font-family: inherit !important;
   background: #e5e7eb !important;
+}
+
+/* Dark Mode Leaflet Overrides */
+html.dark .leaflet-container {
+  background: #0f172a !important;
+}
+
+/* Darken non-satellite map tiles smoothly without affecting markers or popups */
+html.dark .clvl-map-root:not([data-map-style="satellite"]) .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+}
+
+html.dark .leaflet-bar {
+  border-color: #334155 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.dark .leaflet-bar a {
+  color: #e2e8f0 !important;
+  background-color: #0f172a !important;
+  border-bottom-color: #1e293b !important;
+}
+
+html.dark .leaflet-bar a:hover {
+  background-color: #1e293b !important;
+  color: #34d399 !important;
+}
+
+html.dark .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #94a3b8 !important;
+}
+
+html.dark .leaflet-control-attribution a {
+  color: #34d399 !important;
+}
+
+html.dark .custom-leaflet-popup .leaflet-popup-content-wrapper {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+  box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark .custom-leaflet-popup .leaflet-popup-tip {
+  background-color: #0f172a !important;
+}
+
+html.dark .custom-leaflet-popup .leaflet-popup-close-button {
+  color: #94a3b8 !important;
+}
+
+html.dark .custom-leaflet-popup .leaflet-popup-close-button:hover {
+  color: #ffffff !important;
+}
+
+/* Sovereignty labels readable in dark mode */
+html.dark .vn-sovereignty-card {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+}
+
+html.dark .vn-sovereignty-title {
+  color: #f1f5f9 !important;
+}
+
+html.dark .vn-sovereignty-sub {
+  color: #34d399 !important;
+}
+
+html.dark .vn-sovereignty-sea {
+  background: rgba(15, 23, 42, 0.82) !important;
+}
+
+html.dark .vn-sovereignty-sea-text {
+  color: #cbd5e1 !important;
 }

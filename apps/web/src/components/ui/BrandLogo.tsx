@@ -78,13 +78,13 @@ export function BrandLogo({
 
       <div className="flex flex-col text-left">
         <span
-          className={`font-extrabold tracking-tight text-slate-900 ${config.titleText} leading-none group-hover:text-emerald-800 transition-colors`}
+          className={`font-extrabold tracking-tight text-slate-900 dark:text-slate-100 ${config.titleText} leading-none group-hover:text-emerald-800 dark:group-hover:text-emerald-400 transition-colors`}
         >
           CLVL
         </span>
         {showSubtitle && (
           <span
-            className={`hidden sm:block font-medium tracking-wide text-slate-500 ${config.subtitleText} mt-0.5 leading-none`}
+            className={`hidden sm:block font-medium tracking-wide text-slate-500 dark:text-slate-400 ${config.subtitleText} mt-0.5 leading-none`}
           >
             danhcaulong.com
           </span>

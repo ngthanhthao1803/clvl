@@ -81,14 +81,14 @@ function AuthFormContent() {
   // If already logged in
   if (user) {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-5 rounded-sm border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-emerald-100 text-emerald-700">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-5 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center shadow-sm">
+        <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-emerald-100 dark:bg-emerald-950/75 text-emerald-700 dark:text-emerald-400">
           <CheckCircle2 className="h-6 w-6" />
         </div>
-        <h2 className="text-xl font-bold text-slate-900">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
           Bạn đã đăng nhập rồi
         </h2>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Xin chào <strong>{user.name}</strong> ({user.email}). Bạn có thể tiếp
           tục khám phá các buổi chơi cầu lông.
         </p>
@@ -102,7 +102,7 @@ function AuthFormContent() {
           </button>
           <Link
             href="/explore"
-            className="w-full rounded-sm border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="w-full rounded-sm border border-slate-200 dark:border-slate-700 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
           >
             Khám phá sân đấu
           </Link>
@@ -208,10 +208,10 @@ function AuthFormContent() {
         <div className="flex justify-center mb-3">
           <BrandLogo size="lg" />
         </div>
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 sm:text-2xl">
           {tab === "login" ? "Đăng nhập tài khoản" : "Tạo tài khoản mới"}
         </h1>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           {tab === "login"
             ? "Đăng nhập để tìm sân, tham gia ghép kèo và theo dõi lịch chơi"
             : "Tạo hồ sơ cầu lông nhanh để tham gia hoặc đăng kèo"}
@@ -219,10 +219,10 @@ function AuthFormContent() {
       </div>
 
       {/* Main Form Box */}
-      <div className="rounded-sm border border-slate-300/90 bg-white p-6 sm:p-7">
+      <div className="rounded-sm border border-slate-300/90 dark:border-slate-700/90 bg-white dark:bg-slate-900 p-6 sm:p-7">
         {/* In-App Browser Helper Notice */}
         {isInAppBrowser && (
-          <div className="mb-4 rounded-sm border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 leading-relaxed">
+          <div className="mb-4 rounded-sm border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/60 p-3 text-xs text-emerald-900 dark:text-emerald-300 leading-relaxed">
             <span className="font-semibold">Đăng ký nhanh:</span> Bạn đang mở từ trình duyệt Zalo/Facebook. Hãy điền Tên và Mật khẩu bên dưới để tham gia ngay.
           </div>
         )}
@@ -237,8 +237,8 @@ function AuthFormContent() {
             />
 
             <div className="relative my-5 flex items-center justify-center">
-              <div className="w-full border-t border-slate-200" />
-              <span className="absolute bg-white px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="w-full border-t border-slate-200 dark:border-slate-700" />
+              <span className="absolute bg-white dark:bg-slate-900 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Hoặc dùng tài khoản CLVL
               </span>
             </div>
@@ -246,7 +246,7 @@ function AuthFormContent() {
         )}
 
         {/* Tab switcher */}
-        <div className="flex rounded-sm bg-slate-100 p-1 mb-5">
+        <div className="flex rounded-sm bg-slate-100 dark:bg-slate-800 p-1 mb-5">
           <button
             type="button"
             onClick={() => {
@@ -254,8 +254,8 @@ function AuthFormContent() {
               setErrorMsg(null);
             }}
             className={`flex-1 rounded-sm py-2 text-xs font-bold transition ${tab === "login"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-500 hover:text-slate-900"
+              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-sm"
+              : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
           >
             Đăng Nhập
@@ -267,8 +267,8 @@ function AuthFormContent() {
               setErrorMsg(null);
             }}
             className={`flex-1 rounded-sm py-2 text-xs font-bold transition ${tab === "register"
-              ? "bg-white text-emerald-700 shadow-sm"
-              : "text-slate-500 hover:text-slate-900"
+              ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm"
+              : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
           >
             Tạo Tài Khoản Nhanh
@@ -277,15 +277,15 @@ function AuthFormContent() {
 
         {/* Notifications */}
         {errorMsg && (
-          <div className="mb-4 flex items-center gap-2 rounded-sm border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
-            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <div className="mb-4 flex items-center gap-2 rounded-sm border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/55 p-3 text-xs font-medium text-rose-800 dark:text-rose-300">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-4 flex items-center gap-2 rounded-sm border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <div className="mb-4 flex items-center gap-2 rounded-sm border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/60 p-3 text-xs font-medium text-emerald-800 dark:text-emerald-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -294,40 +294,40 @@ function AuthFormContent() {
         {tab === "login" && (
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                 Email
               </label>
               <div className="relative mt-1">
-                <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                 <input
                   type="email"
                   required
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                  className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                 Mật khẩu
               </label>
               <div className="relative mt-1">
-                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                 <input
                   type={showLoginPassword ? "text" : "password"}
                   required
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                  className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
                 />
                 <button
                   type="button"
                   onClick={() => setShowLoginPassword(!showLoginPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
                 >
                   {showLoginPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -358,34 +358,34 @@ function AuthFormContent() {
             {/* Tên & Số điện thoại */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                   Họ và tên <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative mt-1">
-                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <input
                     type="text"
                     required
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Nguyễn Văn A"
-                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                   Số điện thoại
                 </label>
                 <div className="relative mt-1">
-                  <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                   <input
                     type="tel"
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
                     placeholder="0901234567"
-                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
                   />
                 </div>
               </div>
@@ -394,15 +394,15 @@ function AuthFormContent() {
             {/* Khu vực thường chơi: Tỉnh/Thành phố & Quận/Huyện khắp Việt Nam */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                   Tỉnh / Thành phố
                 </label>
                 <div className="relative mt-1">
-                  <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none" />
                   <select
                     value={regCity}
                     onChange={(e) => handleCityChange(e.target.value)}
-                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
+                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
                   >
                     <optgroup label="">
                       {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
@@ -423,11 +423,11 @@ function AuthFormContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                   Quận / Huyện thường chơi
                 </label>
                 <div className="relative mt-1">
-                  <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <MapPin className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none" />
                   {isCustomDistrict ? (
                     <div className="flex gap-1.5">
                       <input
@@ -435,13 +435,13 @@ function AuthFormContent() {
                         value={regCustomDistrict}
                         onChange={(e) => setRegCustomDistrict(e.target.value)}
                         placeholder="Nhập tên quận/huyện..."
-                        className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                        className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-3 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
                         autoFocus
                       />
                       <button
                         type="button"
                         onClick={() => setIsCustomDistrict(false)}
-                        className="rounded-sm border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap"
+                        className="rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
                         title="Chọn lại từ danh sách"
                       >
                         Chọn lại
@@ -458,7 +458,7 @@ function AuthFormContent() {
                           setRegDistrict(e.target.value);
                         }
                       }}
-                      className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
+                      className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
                     >
                       {currentDistricts.map((d) => (
                         <option key={d} value={d}>
@@ -475,17 +475,17 @@ function AuthFormContent() {
             {/* Giới tính & Trình độ người chơi */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                   Giới tính <span className="text-rose-500">*</span>
                 </label>
-                <div className="mt-1 flex items-center rounded-sm border border-slate-300 bg-slate-50 p-0.5">
+                <div className="mt-1 flex items-center rounded-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-0.5">
                   <button
                     type="button"
                     onClick={() => setRegGender("male")}
                     className={`flex-1 rounded-sm py-1.5 text-xs font-semibold transition flex items-center justify-center ${
                       regGender === "male"
-                        ? "bg-slate-900 text-white"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                     }`}
                   >
                     Nam
@@ -496,7 +496,7 @@ function AuthFormContent() {
                     className={`flex-1 rounded-sm py-1.5 text-xs font-semibold transition flex items-center justify-center ${
                       regGender === "female"
                         ? "bg-rose-600 text-white"
-                        : "text-slate-600 hover:text-slate-900"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                     }`}
                   >
                     Nữ
@@ -506,19 +506,19 @@ function AuthFormContent() {
 
               <div className="sm:col-span-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                     Trình độ chơi
                   </label>
-                  <span className="hidden sm:inline text-[10.5px] font-medium text-emerald-600 truncate max-w-[140px]">
+                  <span className="hidden sm:inline text-[10.5px] font-medium text-emerald-600 dark:text-emerald-400 truncate max-w-[140px]">
                     {SKILL_OPTIONS.find((s) => s.value === regSkillLevel)?.desc || ""}
                   </span>
                 </div>
                 <div className="relative mt-1">
-                  <Trophy className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <Trophy className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500 pointer-events-none" />
                   <select
                     value={regSkillLevel}
                     onChange={(e) => setRegSkillLevel(e.target.value)}
-                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
+                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition cursor-pointer"
                   >
                     {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map((group) => (
                       <optgroup key={group} label={group}>
@@ -535,28 +535,28 @@ function AuthFormContent() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                 Email
               </label>
               <div className="relative mt-1">
-                <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                 <input
                   type="email"
                   required
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                  className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                 Mật khẩu (tối thiểu 6 ký tự)
               </label>
               <div className="relative mt-1">
-                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
                 <input
                   type={showRegPassword ? "text" : "password"}
                   required
@@ -564,12 +564,12 @@ function AuthFormContent() {
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                  className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-400 focus:bg-white dark:focus:bg-slate-800 transition"
                 />
                 <button
                   type="button"
                   onClick={() => setShowRegPassword(!showRegPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300"
                 >
                   {showRegPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -580,19 +580,19 @@ function AuthFormContent() {
               </div>
             </div>
 
-            <label className="flex items-start gap-2 rounded-sm border border-slate-200/80 bg-slate-50/70 p-2.5 text-[11px] text-slate-600 cursor-pointer">
+            <label className="flex items-start gap-2 rounded-sm border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 p-2.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
               <input
                 type="checkbox"
                 checked={agreedPolicies}
                 onChange={(e) => setAgreedPolicies(e.target.checked)}
-                className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 dark:border-slate-700 text-emerald-600 dark:text-emerald-400 focus:ring-emerald-500"
               />
               <span className="leading-relaxed">
                 Tôi đồng ý với{" "}
                 <Link
                   href="/terms"
                   target="_blank"
-                  className="font-bold text-emerald-700 hover:underline"
+                  className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                 >
                   Điều khoản sử dụng
                 </Link>{" "}
@@ -600,7 +600,7 @@ function AuthFormContent() {
                 <Link
                   href="/privacy"
                   target="_blank"
-                  className="font-bold text-emerald-700 hover:underline"
+                  className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                 >
                   Chính sách bảo mật dữ liệu cá nhân
                 </Link>{" "}
@@ -625,8 +625,8 @@ function AuthFormContent() {
         {isInAppBrowser && (
           <>
             <div className="relative my-5 flex items-center justify-center">
-              <div className="w-full border-t border-slate-200" />
-              <span className="absolute bg-white px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="w-full border-t border-slate-200 dark:border-slate-700" />
+              <span className="absolute bg-white dark:bg-slate-900 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Hoặc thử với Google
               </span>
             </div>
@@ -641,13 +641,13 @@ function AuthFormContent() {
       </div>
 
       {/* Footer Disclaimer */}
-      <p className="mt-6 text-center text-[11px] text-slate-400 leading-relaxed">
+      <p className="mt-6 text-center text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
         Bằng việc tiếp tục, bạn đồng ý với{" "}
-        <Link href="/terms" className="font-semibold text-slate-600 hover:text-emerald-700 underline">
+        <Link href="/terms" className="font-semibold text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 underline">
           Điều khoản sử dụng
         </Link>{" "}
         và{" "}
-        <Link href="/privacy" className="font-semibold text-slate-600 hover:text-emerald-700 underline">
+        <Link href="/privacy" className="font-semibold text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 underline">
           Chính sách bảo mật
         </Link>{" "}
         của cộng đồng CLVL.
@@ -660,7 +660,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[350px] items-center justify-center text-sm text-slate-500">
+        <div className="flex min-h-[350px] items-center justify-center text-sm text-slate-500 dark:text-slate-400">
           Đang tải trang đăng nhập...
         </div>
       }
