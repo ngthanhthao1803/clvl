@@ -6,10 +6,10 @@ type SkillBadgeProps = {
 };
 
 const toneClasses = {
-  gray: "bg-slate-100 text-slate-700 ring-slate-200",
-  blue: "bg-sky-100 text-sky-700 ring-sky-200",
-  green: "bg-emerald-100 text-emerald-700 ring-emerald-200",
-  red: "bg-rose-100 text-rose-700 ring-rose-200",
+  gray: "bg-slate-100 text-slate-700 border-slate-200",
+  blue: "bg-slate-100 text-slate-800 border-slate-300",
+  green: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  red: "bg-rose-50 text-rose-800 border-rose-200",
 } as const;
 
 const resolveTone = (value: string) => {
@@ -35,7 +35,7 @@ export function SkillBadge({ level, className }: SkillBadgeProps) {
     return (
       <span
         className={clsx(
-          "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-slate-200 bg-slate-50 text-slate-700",
+          "inline-flex items-center rounded-[4px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-700",
           className,
         )}
       >
@@ -44,30 +44,28 @@ export function SkillBadge({ level, className }: SkillBadgeProps) {
     );
   }
 
-  // If multiple levels are specified, show: first → last
   if (levels.length > 1 && levels[0] !== levels[levels.length - 1]) {
     const first = levels[0];
     const last = levels[levels.length - 1];
     return (
       <span
         className={clsx(
-          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
+          "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[11px] font-semibold",
           resolveTone(last),
           className,
         )}
       >
         <span>{first}</span>
-        <span className="opacity-60 font-normal">→</span>
+        <span className="opacity-50 font-normal">–</span>
         <span>{last}</span>
       </span>
     );
   }
 
-  // Single skill level (no arrow)
   return (
     <span
       className={clsx(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1",
+        "inline-flex items-center rounded-[4px] border px-1.5 py-0.5 text-[11px] font-semibold",
         resolveTone(levels[0]),
         className,
       )}

@@ -11,15 +11,10 @@ const DynamicVenueMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/80 p-6 text-center animate-pulse">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-inner">
-          <span className="text-2xl animate-bounce">🏸</span>
-        </div>
-        <p className="mt-3 text-sm font-semibold text-slate-700">
-          Đang tải bản đồ sân cầu lông...
-        </p>
-        <p className="mt-1 text-xs text-slate-400">
-          Định vị các cụm sân và tọa độ địa lý
+      <div className="flex h-full min-h-[220px] w-full flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-100 p-6 text-center">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-emerald-700" />
+        <p className="mt-2.5 text-xs font-semibold text-slate-700">
+          Đang tải bản đồ...
         </p>
       </div>
     ),

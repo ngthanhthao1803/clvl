@@ -869,111 +869,82 @@ function HomePageContent() {
   };
 
   return (
-    <div suppressHydrationWarning className="space-y-3 pb-20 animate-fadeUp">
-      {/* 0. Compact Value Proposition & Fast Conversion Strip for New Visitors */}
-      <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 px-3.5 py-2.5 text-white shadow-xs flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-300">
-            <span>Ghép Kèo Cầu Lông Toàn Quốc</span>
-          </span>
-          <span className="hidden sm:inline text-white/30">•</span>
-          <span className="inline-flex items-center gap-1 text-[11px] text-slate-200 font-medium">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-            <span>Bảo chứng cọc VietQR · Hoàn 100% nếu hủy trước hạn</span>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handleNearMeClick}
-            className="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300 transition active:scale-95"
-          >
-            <Locate className={`h-3 w-3 ${locatingGps ? "animate-spin" : ""}`} />
-            <span>{locatingGps ? "Đang định vị..." : "Kèo gần tôi"}</span>
-          </button>
-          <Link
-            href="/sessions/create"
-            className="inline-flex items-center gap-1 rounded-full bg-emerald-500 hover:bg-emerald-400 px-2.5 py-1 text-[11px] font-black text-slate-950 transition active:scale-95"
-          >
-            <PlusCircle className="h-3 w-3" />
-            <span>Đăng kèo</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* 1. Search Bar + Quick Filter Chips */}
+    <div suppressHydrationWarning className="space-y-4 pb-20">
+      {/* 1. Structured Search & Filter Bar */}
       <div
         suppressHydrationWarning
-        className="rounded-2xl border border-slate-200/90 bg-white p-2 sm:p-2.5 shadow-xs"
+        className="rounded-lg border border-slate-200 bg-white p-3 space-y-2.5"
       >
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-          {/* Main Search Input */}
+        {/* Row 1: Wide Search Input + Primary Utility Actions */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               suppressHydrationWarning
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              placeholder="Tìm tên sân, quận huyện, trình độ, chủ sân..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-1.5 pl-8 pr-7 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-400/20 transition"
+              placeholder="Tìm tên sân, quận/huyện, khu vực hoặc tên chủ kèo..."
+              className="w-full rounded-md border border-slate-300 bg-white py-2 pl-9 pr-8 text-xs sm:text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none transition-colors"
             />
             {searchKeyword && (
               <button
                 type="button"
                 suppressHydrationWarning
                 onClick={() => setSearchKeyword("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700"
               >
-                <X className="h-3 w-3" />
+                <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          {/* Quick Filter Chips Carousel */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0 scrollbar-none">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip("all")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "all"
-                  ? "bg-slate-900 text-white shadow-xs font-bold"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+              onClick={handleNearMeClick}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+                activeChip === "nearby"
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
-              Tất cả
+              <Locate
+                className={`h-3.5 w-3.5 ${locatingGps ? "animate-spin" : ""}`}
+              />
+              <span>{locatingGps ? "Đang định vị..." : "Gần tôi"}</span>
             </button>
 
-            {/* Chip: Đã lưu (Saved) */}
             <button
               type="button"
               suppressHydrationWarning
               onClick={() =>
                 setActiveChip(activeChip === "saved" ? "all" : "saved")
               }
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
                 activeChip === "saved"
-                  ? "bg-amber-500 text-white shadow-xs"
-                  : "border border-amber-300/80 bg-amber-50/70 text-amber-800 hover:bg-amber-100"
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
               <Bookmark
-                className={`h-3 w-3 ${
+                className={`h-3.5 w-3.5 ${
                   activeChip === "saved"
                     ? "fill-white text-white"
-                    : "fill-amber-600 text-amber-600"
+                    : savedCount > 0
+                      ? "fill-amber-500 text-amber-600"
+                      : ""
                 }`}
               />
               <span>Đã lưu</span>
               {savedCount > 0 && (
                 <span
                   suppressHydrationWarning
-                  className={`rounded-full px-1.5 py-0.2 text-[9.5px] font-black ${
+                  className={`rounded px-1 text-[10px] font-bold tabular-nums ${
                     activeChip === "saved"
-                      ? "bg-white text-amber-700"
-                      : "bg-amber-200 text-amber-900"
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-700"
                   }`}
                 >
                   {savedCount}
@@ -984,160 +955,69 @@ function HomePageContent() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={handleNearMeClick}
-              className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
-                activeChip === "nearby"
-                  ? "bg-sky-600 text-white shadow-xs"
-                  : "border border-sky-200 bg-sky-50/80 text-sky-800 hover:bg-sky-100"
-              }`}
-            >
-              <Locate
-                className={`h-3 w-3 ${locatingGps ? "animate-spin" : ""}`}
-              />
-              <span>Gần tôi</span>
-            </button>
-
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() =>
-                setActiveChip(activeChip === "upcoming" ? "all" : "upcoming")
-              }
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "upcoming"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-              }`}
-            >
-              ⚡ Sắp tới
-            </button>
-
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() =>
-                setActiveChip(activeChip === "today" ? "all" : "today")
-              }
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "today"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              🔥 Hôm nay
-            </button>
-
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() =>
-                setActiveChip(activeChip === "tonight" ? "all" : "tonight")
-              }
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "tonight"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              🌙 Tối nay
-            </button>
-
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() =>
-                setActiveChip(activeChip === "tomorrow" ? "all" : "tomorrow")
-              }
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "tomorrow"
-                  ? "bg-sky-600 text-white shadow-xs font-bold"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              📅 Ngày mai
-            </button>
-
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() =>
-                setActiveChip(activeChip === "escrow" ? "all" : "escrow")
-              }
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "escrow"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              💳 Cọc VietQR
-            </button>
-
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "tb" ? "all" : "tb")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "tb"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              🏸 Trình TB/TB+
-            </button>
-
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() =>
-                setActiveChip(activeChip === "mixed" ? "all" : "mixed")
-              }
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "mixed"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              👥 Đôi Nam Nữ
-            </button>
-
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() =>
-                setActiveChip(activeChip === "available" ? "all" : "available")
-              }
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                activeChip === "available"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-              }`}
-            >
-              🟢 Còn chỗ
-            </button>
-
-            {/* Advanced Filters Trigger */}
-            <button
-              type="button"
-              suppressHydrationWarning
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-              className="ml-auto shrink-0 flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 transition"
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+                showAdvancedFilters
+                  ? "border-slate-900 bg-slate-100 text-slate-900"
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
             >
-              <SlidersHorizontal className="h-3 w-3 text-slate-500" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
               <span>Bộ lọc</span>
             </button>
           </div>
         </div>
 
-        {/* GPS Radius Filter Strip (Visible when user location is active) */}
+        {/* Row 2: Crisp Quick Filters (No Emojis, Disciplined Palette) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+          {[
+            { id: "all", label: "Tất cả" },
+            { id: "available", label: "Còn chỗ" },
+            { id: "upcoming", label: "Sắp tới" },
+            { id: "today", label: "Hôm nay" },
+            { id: "tonight", label: "Tối nay" },
+            { id: "tomorrow", label: "Ngày mai" },
+            { id: "escrow", label: "Cọc VietQR" },
+            { id: "tb", label: "Trình TB / TB+" },
+            { id: "mixed", label: "Đôi Nam Nữ" },
+          ].map((chip) => {
+            const active = activeChip === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                suppressHydrationWarning
+                onClick={() =>
+                  setActiveChip(
+                    chip.id === "all"
+                      ? "all"
+                      : active
+                        ? "all"
+                        : (chip.id as any),
+                  )
+                }
+                className={`shrink-0 rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                  active
+                    ? "border-slate-900 bg-slate-900 text-white font-semibold"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-900"
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* GPS Radius Filter Strip */}
         {userCoords && (
-          <div className="mt-2 pt-2 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 bg-sky-50/50 rounded-xl px-2.5 py-1.5 text-xs">
-            <div className="flex items-center gap-1.5 text-sky-900 font-bold text-[11px]">
-              <Locate className="h-3.5 w-3.5 text-sky-600" />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <div className="flex items-center gap-1.5 text-slate-800 font-semibold text-[11.5px]">
+              <Locate className="h-3.5 w-3.5 text-emerald-700" />
               <span>Bán kính quanh vị trí của bạn:</span>
             </div>
             <div className="flex flex-wrap items-center gap-1">
               {[
-                { label: "Mọi khoảng cách", val: null },
+                { label: "Tất cả", val: null },
                 { label: "≤ 3 km", val: 3 },
                 { label: "≤ 5 km", val: 5 },
                 { label: "≤ 10 km", val: 10 },
@@ -1149,10 +1029,10 @@ function HomePageContent() {
                     key={String(opt.val)}
                     type="button"
                     onClick={() => setRadiusKm(opt.val)}
-                    className={`rounded-lg px-2 py-0.5 text-[10.5px] font-bold transition ${
+                    className={`rounded px-2 py-0.5 text-[11px] font-semibold transition-colors tabular-nums ${
                       isSelected
-                        ? "bg-sky-600 text-white shadow-2xs"
-                        : "bg-white text-sky-800 border border-sky-200 hover:bg-sky-100"
+                        ? "bg-slate-900 text-white"
+                        : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
                     }`}
                   >
                     {opt.label}
@@ -1166,10 +1046,9 @@ function HomePageContent() {
                   setRadiusKm(null);
                   if (activeChip === "nearby") setActiveChip("all");
                 }}
-                className="ml-1 text-[10.5px] font-semibold text-slate-400 hover:text-rose-600 px-1"
-                title="Tắt định vị GPS"
+                className="ml-1 text-[11px] font-medium text-slate-500 hover:text-rose-600 px-1"
               >
-                ✕ Tắt GPS
+                Tắt GPS
               </button>
             </div>
           </div>
@@ -1177,14 +1056,14 @@ function HomePageContent() {
 
         {/* Expandable Advanced Filters */}
         {showAdvancedFilters && (
-          <div className="mt-2.5 border-t border-slate-100 pt-2.5">
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-              <label className="text-[11px] text-slate-600 font-medium">
+          <div className="border-t border-slate-200 pt-3">
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+              <label className="text-[11px] text-slate-600 font-semibold">
                 Tỉnh / Thành phố
                 <select
                   value={uiFilters.city}
                   onChange={(e) => updateUiFilter("city", e.target.value)}
-                  className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-emerald-400 cursor-pointer"
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-slate-900 cursor-pointer"
                 >
                   <option value="">Tất cả tỉnh thành</option>
                   <optgroup label="Tỉnh thành tiêu biểu">
@@ -1204,14 +1083,14 @@ function HomePageContent() {
                 </select>
               </label>
 
-              <label className="text-[11px] text-slate-600 font-medium">
+              <label className="text-[11px] text-slate-600 font-semibold">
                 Quận / Huyện
                 <input
                   list="home-district-options"
                   value={uiFilters.district}
                   onChange={(e) => updateUiFilter("district", e.target.value)}
                   placeholder="Quận 10, Tân Bình, Cầu Giấy..."
-                  className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-emerald-400"
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-slate-900"
                 />
                 <datalist id="home-district-options">
                   {getDistricts(uiFilters.city).map((d) => (
@@ -1220,12 +1099,12 @@ function HomePageContent() {
                 </datalist>
               </label>
 
-              <label className="text-[11px] text-slate-600 font-medium">
+              <label className="text-[11px] text-slate-600 font-semibold">
                 Trình độ
                 <select
                   value={uiFilters.skillLevel}
                   onChange={(e) => updateUiFilter("skillLevel", e.target.value)}
-                  className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-emerald-400 cursor-pointer"
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-slate-900 cursor-pointer"
                 >
                   <option value="">Tất cả trình độ</option>
                   {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map(
@@ -1244,12 +1123,12 @@ function HomePageContent() {
                 </select>
               </label>
 
-              <label className="text-[11px] text-slate-600 font-medium">
+              <label className="text-[11px] text-slate-600 font-semibold">
                 Loại trận
                 <select
                   value={uiFilters.matchType}
                   onChange={(e) => updateUiFilter("matchType", e.target.value)}
-                  className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-emerald-400 cursor-pointer"
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-slate-900 cursor-pointer"
                 >
                   <option value="">Tất cả loại trận</option>
                   <option value="doubles">Đôi thường</option>
@@ -1262,14 +1141,14 @@ function HomePageContent() {
                 <button
                   type="button"
                   onClick={applyAdvancedFilters}
-                  className="flex-1 rounded-lg bg-emerald-500 py-1.5 text-xs font-bold text-white hover:bg-emerald-600 transition"
+                  className="flex-1 rounded-md bg-emerald-700 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors"
                 >
                   Áp dụng
                 </button>
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="rounded-lg border border-slate-200 py-1.5 px-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
+                  className="rounded-md border border-slate-300 bg-white py-1.5 px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors"
                 >
                   Đặt lại
                 </button>
@@ -1278,26 +1157,26 @@ function HomePageContent() {
           </div>
         )}
 
-        {/* 7-Day Quick Date Strip */}
+        {/* Row 3: 7-Day Schedule Strip */}
         <div
           suppressHydrationWarning
-          className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5"
+          className="pt-2 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto scrollbar-none"
         >
           <button
             type="button"
             suppressHydrationWarning
             onClick={() => setSelectedDateKey("")}
-            className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-left transition ${
+            className={`shrink-0 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-left transition-colors ${
               selectedDateKey === ""
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "border border-slate-200/80 bg-slate-50/70 text-slate-600 hover:bg-slate-100"
+                ? "border-emerald-700 bg-emerald-700 text-white"
+                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-white hover:border-slate-300"
             }`}
           >
             <CalendarDays className="h-3.5 w-3.5 shrink-0" />
             <div className="leading-tight">
-              <div className="text-[10.5px] font-bold">Mọi ngày</div>
+              <div className="text-[11px] font-semibold">Mọi ngày</div>
               <div
-                className={`text-[9px] font-medium ${
+                className={`text-[9.5px] ${
                   selectedDateKey === "" ? "text-emerald-100" : "text-slate-400"
                 }`}
               >
@@ -1316,17 +1195,17 @@ function HomePageContent() {
                   onClick={() =>
                     setSelectedDateKey(isSelected ? "" : item.key)
                   }
-                  className={`shrink-0 flex items-center gap-2 rounded-xl border px-2.5 py-1 text-left transition active:scale-95 ${
+                  className={`shrink-0 flex items-center gap-2 rounded-md border px-2.5 py-1 text-left transition-colors tabular-nums ${
                     isSelected
-                      ? "border-emerald-600 bg-emerald-600 text-white shadow-xs"
+                      ? "border-slate-900 bg-slate-900 text-white"
                       : item.count > 0
-                        ? "border-slate-200/90 bg-white text-slate-800 hover:border-emerald-300 hover:bg-emerald-50/40"
-                        : "border-slate-100 bg-slate-50/50 text-slate-400 hover:bg-slate-100"
+                        ? "border-slate-200 bg-white text-slate-800 hover:border-slate-400"
+                        : "border-slate-100 bg-slate-50/70 text-slate-400 hover:bg-slate-100"
                   }`}
                 >
                   <div className="leading-tight">
                     <div
-                      className={`text-[10.5px] font-extrabold ${
+                      className={`text-[11px] font-semibold ${
                         isSelected
                           ? "text-white"
                           : item.isWeekend
@@ -1337,8 +1216,8 @@ function HomePageContent() {
                       {item.label}
                     </div>
                     <div
-                      className={`text-[9.5px] font-medium ${
-                        isSelected ? "text-emerald-100" : "text-slate-400"
+                      className={`text-[10px] ${
+                        isSelected ? "text-slate-300" : "text-slate-400"
                       }`}
                     >
                       {item.dayMonth}
@@ -1346,10 +1225,10 @@ function HomePageContent() {
                   </div>
                   {item.count > 0 && (
                     <span
-                      className={`rounded-full px-1.5 py-0.2 text-[9.5px] font-black ${
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
                         isSelected
-                          ? "bg-white text-emerald-700"
-                          : "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-100 text-slate-700"
                       }`}
                     >
                       {item.count}
@@ -1361,21 +1240,20 @@ function HomePageContent() {
         </div>
       </div>
 
-      {/* 2. Toolbar: Count, Map Mode Switcher & View Switcher */}
+      {/* 2. Section Toolbar */}
       <div
         suppressHydrationWarning
-        className="flex flex-wrap items-center justify-between gap-2 pt-0.5"
+        className="flex flex-wrap items-center justify-between gap-2"
       >
         <div className="flex items-center gap-2">
-          <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
-          <h1 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-base font-bold text-slate-900 tracking-tight">
             {mapMode === "venues"
-              ? "Mạng Lưới Sân Cầu Lông"
-              : "Kèo Cầu Lông Đang Mở"}
+              ? "Danh sách sân cầu lông"
+              : "Kèo cầu lông đang mở"}
           </h1>
           <span
             suppressHydrationWarning
-            className="rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-black text-emerald-800"
+            className="rounded border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 tabular-nums"
           >
             {mapMode === "venues"
               ? `${filteredDirectoryVenues.length} sân`
@@ -1383,22 +1261,22 @@ function HomePageContent() {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {/* Mode Switcher: Kèo Đang Mở vs Tất Cả Sân Cầu Lông */}
-          <div className="flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Mode Switcher */}
+          <div className="inline-flex items-center rounded-md border border-slate-200 bg-white p-0.5">
             <button
               type="button"
               onClick={() => {
                 setMapMode("sessions");
                 setSelectedSessionId(null);
               }}
-              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+              className={`rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
                 mapMode === "sessions"
-                  ? "bg-white text-emerald-800 shadow-xs"
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <span>🏸 Kèo đang mở</span>
+              Kèo đang mở
             </button>
             <button
               type="button"
@@ -1406,30 +1284,30 @@ function HomePageContent() {
                 setMapMode("venues");
                 setSelectedSessionId(null);
               }}
-              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold transition-colors ${
                 mapMode === "venues"
-                  ? "bg-white text-teal-800 shadow-xs"
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Building2 className="h-3 w-3 text-teal-600" />
-              <span>Bản đồ Sân</span>
+              <Building2 className="h-3.5 w-3.5" />
+              <span>Bản đồ sân</span>
             </button>
           </div>
 
-          {/* List vs Grid Switcher (Desktop/Mobile List) */}
+          {/* List vs Grid Switcher */}
           {mapMode === "sessions" && (
-            <div className="flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80">
+            <div className="inline-flex items-center rounded-md border border-slate-200 bg-white p-0.5">
               <button
                 type="button"
                 suppressHydrationWarning
                 onClick={() => setViewMode("list")}
-                className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold transition-colors ${
                   viewMode === "list"
-                    ? "bg-white text-emerald-800 shadow-xs"
+                    ? "bg-slate-100 text-slate-900"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
-                title="Danh sách ngang gọn"
+                title="Xem danh sách"
               >
                 <LayoutList className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Danh sách</span>
@@ -1438,12 +1316,12 @@ function HomePageContent() {
                 type="button"
                 suppressHydrationWarning
                 onClick={() => setViewMode("grid")}
-                className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold transition-colors ${
                   viewMode === "grid"
-                    ? "bg-white text-emerald-800 shadow-xs"
+                    ? "bg-slate-100 text-slate-900"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
-                title="Lưới 2 cột gọn"
+                title="Xem dạng lưới"
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Lưới</span>
@@ -1459,17 +1337,17 @@ function HomePageContent() {
               onClick={() =>
                 setMobileView(mobileView === "list" ? "map" : "list")
               }
-              className="flex items-center gap-1 rounded-xl border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-800 shadow-xs transition hover:bg-emerald-50 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
               {mobileView === "list" ? (
                 <>
-                  <MapIcon className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Xem Bản đồ</span>
+                  <MapIcon className="h-3.5 w-3.5 text-emerald-700" />
+                  <span>Bản đồ</span>
                 </>
               ) : (
                 <>
-                  <List className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Xem Danh sách</span>
+                  <List className="h-3.5 w-3.5 text-emerald-700" />
+                  <span>Danh sách</span>
                 </>
               )}
             </button>
@@ -1477,31 +1355,29 @@ function HomePageContent() {
         </div>
       </div>
 
-      {/* 3. Split-View Layout (Cards on Left + Interactive Map on Right) */}
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
-        {/* Left Column: Match Cards or Venues Directory */}
+      {/* 3. Split-View Layout */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Left Column */}
         <div
-          className={`space-y-2 sm:space-y-2.5 ${
+          className={`space-y-2.5 ${
             desktopMapExpanded ? "lg:col-span-5" : "lg:col-span-7"
           } ${mobileView === "map" ? "hidden lg:block" : "block"}`}
         >
           {mapMode === "venues" ? (
-            /* VENUES DIRECTORY LIST */
             <div className="space-y-2.5">
               {filteredDirectoryVenues.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                  <span className="text-3xl">🏟️</span>
-                  <h3 className="mt-2 text-sm font-bold text-slate-800">
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
+                  <Building2 className="h-7 w-7 text-slate-400" />
+                  <h3 className="mt-2.5 text-sm font-semibold text-slate-900">
                     Không tìm thấy sân cầu lông trong khu vực này
                   </h3>
                   <p className="mt-1 max-w-xs text-xs text-slate-500">
-                    Hãy thử thu nhỏ bản đồ, tắt lọc khung bản đồ hoặc chọn quận
-                    khác.
+                    Hãy thử thu nhỏ bản đồ, tắt lọc khung hình hoặc chọn quận khác.
                   </p>
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="mt-3 rounded-full bg-teal-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-teal-700 transition"
+                    className="mt-3 rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
                   >
                     Đặt lại bộ lọc
                   </button>
@@ -1516,34 +1392,34 @@ function HomePageContent() {
                       key={vId}
                       onMouseEnter={() => setSelectedSessionId(vId)}
                       onClick={() => setSelectedSessionId(vId)}
-                      className={`cursor-pointer rounded-2xl border bg-white p-3.5 shadow-xs transition-all duration-200 hover:border-teal-400 hover:shadow-md ${
+                      className={`cursor-pointer rounded-lg border bg-white p-3.5 transition-colors ${
                         isSelected
-                          ? "border-teal-500 ring-2 ring-teal-500/70 bg-teal-50/20"
-                          : "border-slate-200/90"
+                          ? "border-slate-900 bg-slate-50/40"
+                          : "border-slate-200 hover:border-slate-400"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="rounded-md bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 text-[10px] font-bold text-teal-800">
-                              🏟️ {venue.courtCount || 4} sân
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-[4px] bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 tabular-nums">
+                              {venue.courtCount || 4} sân
                             </span>
-                            <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-50 border border-amber-200/70 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                            <span className="inline-flex items-center gap-0.5 rounded-[4px] bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 tabular-nums">
                               <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
                               {Number(venue.rating || 4.6).toFixed(1)}
                             </span>
                             {venue.distKm !== null && (
-                              <span className="rounded-md bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">
-                                📍 {formatDistanceKm(venue.distKm)} · ~
+                              <span className="rounded-[4px] bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 tabular-nums">
+                                {formatDistanceKm(venue.distKm)} · ~
                                 {estimateTravelMinutes(venue.distKm)}p
                               </span>
                             )}
                           </div>
-                          <h3 className="mt-1 text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                          <h3 className="mt-1.5 text-[13.5px] font-semibold text-slate-900 truncate">
                             {venue.name}
                           </h3>
-                          <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500 truncate">
-                            <MapPin className="h-3 w-3 text-teal-600 shrink-0" />
+                          <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 truncate">
+                            <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
                             <span className="truncate">
                               {venue.address ||
                                 `${venue.district}, ${venue.city}`}
@@ -1551,27 +1427,27 @@ function HomePageContent() {
                           </p>
                         </div>
 
-                        <div className="shrink-0 text-right">
-                          <span className="text-xs font-extrabold text-teal-700 block">
+                        <div className="shrink-0 text-right tabular-nums">
+                          <span className="text-xs sm:text-[13px] font-bold text-emerald-700 block">
                             {(
                               venue.priceRange?.min || 70000
                             ).toLocaleString("vi-VN")}
                             đ+
                           </span>
-                          <span className="text-[9.5px] text-slate-400">
-                            / giờ thuê sân
+                          <span className="text-[10px] text-slate-400">
+                            / giờ
                           </span>
                         </div>
                       </div>
 
                       <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500 tabular-nums">
                           <span>
-                            🕒 {venue.openingHours?.open || "06:00"} -{" "}
+                            {venue.openingHours?.open || "06:00"} –{" "}
                             {venue.openingHours?.close || "22:30"}
                           </span>
                           {venue.phone && (
-                            <span className="inline-flex items-center gap-0.5 text-slate-600">
+                            <span className="inline-flex items-center gap-1 text-slate-600">
                               <Phone className="h-3 w-3 text-slate-400" />
                               {venue.phone}
                             </span>
@@ -1592,10 +1468,10 @@ function HomePageContent() {
                               venue.resolvedLng
                             }`}
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 rounded-xl bg-teal-600 hover:bg-teal-700 px-2.5 py-1 text-[11px] font-bold text-white transition"
+                            className="inline-flex items-center gap-1 rounded-md bg-emerald-700 hover:bg-emerald-800 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
                           >
                             <PlusCircle className="h-3 w-3" />
-                            <span>Tạo kèo tại sân</span>
+                            <span>Tạo kèo</span>
                           </Link>
 
                           <a
@@ -1606,9 +1482,9 @@ function HomePageContent() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition"
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition-colors"
                           >
-                            <Navigation className="h-3 w-3 text-teal-600" />
+                            <Navigation className="h-3 w-3 text-slate-500" />
                             <span>Chỉ đường</span>
                           </a>
                         </div>
@@ -1623,9 +1499,9 @@ function HomePageContent() {
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className="flex items-stretch gap-3 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xs animate-pulse"
+                  className="flex items-stretch gap-3 rounded-lg border border-slate-200 bg-white p-2.5 animate-pulse"
                 >
-                  <div className="w-24 sm:w-28 h-24 rounded-xl bg-slate-200 shrink-0" />
+                  <div className="w-24 sm:w-28 h-24 rounded-md bg-slate-200 shrink-0" />
                   <div className="flex-1 flex flex-col justify-between py-1 space-y-2">
                     <div className="flex justify-between">
                       <div className="h-4 w-28 rounded bg-slate-200" />
@@ -1643,48 +1519,44 @@ function HomePageContent() {
             </div>
           ) : filteredSessions.length === 0 ? (
             activeChip === "saved" ? (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-amber-300 bg-amber-50/40 p-8 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 mb-2 border border-amber-200">
-                  <Bookmark className="h-6 w-6" />
-                </div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Bạn chưa lưu kèo nào
+              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
+                <Bookmark className="h-7 w-7 text-slate-400" />
+                <h3 className="mt-2.5 text-sm font-semibold text-slate-900">
+                  Chưa có kèo nào được lưu
                 </h3>
                 <p className="mt-1 max-w-xs text-xs text-slate-500 leading-relaxed">
-                  Khi lướt các buổi chơi, hãy bấm biểu tượng lưu (🔖) trên thẻ
-                  kèo để xem lại sau bất cứ lúc nào!
+                  Nhấn biểu tượng dấu trang trên mỗi thẻ kèo để lưu lại và xem nhanh tại đây.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveChip("all")}
-                  className="mt-3.5 rounded-full bg-slate-900 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-600 transition shadow-sm"
+                  className="mt-3.5 rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
                 >
-                  Xem tất cả các kèo
+                  Xem tất cả kèo
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                <span className="text-3xl">🏸</span>
-                <h3 className="mt-2 text-sm font-bold text-slate-800">
-                  Không tìm thấy buổi chơi nào
+              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
+                <Search className="h-7 w-7 text-slate-400" />
+                <h3 className="mt-2.5 text-sm font-semibold text-slate-900">
+                  Không tìm thấy buổi chơi phù hợp
                 </h3>
                 <p className="mt-1 max-w-xs text-xs text-slate-500">
                   {filterByMapBounds
-                    ? "Không có kèo nào trong vùng bản đồ đang mở. Hãy kéo/thu nhỏ bản đồ hoặc tắt lọc khung bản đồ."
-                    : "Hãy thử chọn quận khác, xóa từ khóa tìm kiếm hoặc bấm đặt lại bộ lọc."}
+                    ? "Không có kèo nào trong khung bản đồ hiện tại. Hãy kéo bản đồ hoặc tắt lọc khung hình."
+                    : "Thử chọn quận khác, xóa từ khóa tìm kiếm hoặc đặt lại bộ lọc."}
                 </p>
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="mt-3 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-600 transition"
+                  className="mt-3.5 rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
                 >
                   Đặt lại bộ lọc
                 </button>
               </div>
             )
           ) : viewMode === "list" ? (
-            /* LIST VIEW: Compact Horizontal Cards */
-            <div className="flex flex-col gap-2 sm:gap-2.5">
+            <div className="flex flex-col gap-2.5">
               {filteredSessions.map((session: any, idx: number) => {
                 const sId = String(
                   session.id ?? session._id ?? session.slug ?? `session-${idx}`,
@@ -1699,16 +1571,15 @@ function HomePageContent() {
                   <div
                     key={sId}
                     onMouseEnter={() => setSelectedSessionId(sId)}
-                    className={`relative transition-all duration-200 ${
-                      isSelected
-                        ? "ring-2 ring-emerald-500/80 rounded-2xl scale-[1.005]"
-                        : ""
+                    className={`relative rounded-lg transition-shadow ${
+                      isSelected ? "ring-1 ring-slate-900" : ""
                     }`}
                   >
                     {distKm !== null && (
-                      <div className="mb-1 flex items-center justify-between px-2 text-[10.5px] font-bold text-sky-700">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200/80 px-2 py-0.5">
-                          📍 Cách bạn {formatDistanceKm(distKm)} · ~
+                      <div className="mb-1 flex items-center px-1 text-[11px] font-medium text-slate-600 tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded bg-slate-100 border border-slate-200 px-2 py-0.5">
+                          <MapPin className="h-3 w-3 text-slate-500" />
+                          Cách bạn {formatDistanceKm(distKm)} · ~
                           {estimateTravelMinutes(distKm)} phút đi xe
                         </span>
                       </div>
@@ -1719,8 +1590,7 @@ function HomePageContent() {
               })}
             </div>
           ) : (
-            /* GRID VIEW: 2-Column Compact Grid */
-            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
               {filteredSessions.map((session: any, idx: number) => {
                 const sId = String(
                   session.id ?? session._id ?? session.slug ?? `session-${idx}`,
@@ -1731,10 +1601,8 @@ function HomePageContent() {
                   <div
                     key={sId}
                     onMouseEnter={() => setSelectedSessionId(sId)}
-                    className={`transition-all duration-200 ${
-                      isSelected
-                        ? "ring-2 ring-emerald-500/80 rounded-2xl scale-[1.01]"
-                        : ""
+                    className={`rounded-lg transition-shadow ${
+                      isSelected ? "ring-1 ring-slate-900" : ""
                     }`}
                   >
                     <MatchCard session={session} layout="grid" />
@@ -1745,60 +1613,57 @@ function HomePageContent() {
           )}
         </div>
 
-        {/* Right Column: Sticky Interactive Leaflet Map */}
+        {/* Right Column: Sticky Interactive Map */}
         <div
           className={`${
             desktopMapExpanded ? "lg:col-span-7" : "lg:col-span-5"
           } ${mobileView === "list" ? "hidden lg:block" : "block"}`}
         >
-          <div className="sticky top-16 sm:top-20 space-y-1.5">
-            {/* Map Control Header Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs shadow-2xs">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+          <div className="sticky top-[4.25rem] space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+              <div className="flex items-center gap-1.5 font-semibold text-slate-900 tabular-nums">
+                <MapPin className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
                 <span>
                   {mapMode === "venues"
-                    ? `Bản đồ Sân (${mapVenues.length})`
-                    : `Bản đồ Kèo (${mapVenues.length})`}
+                    ? `Bản đồ sân (${mapVenues.length})`
+                    : `Bản đồ kèo (${mapVenues.length})`}
                 </span>
               </div>
 
               <div className="flex items-center gap-1.5">
-                {/* Filter by Map Bounds Toggle */}
                 <button
                   type="button"
                   onClick={() => setFilterByMapBounds((prev) => !prev)}
-                  title="Tự động lọc danh sách theo vùng bản đồ đang nhìn thấy"
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10.5px] font-bold transition ${
+                  title="Tự động lọc danh sách theo vùng bản đồ đang xem"
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors ${
                     filterByMapBounds
-                      ? "bg-emerald-600 text-white shadow-2xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "border-slate-900 bg-slate-900 text-white"
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
                   }`}
                 >
                   <Compass className="h-3 w-3" />
                   <span>Lọc theo khung hình</span>
                 </button>
 
-                {/* Desktop Expand/Shrink Map Column Toggle */}
                 <button
                   type="button"
                   onClick={() => setDesktopMapExpanded((prev) => !prev)}
                   title={
                     desktopMapExpanded
                       ? "Thu gọn cột bản đồ"
-                      : "Mở rộng cột bản đồ lớn hơn"
+                      : "Mở rộng cột bản đồ"
                   }
-                  className="hidden lg:inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10.5px] font-semibold text-slate-700 hover:bg-slate-50 transition"
+                  className="hidden lg:inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                   {desktopMapExpanded ? (
                     <>
                       <Minimize2 className="h-3 w-3 text-slate-500" />
-                      <span>Chia cân đối</span>
+                      <span>Thu gọn</span>
                     </>
                   ) : (
                     <>
-                      <Maximize2 className="h-3 w-3 text-emerald-600" />
-                      <span>Mở rộng bản đồ</span>
+                      <Maximize2 className="h-3 w-3 text-slate-600" />
+                      <span>Mở rộng</span>
                     </>
                   )}
                 </button>
@@ -1815,7 +1680,7 @@ function HomePageContent() {
               }}
               radiusKm={radiusKm}
               onBoundsChange={(b) => setMapBounds(b)}
-              className="h-[calc(100vh-9.5rem)] min-h-[440px] w-full rounded-2xl"
+              className="h-[calc(100vh-9.5rem)] min-h-[440px] w-full rounded-lg"
             />
           </div>
         </div>

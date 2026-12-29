@@ -2,17 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ShieldCheck,
-  Smartphone,
-  MapPin,
-  PlusCircle,
-  Compass,
-  Calendar,
-  Download,
-  X,
-  CheckCircle2,
-} from "lucide-react";
+import { Smartphone, Download, X } from "lucide-react";
 import { BrandEmblem } from "@/components/ui/BrandLogo";
 
 export function Footer() {
@@ -46,21 +36,21 @@ export function Footer() {
   };
 
   return (
-    <footer className="mt-8 border-t border-slate-200/80 bg-white pb-24 lg:pb-8 text-slate-600">
+    <footer className="mt-10 border-t border-slate-200 bg-white pb-20 lg:pb-8 text-slate-600">
       <div className="mx-auto max-w-7xl px-3 pt-6 sm:px-6 lg:px-8">
-        {/* PWA Install Strip (when not already installed) */}
+        {/* Compact PWA Install Strip */}
         {!isStandalone && (
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 via-teal-50/60 to-white p-3.5 sm:p-4 shadow-2xs">
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-                <Smartphone className="h-5 w-5" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-900 text-white">
+                <Smartphone className="h-4 w-4" />
               </div>
               <div>
-                <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">
-                  Cài ứng dụng Đánh Cầu Lông ra màn hình chính
+                <h3 className="text-xs sm:text-[13px] font-semibold text-slate-900">
+                  Cài đặt lối tắt trên điện thoại
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Mở nhanh 1 chạm như App gốc, nhận thông báo kèo mới và thẻ vé lên sân tức thì.
+                  Mở nhanh từ màn hình chính, theo dõi lịch đánh và bản đồ sân thuận tiện hơn.
                 </p>
               </div>
             </div>
@@ -68,52 +58,48 @@ export function Footer() {
             <button
               type="button"
               onClick={handleInstallClick}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 hover:bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition active:scale-95 shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-900 transition-colors shrink-0"
             >
-              <Download className="h-3.5 w-3.5 text-emerald-400" />
+              <Download className="h-3.5 w-3.5 text-slate-600" />
               <span>Thêm vào màn hình chính</span>
             </button>
           </div>
         )}
 
-        {/* iOS / Mobile Install Guide Modal */}
+        {/* Mobile Install Guide Modal */}
         {showIosGuide && (
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4"
             onClick={() => setShowIosGuide(false)}
           >
             <div
-              className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+              className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-5 shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h4 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                  <Smartphone className="h-4 w-4 text-emerald-600" />
-                  <span>Cài đặt Đánh Cầu Lông (PWA)</span>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Hướng dẫn cài đặt ứng dụng web
                 </h4>
                 <button
                   type="button"
                   onClick={() => setShowIosGuide(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-3 space-y-2.5 text-xs text-slate-600">
-                <p className="font-semibold text-slate-800">
-                  Để đưa ứng dụng ra màn hình chính điện thoại:
-                </p>
-                <div className="rounded-xl bg-slate-50 p-3 space-y-2 border border-slate-100">
+              <div className="mt-3 space-y-2.5 text-xs text-slate-600 leading-relaxed">
+                <div className="rounded-md bg-slate-50 p-3 space-y-2 border border-slate-200">
                   <p>
-                    <strong>• Trên iPhone (Safari):</strong> Bấm nút{" "}
-                    <span className="font-bold text-emerald-700">Chia sẻ (Share)</span> ở thanh dưới cùng → chọn{" "}
-                    <span className="font-bold text-slate-900">&ldquo;Thêm vào MH chính&rdquo; (Add to Home Screen)</span>.
+                    <strong className="text-slate-900">iPhone (Safari):</strong> Chọn nút{" "}
+                    <span className="font-semibold text-slate-900">Chia sẻ</span> ở thanh dưới cùng →{" "}
+                    <span className="font-semibold text-slate-900">Thêm vào MH chính</span>.
                   </p>
                   <p>
-                    <strong>• Trên Android (Chrome):</strong> Bấm biểu tượng{" "}
-                    <span className="font-bold text-emerald-700">3 chấm (⋮)</span> ở góc trên phải → chọn{" "}
-                    <span className="font-bold text-slate-900">&ldquo;Cài đặt ứng dụng&rdquo;</span>.
+                    <strong className="text-slate-900">Android (Chrome):</strong> Chọn biểu tượng{" "}
+                    <span className="font-semibold text-slate-900">3 chấm (⋮)</span> →{" "}
+                    <span className="font-semibold text-slate-900">Cài đặt ứng dụng</span>.
                   </p>
                 </div>
               </div>
@@ -121,100 +107,89 @@ export function Footer() {
               <button
                 type="button"
                 onClick={() => setShowIosGuide(false)}
-                className="mt-4 w-full rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                className="mt-4 w-full rounded-md bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800"
               >
-                Đã hiểu
+                Đóng
               </button>
             </div>
           </div>
         )}
 
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 pb-6 border-b border-slate-100">
-          {/* Col 1: Brand */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 pb-6 border-b border-slate-200/80">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <BrandEmblem className="h-7 w-7 shrink-0" />
-              <span className="text-sm font-black tracking-tight text-slate-900">
-                ĐÁNH CẦU LÔNG · CLVL
+              <BrandEmblem className="h-6 w-6 shrink-0" />
+              <span className="text-sm font-extrabold tracking-tight text-slate-900">
+                CLVL · danhcaulong.com
               </span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Dự án cộng đồng phi thương mại (Beta) hỗ trợ tìm sân cầu lông, ghép lịch đánh vãng lai và tạo mã VietQR chuyển khoản trực tiếp cho Chủ kèo.
+              Dự án cộng đồng phi thương mại (Beta) hỗ trợ tìm sân cầu lông, ghép lịch giao lưu và tạo mã VietQR chuyển khoản trực tiếp cho Chủ kèo.
             </p>
           </div>
 
-          {/* Col 2: Quick Navigation */}
-          <div className="space-y-1.5">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-900">
-              Khám phá nhanh
+          <div className="space-y-2">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
+              Điều hướng
             </h4>
-            <ul className="space-y-1 text-xs">
+            <ul className="space-y-1.5 text-xs">
               <li>
-                <Link href="/explore" className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-600 transition">
-                  <Compass className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Tất cả kèo cầu lông</span>
+                <Link href="/explore" className="text-slate-600 hover:text-slate-900 transition-colors">
+                  Tất cả kèo cầu lông
                 </Link>
               </li>
               <li>
-                <Link href="/?tab=map" className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-600 transition">
-                  <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Bản đồ sân cầu lông</span>
+                <Link href="/?tab=map" className="text-slate-600 hover:text-slate-900 transition-colors">
+                  Bản đồ sân cầu lông
                 </Link>
               </li>
               <li>
-                <Link href="/sessions/create" className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-600 transition">
-                  <PlusCircle className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Đăng kèo tuyển thành viên</span>
+                <Link href="/sessions/create" className="text-slate-600 hover:text-slate-900 transition-colors">
+                  Đăng kèo tuyển thành viên
                 </Link>
               </li>
               <li>
-                <Link href="/my-sessions" className="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-600 transition">
-                  <Calendar className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Quản lý kèo của tôi</span>
+                <Link href="/my-sessions" className="text-slate-600 hover:text-slate-900 transition-colors">
+                  Quản lý kèo của tôi
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Col 3: Transparency & Legal */}
-          <div className="space-y-1.5 sm:col-span-2">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Minh Bạch Cộng Đồng &amp; Giao Dịch Trực Tiếp (P2P)</span>
+          <div className="space-y-2 sm:col-span-2">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
+              Nguyên tắc hoạt động
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5 text-[11.5px] text-slate-600">
-              <div className="flex items-start gap-1.5 rounded-xl bg-slate-50 p-2.5 border border-slate-100">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span>
-                  <strong>VietQR P2P trực tiếp Host:</strong> Nền tảng chỉ tạo mã QR hỗ trợ, không thu hộ và không giữ tiền của người dùng.
-                </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-600 leading-relaxed">
+              <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
+                <p className="font-semibold text-slate-900">Giao dịch trực tiếp (P2P)</p>
+                <p className="mt-0.5 text-[11.5px] text-slate-500">
+                  Mã VietQR chuyển thẳng tới tài khoản Chủ kèo. Nền tảng không thu hộ và không giữ tiền của người dùng.
+                </p>
               </div>
-              <div className="flex items-start gap-1.5 rounded-xl bg-slate-50 p-2.5 border border-slate-100">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span>
-                  <strong>Điểm Uy Tín Cộng Đồng:</strong> Đánh giá minh bạch trình độ (Yếu, TB-, TB, TB+, Khá) và lịch sử tham gia.
-                </span>
+              <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
+                <p className="font-semibold text-slate-900">Điểm uy tín cộng đồng</p>
+                <p className="mt-0.5 text-[11.5px] text-slate-500">
+                  Phân loại trình độ rõ ràng (Yếu, TB-, TB, TB+, Khá) cùng lịch sử tham gia minh bạch.
+                </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Copyright & Legal Links */}
-        <div className="pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        {/* Bottom Legal Row */}
+        <div className="pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
           <span>
-            © {new Date().getFullYear()} danhcaulong.com (CLVL) · Dự án cộng đồng thử nghiệm (Beta).
+            © {new Date().getFullYear()} danhcaulong.com (CLVL) · Dự án cộng đồng (Beta)
           </span>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/terms" className="font-semibold text-slate-500 hover:text-emerald-700 transition">
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/terms" className="hover:text-slate-900 transition-colors">
               Điều khoản sử dụng
             </Link>
-            <span>·</span>
-            <Link href="/privacy" className="font-semibold text-slate-500 hover:text-emerald-700 transition">
+            <Link href="/privacy" className="hover:text-slate-900 transition-colors">
               Chính sách bảo mật
             </Link>
-            <span>·</span>
-            <span>Cộng đồng Cầu Lông Việt Nam 🇻🇳</span>
           </div>
         </div>
       </div>

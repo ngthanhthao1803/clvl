@@ -13,15 +13,10 @@ html {
 
 body {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top, rgba(52, 211, 153, 0.14), transparent 26%),
-    radial-gradient(
-      circle at right bottom,
-      rgba(56, 189, 248, 0.12),
-      transparent 22%
-    ),
-    linear-gradient(180deg, #f8fafc 0%, #eef6f2 48%, #f8fafc 100%);
+  background-color: #f6f7f9;
   color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -33,7 +28,7 @@ a {
   text-decoration: none;
 }
 
-/* Custom Leaflet Map Styling */
+/* Custom Leaflet Map Styling — Crisp & Structured */
 .custom-venue-pin,
 .custom-user-pin,
 .custom-picker-pin,
@@ -46,16 +41,38 @@ a {
   pointer-events: none !important;
 }
 
+.leaflet-bar {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+  overflow: hidden;
+}
+
+.leaflet-bar a {
+  width: 30px !important;
+  height: 30px !important;
+  line-height: 28px !important;
+  color: #0f172a !important;
+  background-color: #ffffff !important;
+  border-bottom-color: #e2e8f0 !important;
+  font-weight: 600 !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #f8fafc !important;
+  color: #047857 !important;
+}
+
 .custom-leaflet-popup .leaflet-popup-content-wrapper {
-  border-radius: 16px !important;
+  border-radius: 8px !important;
   padding: 2px !important;
-  box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid #cbd5e1 !important;
 }
 
 .custom-leaflet-popup .leaflet-popup-content {
   margin: 8px 10px !important;
-  line-height: 1.35 !important;
+  line-height: 1.4 !important;
 }
 
 .custom-leaflet-popup .leaflet-popup-tip {
@@ -64,4 +81,5 @@ a {
 
 .leaflet-container {
   font-family: inherit !important;
+  background: #e5e7eb !important;
 }

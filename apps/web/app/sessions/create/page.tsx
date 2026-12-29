@@ -88,35 +88,35 @@ const MATCH_TYPES = [
     value: "doubles",
     title: "Đôi",
     sub: "4 - 8 người",
-    icon: "👥",
+    icon: "2v2",
   },
   {
     value: "mixed doubles",
     title: "Đôi Nam Nữ",
     sub: "Hỗn hợp",
-    icon: "👫",
+    icon: "Nam/Nữ",
   },
   {
     value: "singles",
     title: "Đơn",
     sub: "1 vs 1",
-    icon: "👤",
+    icon: "1v1",
   },
 ];
 
 const TITLE_SUGGESTIONS = [
-  "🔥 Giao lưu phong trào vui vẻ tối nay",
-  "🏸 Tuyển đôi nam / nữ trình TB-TB+",
-  "⚡ Kèo sáng rèn thể lực & giao lưu",
-  "🌱 Kèo vui vẻ chào đón Newbie & Yếu+",
+  "Giao lưu phong trào tối nay",
+  "Tuyển đôi nam / nữ trình TB-TB+",
+  "Kèo sáng rèn thể lực & giao lưu",
+  "Kèo vui vẻ chào đón Newbie & Yếu+",
 ];
 
 const NOTE_TAGS = [
-  "🏸 Cầu Thành Công / Hải Yến",
-  "💧 Đã có nước khoáng / trà đá",
-  "⏰ Đến sớm 10p khởi động",
-  "🤝 Giao lưu vui vẻ, hòa đồng",
-  "🛵 Có bãi đỗ xe máy & ô tô",
+  "Cầu Thành Công / Hải Yến",
+  "Đã có nước khoáng / trà đá",
+  "Đến sớm 10p khởi động",
+  "Giao lưu vui vẻ, hòa đồng",
+  "Có bãi đỗ xe máy & ô tô",
 ];
 
 const CANCEL_POLICIES = [

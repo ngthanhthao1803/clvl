@@ -396,55 +396,54 @@ export function MatchCard({
         ? "bg-amber-500"
         : "bg-emerald-500";
 
-  // Mini badge on image
+  // Mini badge on image — clean, no emojis or flashing animations
   const thumbnailStatusBadge = isCancelled ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center rounded-md bg-rose-600/90 px-1.5 py-0.5 text-[9px] font-bold text-white shadow-xs"
+      className="inline-flex items-center rounded-[4px] bg-rose-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
       Đã hủy
     </span>
   ) : isPastSession ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center gap-0.5 rounded-md bg-slate-800/90 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-bold text-slate-300 border border-white/10 shadow-xs"
+      className="inline-flex items-center rounded-[4px] bg-slate-900/85 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-200"
     >
       Đã diễn ra
     </span>
   ) : timeInfo.isLive ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center gap-1 rounded-md bg-rose-600/95 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-black text-white shadow-xs animate-pulse"
+      className="inline-flex items-center gap-1 rounded-[4px] bg-rose-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-white animate-ping" />
-      🔴 Đang đánh
+      <span className="h-1.5 w-1.5 rounded-full bg-white" />
+      Đang diễn ra
     </span>
   ) : timeInfo.isStartingSoon ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center gap-1 rounded-md bg-amber-500/95 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-black text-white shadow-xs animate-pulse"
+      className="inline-flex items-center rounded-[4px] bg-amber-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
-      ⚡ Sắp đánh
+      Sắp bắt đầu
     </span>
   ) : isFull ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center rounded-md bg-slate-900/80 px-1.5 py-0.5 text-[9px] font-medium text-slate-200"
+      className="inline-flex items-center rounded-[4px] bg-slate-900/85 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-200"
     >
       Đã đủ
     </span>
   ) : isAlmostFull ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center gap-1 rounded-md bg-amber-500/95 px-1.5 py-0.5 text-[9px] font-black text-white shadow-xs"
+      className="inline-flex items-center rounded-[4px] bg-amber-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
-      <span className="h-1 w-1 rounded-full bg-white animate-pulse" />
-      Còn {slotsLeft}
+      Còn {slotsLeft} chỗ
     </span>
   ) : (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center gap-1 rounded-md bg-emerald-600/90 px-1.5 py-0.5 text-[9px] font-bold text-white shadow-xs"
+      className="inline-flex items-center rounded-[4px] bg-emerald-700 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
       Còn {slotsLeft} chỗ
     </span>
@@ -492,106 +491,100 @@ export function MatchCard({
   );
 
   /* -------------------------------------------------------------
-   * RENDER: 1. Horizontal Compact Card (Mobile-First High Density)
+   * RENDER: 1. Horizontal Compact Card (Structured & Crisp)
    * ------------------------------------------------------------- */
   const renderHorizontal = () => (
     <Link
       href={`/sessions/${sessionId}`}
       suppressHydrationWarning
       className={clsx(
-        "group flex items-stretch gap-2.5 sm:gap-3 rounded-2xl border border-slate-200/90 bg-white p-2 sm:p-2.5 shadow-xs transition-all duration-200 hover:border-emerald-400 hover:shadow-md active:scale-[0.995]",
-        isPastSession &&
-          "opacity-75 hover:opacity-100 bg-slate-50/70 border-slate-200",
+        "group flex items-stretch gap-3 rounded-lg border border-slate-200 bg-white p-2.5 transition-colors hover:border-slate-400",
+        isPastSession && "opacity-75 hover:opacity-100 bg-slate-50/70",
         className,
       )}
     >
-      {/* Left Thumbnail (Fixed compact width, full height) */}
-      <div className="relative w-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-900 self-stretch min-h-[100px]">
+      {/* Left Thumbnail */}
+      <div className="relative w-24 sm:w-28 shrink-0 overflow-hidden rounded-md bg-slate-900 self-stretch min-h-[100px]">
         <img
           src={imageSrc}
           alt={session.title}
           onError={() => setImageSrc(DEFAULT_BADMINTON_COVER)}
           loading="lazy"
           className={clsx(
-            "h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105",
-            isPastSession && "grayscale-[30%]",
+            "h-full w-full object-cover",
+            isPastSession && "grayscale-[35%]",
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25 pointer-events-none" />
 
-        {/* Top Mini Pill: Match Type */}
         <div className="absolute top-1.5 left-1.5 pointer-events-none">
-          <span className="rounded-md bg-black/65 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-bold text-white border border-white/20 leading-none">
+          <span className="rounded-[4px] bg-slate-950/75 px-1.5 py-0.5 text-[9.5px] font-semibold text-white leading-none">
             {matchType}
           </span>
         </div>
 
-        {/* Bottom Mini Pill: Slots Status */}
         <div className="absolute bottom-2 inset-x-1.5 pointer-events-none text-center">
           {thumbnailStatusBadge}
         </div>
 
-        {/* Bottom 3px Slot Progress Bar */}
-        <div className="absolute bottom-0 inset-x-0 h-1 bg-black/40 pointer-events-none">
+        <div className="absolute bottom-0 inset-x-0 h-[3px] bg-black/40 pointer-events-none">
           <div
-            className={clsx("h-full transition-all duration-500", progressBarColor)}
+            className={clsx("h-full transition-all", progressBarColor)}
             style={{ width: `${fillPercent}%` }}
           />
         </div>
       </div>
 
-      {/* Right Column: Rich Info */}
-      <div className="flex-1 flex flex-col justify-between min-w-0 py-0.5">
-        {/* Row 1: Datetime Badge + Escrow / Status */}
-        <div className="flex items-center justify-between gap-1">
+      {/* Right Column */}
+      <div className="flex-1 flex flex-col justify-between min-w-0">
+        {/* Row 1: Datetime + Actions */}
+        <div className="flex items-center justify-between gap-2">
           <div
             suppressHydrationWarning
             className={clsx(
-              "inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md border leading-tight transition-colors",
+              "inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border leading-tight tabular-nums",
               timeInfo.badgeStyle.bg,
               timeInfo.badgeStyle.text,
               timeInfo.badgeStyle.border,
             )}
           >
-            <Clock className="h-3 w-3 shrink-0" />
+            <Clock className="h-3 w-3 shrink-0 opacity-75" />
             <span suppressHydrationWarning>{timeInfo.time}</span>
-            <span className="opacity-50">·</span>
+            <span className="opacity-45">·</span>
             <span suppressHydrationWarning>{timeInfo.date}</span>
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
             {session.depositRequired && (
               <span
-                className="inline-flex items-center gap-0.5 rounded-md bg-teal-50 px-1.5 py-0.5 text-[9.5px] font-bold text-teal-700 border border-teal-200/80 leading-none"
+                className="inline-flex items-center gap-1 rounded-[4px] bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 border border-slate-200 leading-none"
                 title="Chuyển khoản cọc VietQR trực tiếp tới Chủ kèo"
               >
-                <ShieldCheck className="h-3 w-3 text-teal-600" />
+                <ShieldCheck className="h-3 w-3 text-emerald-700" />
                 <span className="hidden sm:inline">Cọc QR</span>
               </span>
             )}
 
-            {/* Quick Share */}
             <button
               type="button"
               suppressHydrationWarning
               onClick={handleShare}
-              title="Chia sẻ kèo đấu"
-              className="p-1 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition active:scale-90"
+              title="Chia sẻ kèo"
+              className="p-1 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors"
             >
               <Share2 className="h-3.5 w-3.5" />
             </button>
 
-            {/* Quick Bookmark / Save */}
             <button
               type="button"
               suppressHydrationWarning
               onClick={handleToggleSave}
-              title={isSaved ? "Bỏ lưu kèo" : "Lưu kèo xem sau"}
+              title={isSaved ? "Bỏ lưu kèo" : "Lưu kèo"}
               className={clsx(
-                "p-1 rounded-md transition active:scale-90",
+                "p-1 rounded transition-colors",
                 isSaved
-                  ? "text-amber-500 bg-amber-50 hover:bg-amber-100"
-                  : "text-slate-400 hover:text-amber-500 hover:bg-slate-100",
+                  ? "text-amber-600 bg-amber-50 hover:bg-amber-100"
+                  : "text-slate-400 hover:text-slate-800 hover:bg-slate-100",
               )}
             >
               <Bookmark
@@ -601,113 +594,107 @@ export function MatchCard({
           </div>
         </div>
 
-        {/* Row 2: Venue Name (Bold) + District */}
-        <div className="mt-0.5">
-          <h3 className="text-xs sm:text-[13.5px] font-bold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-1 leading-snug">
+        {/* Row 2: Venue Name + District */}
+        <div className="mt-1">
+          <h3 className="text-[13px] sm:text-[14px] font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors line-clamp-1 leading-snug">
             {session.venueName}
             {session.courtNumber ? (
-              <span className="font-semibold text-slate-500 text-[11px] ml-1">
+              <span className="font-medium text-slate-500 text-xs ml-1">
                 (Sân {session.courtNumber})
               </span>
             ) : null}
           </h3>
-          <p className="flex items-center gap-1 text-[10.5px] text-slate-500 line-clamp-1 leading-tight mt-0.5">
-            <MapPin className="h-3 w-3 text-emerald-600 shrink-0" />
+          <p className="flex items-center gap-1 text-[11.5px] text-slate-500 line-clamp-1 leading-tight mt-0.5">
+            <MapPin className="h-3 w-3 text-slate-400 shrink-0" />
             <span className="truncate font-medium text-slate-600">
-              {session.district
-                ? `${session.district}`
-                : session.city || "TP.HCM"}
+              {session.district ? `${session.district}` : session.city || "TP.HCM"}
             </span>
             <span className="text-slate-300">·</span>
-            <span className="truncate text-slate-400">{session.title}</span>
+            <span className="truncate text-slate-500">{session.title}</span>
           </p>
         </div>
 
         {/* Row 3: Skill Badge + Host Info */}
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px]">
-          <SkillBadge level={skillLevel} className="text-[9.5px] px-1.5 py-0" />
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+          <SkillBadge level={skillLevel} className="text-[10px]" />
 
           {hostName && (
-            <div className="inline-flex items-center gap-1 text-slate-600 text-[10.5px] truncate max-w-[155px] sm:max-w-none">
-              <span className="h-1 w-1 rounded-full bg-slate-300 shrink-0" />
-              <span className="text-slate-400">Host:</span>
-              <span className="font-semibold text-slate-700 truncate">
+            <div className="inline-flex items-center gap-1 text-slate-500 truncate max-w-[180px] sm:max-w-none">
+              <span>Host:</span>
+              <span className="font-medium text-slate-800 truncate">
                 {hostName}
               </span>
               {hostReputation > 0 && (
-                <span className="text-amber-600 font-bold shrink-0">
-                  ⭐{hostReputation}
+                <span className="text-slate-400 tabular-nums shrink-0">
+                  · Uy tín {hostReputation}
                 </span>
               )}
               {isVerifiedHost && (
-                <ShieldCheck className="h-3 w-3 text-emerald-600 shrink-0" />
+                <ShieldCheck className="h-3 w-3 text-emerald-700 shrink-0" />
               )}
             </div>
           )}
         </div>
 
-        {/* Row 4: Price + Avatar Stack + Slots Progress & CTA */}
-        <div className="mt-1.5 flex items-center justify-between border-t border-slate-100 pt-1.5 text-xs gap-2">
+        {/* Row 4: Price + Avatar Stack + Slots */}
+        <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-xs gap-2">
           {session.hasGenderPricing && session.priceFemale !== undefined ? (
-            <div className="flex items-center gap-1 text-[10.5px] font-bold shrink-0">
-              <span className="text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/60 leading-none">
-                ♂ {session.price.toLocaleString("vi-VN")}đ
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold tabular-nums shrink-0">
+              <span className="text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-[4px] border border-slate-200 leading-none">
+                Nam {session.price.toLocaleString("vi-VN")}đ
               </span>
-              <span className="text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200/60 leading-none">
-                ♀{" "}
+              <span className="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-[4px] border border-rose-200 leading-none">
+                Nữ{" "}
                 {session.priceFemale > 0
                   ? `${session.priceFemale.toLocaleString("vi-VN")}đ`
-                  : "Free"}
+                  : "0đ"}
               </span>
             </div>
           ) : (
-            <div className="flex items-baseline gap-1 shrink-0">
-              <span className="text-xs sm:text-[13px] font-black text-emerald-600 leading-none">
+            <div className="flex items-baseline gap-1 shrink-0 tabular-nums">
+              <span className="text-[13px] sm:text-sm font-bold text-emerald-700 leading-none">
                 {session.price > 0
                   ? `${session.price.toLocaleString("vi-VN")}đ`
-                  : "Miễn phí"}
+                  : "Chia sân"}
               </span>
-              <span className="text-[9px] text-slate-400 font-medium">
-                /người
-              </span>
+              {session.price > 0 && (
+                <span className="text-[10px] text-slate-400 font-normal">
+                  / người
+                </span>
+              )}
             </div>
           )}
 
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             {renderAvatarStack("h-5 w-5 text-[9px]")}
 
             <div className="flex flex-col items-end">
-              <div className="flex items-center gap-1 text-[10px] text-slate-500 font-medium leading-none">
-                <span className="font-bold text-slate-800">
+              <div className="flex items-center gap-1 text-[11px] text-slate-500 leading-none tabular-nums">
+                <span className="font-semibold text-slate-900">
                   {currentCount}/{maxCount}
                 </span>
                 <span
                   className={clsx(
-                    "hidden sm:inline text-[9.5px] font-bold",
+                    "hidden sm:inline text-[10px] font-medium",
                     isFull
                       ? "text-slate-400"
                       : isAlmostFull
-                        ? "text-amber-600"
-                        : "text-emerald-600",
+                        ? "text-amber-700"
+                        : "text-emerald-700",
                   )}
                 >
-                  {isFull ? "(Đủ)" : `(Còn ${slotsLeft})`}
+                  {isFull ? "Đủ" : `Còn ${slotsLeft}`}
                 </span>
               </div>
-              <div className="mt-1 w-14 sm:w-16 h-1 rounded-full bg-slate-100 overflow-hidden">
+              <div className="mt-1 w-14 sm:w-16 h-1 rounded-sm bg-slate-100 overflow-hidden">
                 <div
-                  className={clsx(
-                    "h-full rounded-full transition-all duration-500",
-                    progressBarColor,
-                  )}
+                  className={clsx("h-full", progressBarColor)}
                   style={{ width: `${fillPercent}%` }}
                 />
               </div>
             </div>
 
-            <span className="inline-flex items-center text-xs font-bold text-emerald-700 group-hover:text-emerald-800 transition-colors">
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-            </span>
+            <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-900 transition-colors" />
           </div>
         </div>
       </div>
@@ -715,16 +702,15 @@ export function MatchCard({
   );
 
   /* -------------------------------------------------------------
-   * RENDER: 2. Grid Compact Card (Ultra-Compact Vertical)
+   * RENDER: 2. Grid Compact Card (Structured Vertical)
    * ------------------------------------------------------------- */
   const renderGrid = () => (
     <Link
       href={`/sessions/${sessionId}`}
       suppressHydrationWarning
       className={clsx(
-        "group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md active:scale-[0.995]",
-        isPastSession &&
-          "opacity-75 hover:opacity-100 bg-slate-50/70 border-slate-200",
+        "group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors hover:border-slate-400",
+        isPastSession && "opacity-75 hover:opacity-100 bg-slate-50/70",
         className,
       )}
     >
@@ -736,21 +722,20 @@ export function MatchCard({
           onError={() => setImageSrc(DEFAULT_BADMINTON_COVER)}
           loading="lazy"
           className={clsx(
-            "h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105",
-            isPastSession && "grayscale-[30%]",
+            "h-full w-full object-cover",
+            isPastSession && "grayscale-[35%]",
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/35 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/30 pointer-events-none" />
 
-        {/* Top Badges */}
         <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1 pointer-events-none">
           <div className="flex flex-wrap items-center gap-1">
-            <span className="rounded-md bg-black/65 backdrop-blur-xs px-1.5 py-0.5 text-[9px] font-bold text-white border border-white/20 leading-none">
+            <span className="rounded-[4px] bg-slate-950/75 px-1.5 py-0.5 text-[9.5px] font-semibold text-white leading-none">
               {matchType}
             </span>
             {session.depositRequired && (
               <span
-                className="rounded-md bg-teal-500/95 backdrop-blur-xs p-0.5 text-white shadow-xs border border-white/20"
+                className="rounded-[4px] bg-emerald-700 p-0.5 text-white"
                 title="Cọc VietQR trực tiếp cho Host"
               >
                 <ShieldCheck className="h-2.5 w-2.5" />
@@ -760,28 +745,26 @@ export function MatchCard({
           <div className="flex items-center gap-1 pointer-events-auto">
             {thumbnailStatusBadge}
 
-            {/* Quick Share */}
             <button
               type="button"
               suppressHydrationWarning
               onClick={handleShare}
-              title="Chia sẻ kèo đấu"
-              className="p-1 rounded-md bg-black/55 backdrop-blur-xs text-white/85 hover:text-white hover:bg-black/75 border border-white/20 transition active:scale-90"
+              title="Chia sẻ kèo"
+              className="p-1 rounded-[4px] bg-black/55 text-white/85 hover:text-white hover:bg-black/75 transition-colors"
             >
               <Share2 className="h-3 w-3" />
             </button>
 
-            {/* Quick Bookmark / Save */}
             <button
               type="button"
               suppressHydrationWarning
               onClick={handleToggleSave}
-              title={isSaved ? "Bỏ lưu kèo" : "Lưu kèo xem sau"}
+              title={isSaved ? "Bỏ lưu kèo" : "Lưu kèo"}
               className={clsx(
-                "p-1 rounded-md backdrop-blur-xs border transition active:scale-90",
+                "p-1 rounded-[4px] transition-colors",
                 isSaved
-                  ? "bg-amber-500 text-white border-amber-400"
-                  : "bg-black/55 text-white/85 hover:text-white hover:bg-black/75 border-white/20",
+                  ? "bg-amber-500 text-white"
+                  : "bg-black/55 text-white/85 hover:text-white hover:bg-black/75",
               )}
             >
               <Bookmark
@@ -791,72 +774,57 @@ export function MatchCard({
           </div>
         </div>
 
-        {/* Bottom Price on Image */}
-        <div className="absolute bottom-2 right-2 rounded-md bg-slate-950/85 backdrop-blur-xs px-1.5 py-0.5 text-right border border-white/15 pointer-events-none">
+        <div className="absolute bottom-2 right-2 rounded-[4px] bg-slate-950/85 px-1.5 py-0.5 text-right pointer-events-none tabular-nums">
           {session.hasGenderPricing && session.priceFemale !== undefined ? (
-            <div className="flex items-center gap-1 text-[9.5px] font-bold leading-none">
-              <span className="text-blue-300">
-                ♂
-                {session.price > 0
-                  ? `${Math.round(session.price / 1000)}k`
-                  : "Free"}
+            <div className="flex items-center gap-1 text-[10px] font-semibold leading-none text-white">
+              <span>
+                Nam {session.price > 0 ? `${Math.round(session.price / 1000)}k` : "0k"}
               </span>
-              <span className="text-white/40">·</span>
-              <span className="text-rose-300">
-                ♀
-                {session.priceFemale > 0
-                  ? `${Math.round(session.priceFemale / 1000)}k`
-                  : "Free"}
+              <span className="text-white/40">/</span>
+              <span className="text-rose-200">
+                Nữ {session.priceFemale > 0 ? `${Math.round(session.priceFemale / 1000)}k` : "0k"}
               </span>
             </div>
           ) : (
-            <>
-              <span className="text-[11px] sm:text-xs font-black text-emerald-400 leading-none">
-                {session.price > 0
-                  ? `${session.price.toLocaleString("vi-VN")}đ`
-                  : "Free"}
-              </span>
-              <span className="text-[8.5px] text-slate-300 ml-0.5 font-normal">
-                /ng
-              </span>
-            </>
+            <span className="text-[11px] font-bold text-emerald-400 leading-none">
+              {session.price > 0
+                ? `${session.price.toLocaleString("vi-VN")}đ`
+                : "Chia sân"}
+            </span>
           )}
         </div>
 
-        {/* Bottom 3px Slot Progress Bar */}
-        <div className="absolute bottom-0 inset-x-0 h-1 bg-black/40 pointer-events-none">
+        <div className="absolute bottom-0 inset-x-0 h-[3px] bg-black/40 pointer-events-none">
           <div
-            className={clsx("h-full transition-all duration-500", progressBarColor)}
+            className={clsx("h-full", progressBarColor)}
             style={{ width: `${fillPercent}%` }}
           />
         </div>
       </div>
 
       {/* Content Body */}
-      <div className="p-2 sm:p-2.5 flex-1 flex flex-col justify-between">
+      <div className="p-2.5 flex-1 flex flex-col justify-between">
         <div>
-          {/* Time highlight */}
           <div
             suppressHydrationWarning
             className={clsx(
-              "inline-flex items-center gap-1 text-[10.5px] font-bold px-1.5 py-0.5 rounded-md border leading-tight mb-0.5",
+              "inline-flex items-center gap-1 text-[10.5px] font-semibold px-1.5 py-0.5 rounded-[4px] border leading-tight mb-1 tabular-nums",
               timeInfo.badgeStyle.bg,
               timeInfo.badgeStyle.text,
               timeInfo.badgeStyle.border,
             )}
           >
-            <Clock className="h-3 w-3 shrink-0" />
+            <Clock className="h-3 w-3 shrink-0 opacity-75" />
             <span suppressHydrationWarning className="truncate">
               {timeInfo.time} · {timeInfo.date}
             </span>
           </div>
 
-          {/* Venue & District */}
-          <h3 className="mt-1 text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-1 leading-snug">
+          <h3 className="mt-0.5 text-xs font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors line-clamp-1 leading-snug">
             {session.venueName}
           </h3>
 
-          <p className="flex items-center gap-1 text-[10px] text-slate-500 line-clamp-1 leading-tight mt-0.5">
+          <p className="flex items-center gap-1 text-[10.5px] text-slate-500 line-clamp-1 leading-tight mt-0.5">
             <MapPin className="h-2.5 w-2.5 text-slate-400 shrink-0" />
             <span className="truncate">
               {session.district || "TP.HCM"}
@@ -864,41 +832,39 @@ export function MatchCard({
             </span>
           </p>
 
-          {/* Skill & Host */}
-          <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            <SkillBadge level={skillLevel} className="text-[9px] px-1 py-0" />
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <SkillBadge level={skillLevel} className="text-[9.5px]" />
             {hostName && (
               <span
-                className="text-[9.5px] text-slate-500 truncate max-w-[95px]"
+                className="text-[10px] text-slate-500 truncate max-w-[100px]"
                 title={hostName}
               >
-                {hostName} {hostReputation > 0 ? `⭐${hostReputation}` : ""}
+                {hostName}
               </span>
             )}
           </div>
         </div>
 
-        {/* Bottom Avatar Stack, Slots & Arrow */}
-        <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[10.5px]">
+        <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[10.5px] tabular-nums">
           <div className="flex items-center gap-1.5">
             {renderAvatarStack("h-4 w-4 text-[8px]")}
-            <span className="font-bold text-slate-700 text-[10px]">
+            <span className="font-semibold text-slate-800">
               {currentCount}/{maxCount}
             </span>
             <span
               className={clsx(
-                "font-bold text-[9.5px]",
+                "font-medium text-[10px]",
                 isFull
                   ? "text-slate-400"
                   : isAlmostFull
-                    ? "text-amber-600"
-                    : "text-emerald-600",
+                    ? "text-amber-700"
+                    : "text-emerald-700",
               )}
             >
-              {slotsLeft > 0 ? `(${slotsLeft} trống)` : "(Hết)"}
+              {slotsLeft > 0 ? `Còn ${slotsLeft}` : "Đủ"}
             </span>
           </div>
-          <ArrowRight className="h-3 w-3 text-emerald-600 group-hover:translate-x-0.5 transition-transform" />
+          <ArrowRight className="h-3 w-3 text-slate-400 group-hover:text-slate-900 transition-colors" />
         </div>
       </div>
     </Link>

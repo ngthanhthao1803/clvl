@@ -8,7 +8,7 @@ import {
   Bell,
   CalendarCheck2,
   MapPin,
-  PlusCircle,
+  Plus,
   UserRound,
   Crown,
   Bookmark,
@@ -41,122 +41,150 @@ export function Navbar() {
   const currentUser = mounted ? user : null;
   const currentSavedCount = mounted ? savedCount : 0;
 
+  const isHome = pathname === "/";
   const isMySessions = pathname === "/my-sessions";
   const isCreate = pathname === "/sessions/create";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.03)] transition-all">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-1.5 sm:px-6 sm:py-3 lg:px-8">
-        {/* 1. Brand Logo with Shuttlecock Emblem */}
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8">
+        {/* Left: Brand & Primary Navigation */}
         <div className="flex items-center gap-6">
           <BrandLogo size="md" href="/" />
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-1.5 ml-4">
+          <nav className="hidden lg:flex items-center gap-1 border-l border-slate-200 pl-5">
             <Link
-              href="/my-sessions"
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all ${
-                isMySessions
-                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200/80 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
+              href="/"
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                isHome
+                  ? "bg-slate-100 text-slate-900 font-semibold"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
               }`}
             >
-              <CalendarCheck2 className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Kèo Của Tôi</span>
+              <span>Tìm kèo</span>
+            </Link>
+
+            <Link
+              href="/my-sessions"
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                isMySessions
+                  ? "bg-slate-100 text-slate-900 font-semibold"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+              }`}
+            >
+              <CalendarCheck2 className="h-3.5 w-3.5 text-slate-500" />
+              <span>Kèo của tôi</span>
             </Link>
 
             <Link
               href="/?tab=map"
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
             >
-              <MapPin className="h-3.5 w-3.5 text-teal-600" />
-              <span>Bản Đồ Sân</span>
+              <MapPin className="h-3.5 w-3.5 text-slate-500" />
+              <span>Bản đồ sân</span>
             </Link>
           </nav>
         </div>
 
-        {/* 2. Desktop Actions Hub */}
-        <div className="hidden items-center gap-3 md:flex">
-          {/* Quick Create Match CTA */}
+        {/* Right: Desktop Actions */}
+        <div className="hidden items-center gap-2 md:flex">
           <Link
             href="/sessions/create"
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all shadow-sm ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors ${
               isCreate
-                ? "bg-emerald-600 text-white shadow-emerald-500/25"
-                : "bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-white hover:from-emerald-600 hover:to-teal-700 shadow-emerald-500/20 hover:scale-[1.02] active:scale-[0.98]"
+                ? "bg-emerald-800 text-white"
+                : "bg-emerald-700 text-white hover:bg-emerald-800"
             }`}
           >
-            <PlusCircle className="h-4 w-4" />
-            <span>Tạo Buổi Chơi</span>
+            <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>Tạo buổi chơi</span>
           </Link>
 
-          {/* Saved Sessions Bookmark */}
           <Link
             href="/?chip=saved"
             suppressHydrationWarning
-            className="relative rounded-full border border-slate-200 bg-white p-2.5 text-slate-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 shadow-sm"
-            title="Kèo đã lưu xem sau"
+            className="relative flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+            title="Kèo đã lưu"
           >
-            <Bookmark className={`h-4 w-4 ${currentSavedCount > 0 ? "text-amber-500 fill-amber-500" : ""}`} />
+            <Bookmark
+              className={`h-4 w-4 ${
+                currentSavedCount > 0 ? "text-amber-600 fill-amber-500" : ""
+              }`}
+            />
             {currentSavedCount > 0 ? (
-              <span suppressHydrationWarning className="absolute -right-1 -top-1 min-w-4 h-4 rounded-full bg-amber-500 px-1 text-[9px] font-black leading-tight text-white flex items-center justify-center shadow-xs">
+              <span
+                suppressHydrationWarning
+                className="absolute -right-1.5 -top-1.5 min-w-4 h-4 rounded bg-amber-500 px-1 text-[9px] font-bold leading-none text-white flex items-center justify-center tabular-nums"
+              >
                 {currentSavedCount > 99 ? "99+" : currentSavedCount}
               </span>
             ) : null}
           </Link>
 
-          {/* Notification Bell */}
           <Link
             href="/notifications"
             suppressHydrationWarning
-            className="relative rounded-full border border-slate-200 bg-white p-2.5 text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 shadow-sm"
+            className="relative flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
             title="Thông báo"
           >
             <Bell className="h-4 w-4" />
             {unreadCount > 0 ? (
-              <span suppressHydrationWarning className="absolute -right-1 -top-1 min-w-4 h-4 rounded-full bg-rose-500 px-1 text-[9px] font-black leading-tight text-white flex items-center justify-center animate-pulse">
+              <span
+                suppressHydrationWarning
+                className="absolute -right-1.5 -top-1.5 min-w-4 h-4 rounded bg-rose-600 px-1 text-[9px] font-bold leading-none text-white flex items-center justify-center tabular-nums"
+              >
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             ) : null}
           </Link>
 
-          {/* Auth State */}
           {currentUser ? (
-            <div suppressHydrationWarning className="flex items-center gap-2">
-              {(currentUser.role === "admin" || currentUser.role === "superadmin") && (
+            <div suppressHydrationWarning className="flex items-center gap-2 ml-1">
+              {(currentUser.role === "admin" ||
+                currentUser.role === "superadmin") && (
                 <Link
                   href={"/admin" as any}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1.5 text-xs font-black text-slate-950 shadow-sm shadow-amber-500/30 hover:brightness-105 transition"
-                  title="Trang quản trị tối cao"
+                  className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors"
+                  title="Trang quản trị"
                 >
-                  <Crown className="h-3.5 w-3.5" />
-                  <span>Quản Trị</span>
+                  <Crown className="h-3.5 w-3.5 text-amber-600" />
+                  <span>Quản trị</span>
                 </Link>
               )}
 
               <Link
                 href={`/profile/${currentUser.id}`}
-                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition shadow-sm"
+                className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-slate-300 hover:bg-slate-50 transition-colors"
               >
-                {currentUser.avatar || (currentUser.gender === "female" ? "/images/avatars/warrior-female.jpg" : currentUser.gender === "male" ? "/images/avatars/warrior-male.jpg" : "") ? (
+                {currentUser.avatar ||
+                (currentUser.gender === "female"
+                  ? "/images/avatars/warrior-female.jpg"
+                  : currentUser.gender === "male"
+                    ? "/images/avatars/warrior-male.jpg"
+                    : "") ? (
                   <img
-                    src={currentUser.avatar || (currentUser.gender === "female" ? "/images/avatars/warrior-female.jpg" : "/images/avatars/warrior-male.jpg")}
+                    src={
+                      currentUser.avatar ||
+                      (currentUser.gender === "female"
+                        ? "/images/avatars/warrior-female.jpg"
+                        : "/images/avatars/warrior-male.jpg")
+                    }
                     alt={currentUser.name}
-                    className="h-6 w-6 rounded-full object-cover shadow-xs border border-emerald-300"
+                    className="h-6 w-6 rounded object-cover border border-slate-200"
                   />
                 ) : (
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-[11px] font-black text-white shadow-sm">
+                  <div className="flex h-6 w-6 items-center justify-center rounded bg-slate-800 text-[11px] font-bold text-white">
                     {(currentUser.name?.[0] || "U").toUpperCase()}
                   </div>
                 )}
-                <span className="max-w-[130px] truncate">{currentUser.name}</span>
+                <span className="max-w-[120px] truncate">{currentUser.name}</span>
               </Link>
             </div>
           ) : (
             <Link
               href="/login"
               suppressHydrationWarning
-              className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-600 transition hover:scale-[1.02] active:scale-[0.98]"
+              className="ml-1 inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
             >
               <UserRound className="h-3.5 w-3.5" />
               <span>Đăng nhập</span>
@@ -164,29 +192,37 @@ export function Navbar() {
           )}
         </div>
 
-        {/* 3. Mobile Right Quick Action (md:hidden) */}
-        {/* De-duplicated: "Tạo Kèo", "Thông báo", and "Tài khoản" are housed in BottomNavigation */}
-        <div suppressHydrationWarning className="flex items-center gap-2 md:hidden">
-          {currentUser && (currentUser.role === "admin" || currentUser.role === "superadmin") && (
-            <Link
-              href={"/admin" as any}
-              className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-1 text-[11px] font-black text-amber-700 border border-amber-500/40"
-              title="Trang quản trị"
-            >
-              <Crown className="h-3 w-3" />
-              <span>Admin</span>
-            </Link>
-          )}
+        {/* Mobile Right Quick Actions */}
+        <div suppressHydrationWarning className="flex items-center gap-1.5 md:hidden">
+          {currentUser &&
+            (currentUser.role === "admin" ||
+              currentUser.role === "superadmin") && (
+              <Link
+                href={"/admin" as any}
+                className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900"
+                title="Trang quản trị"
+              >
+                <Crown className="h-3 w-3 text-amber-600" />
+                <span>Admin</span>
+              </Link>
+            )}
 
           <Link
             href="/?chip=saved"
             suppressHydrationWarning
-            className="relative flex items-center justify-center rounded-full border border-slate-200 bg-white p-2 text-slate-600 transition active:scale-95 shadow-xs"
-            title="Kèo đã lưu xem sau"
+            className="relative flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600"
+            title="Kèo đã lưu"
           >
-            <Bookmark className={`h-4 w-4 ${currentSavedCount > 0 ? "text-amber-500 fill-amber-500" : "text-slate-500"}`} />
+            <Bookmark
+              className={`h-4 w-4 ${
+                currentSavedCount > 0 ? "text-amber-600 fill-amber-500" : "text-slate-500"
+              }`}
+            />
             {currentSavedCount > 0 && (
-              <span suppressHydrationWarning className="absolute -right-1 -top-1 min-w-3.5 h-3.5 rounded-full bg-amber-500 px-1 text-[8.5px] font-black leading-tight text-white flex items-center justify-center shadow-xs">
+              <span
+                suppressHydrationWarning
+                className="absolute -right-1 -top-1 min-w-3.5 h-3.5 rounded bg-amber-500 px-1 text-[8.5px] font-bold leading-none text-white flex items-center justify-center tabular-nums"
+              >
                 {currentSavedCount}
               </span>
             )}
@@ -194,15 +230,14 @@ export function Navbar() {
 
           <Link
             href="/?tab=map"
-            className="inline-flex items-center gap-1 rounded-full border border-emerald-200/90 bg-emerald-50/80 px-2.5 py-1 text-[11px] font-bold text-emerald-800 transition active:scale-95 shadow-xs hover:bg-emerald-100"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
             title="Xem bản đồ sân cầu lông"
           >
-            <MapPin className="h-3 w-3 text-emerald-600" />
-            <span>Bản Đồ</span>
+            <MapPin className="h-3.5 w-3.5 text-emerald-700" />
+            <span>Bản đồ</span>
           </Link>
         </div>
       </div>
     </header>
   );
 }
-

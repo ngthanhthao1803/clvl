@@ -780,7 +780,7 @@ export default function SessionDetailsPage() {
                     {canEdit
                       ? "Quản lý sân"
                       : hasPaidDeposit
-                        ? "Đã bảo chứng cọc"
+                        ? "Host đã xác nhận cọc"
                         : session.depositRequired
                           ? "Chưa đặt cọc"
                           : "Đóng tại sân"}
