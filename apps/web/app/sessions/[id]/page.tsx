@@ -31,9 +31,16 @@ import {
   ExternalLink,
   Camera,
   Ticket,
+  Locate,
 } from "lucide-react";
 import { api, paymentsApi, sessionsApi } from "@/lib/api";
 import { MapWrapper } from "@/components/map/MapWrapper";
+import {
+  resolveLocationCoords,
+  getDistanceKm,
+  formatDistanceKm,
+  estimateTravelMinutes,
+} from "@/lib/vietnam-locations";
 import { SkillBadge } from "@/components/ui/SkillBadge";
 import {
   DEFAULT_BADMINTON_COVER,
@@ -114,6 +121,8 @@ export default function SessionDetailsPage() {
     text: string;
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
+  const [locatingDistance, setLocatingDistance] = useState(false);
 
   // Modals state
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -1040,67 +1049,167 @@ export default function SessionDetailsPage() {
           </div>
 
           {/* Interactive Map & Address */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <div>
-                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4 text-emerald-600" />
-                  Địa Chỉ Sân Đấu
-                </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {session.venue?.address || session.address || `${session.district || ""}, ${session.city || "TP.HCM"}`}
-                </p>
+          {(() => {
+            const rawLat = Number(session.latitude || session.venue?.latitude);
+            const rawLng = Number(session.longitude || session.venue?.longitude);
+            const [resolvedLat, resolvedLng] =
+              !Number.isNaN(rawLat) &&
+              !Number.isNaN(rawLng) &&
+              rawLat !== 0 &&
+              rawLng !== 0
+                ? [rawLat, rawLng]
+                : resolveLocationCoords(
+                    session.district || session.venue?.district,
+                    session.city,
+                    session.venueName,
+                  );
+
+            const fullAddress =
+              session.venue?.address ||
+              session.address ||
+              `${session.venueName}, ${session.district || ""}, ${
+                session.city || "TP.HCM"
+              }`;
+
+            const distKm = userCoords
+              ? getDistanceKm(
+                  userCoords[0],
+                  userCoords[1],
+                  resolvedLat,
+                  resolvedLng,
+                )
+              : null;
+
+            const handleMeasureDistance = () => {
+              if (typeof navigator === "undefined" || !navigator.geolocation) {
+                toast.error("Trình duyệt không hỗ trợ định vị GPS");
+                return;
+              }
+              setLocatingDistance(true);
+              navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                  setLocatingDistance(false);
+                  setUserCoords([pos.coords.latitude, pos.coords.longitude]);
+                  toast.success("Đã tính khoảng cách từ vị trí của bạn đến sân!");
+                },
+                () => {
+                  setLocatingDistance(false);
+                  toast.info("Không thể lấy vị trí GPS hiện tại");
+                },
+                { enableHighAccuracy: true, timeout: 7000 },
+              );
+            };
+
+            return (
+              <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div className="min-w-0">
+                    <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <span>Địa Chỉ & Bản Đồ Sân Đấu</span>
+                    </h2>
+                    <p className="text-xs font-semibold text-slate-800 mt-1">
+                      {session.venueName}
+                      {session.courtNumber
+                        ? ` (Sân số ${session.courtNumber})`
+                        : ""}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">{fullAddress}</p>
+
+                    {distKm !== null && (
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-sky-50 border border-sky-200/80 px-2.5 py-1 text-[11px] font-bold text-sky-800">
+                        <Locate className="h-3.5 w-3.5 text-sky-600" />
+                        <span>
+                          Cách bạn {formatDistanceKm(distKm)} · Khoảng{" "}
+                          {estimateTravelMinutes(distKm)} phút đi xe máy
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    {!userCoords && (
+                      <button
+                        type="button"
+                        onClick={handleMeasureDistance}
+                        disabled={locatingDistance}
+                        className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 px-2.5 py-1.5 text-xs font-bold text-sky-800 transition active:scale-95"
+                      >
+                        <Locate
+                          className={`h-3.5 w-3.5 text-sky-600 ${
+                            locatingDistance ? "animate-spin" : ""
+                          }`}
+                        />
+                        <span>
+                          {locatingDistance ? "Đang đo..." : "Đo khoảng cách"}
+                        </span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(fullAddress);
+                        toast.success("Đã sao chép địa chỉ sân!");
+                      }}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition active:scale-95"
+                      title="Sao chép địa chỉ sân"
+                    >
+                      <Copy className="h-3.5 w-3.5 text-slate-500" />
+                      <span>Chép địa chỉ</span>
+                    </button>
+
+                    <a
+                      href={
+                        session.googleMapsUrl ||
+                        session.venue?.googleMapsUrl ||
+                        `https://www.google.com/maps/dir/?api=1&destination=${resolvedLat},${resolvedLng}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-600 transition shrink-0 active:scale-95"
+                    >
+                      <Navigation className="h-3.5 w-3.5 text-emerald-400" />
+                      <span>Chỉ đường</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div className="relative z-0 isolate mt-3 overflow-hidden rounded-xl border border-slate-200">
+                  <MapWrapper
+                    venues={[
+                      {
+                        id: session.id ?? session._id ?? "session",
+                        sessionId: session.id ?? session._id ?? "session",
+                        name: session.venueName,
+                        address: fullAddress,
+                        district: session.district,
+                        city: session.city,
+                        latitude: resolvedLat,
+                        longitude: resolvedLng,
+                        price: session.price,
+                        hasGenderPricing: session.hasGenderPricing,
+                        priceFemale: session.priceFemale,
+                        sessionTitle: session.title,
+                        slotsLeft,
+                        maxPlayers: session.maxPlayers || 8,
+                        datetime: session.datetime,
+                        googleMapsUrl:
+                          session.googleMapsUrl || session.venue?.googleMapsUrl,
+                      },
+                    ]}
+                    selectedId={session.id ?? session._id ?? "session"}
+                    center={[resolvedLat, resolvedLng]}
+                    zoom={15}
+                    showPreviewCard={false}
+                    externalUserLocation={userCoords}
+                    onUserLocationChange={(coords) => setUserCoords(coords)}
+                    className="h-[280px] sm:h-[320px] w-full"
+                  />
+                </div>
               </div>
-
-              <a
-                href={
-                  session.googleMapsUrl ||
-                  session.venue?.googleMapsUrl ||
-                  (session.latitude && session.longitude
-                    ? `https://www.google.com/maps/dir/?api=1&destination=${session.latitude},${session.longitude}`
-                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                        session.venueName + " " + (session.district || ""),
-                      )}`)
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-600 transition shrink-0"
-              >
-                <Navigation className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Google Maps</span>
-              </a>
-            </div>
-
-            <div className="relative z-0 isolate mt-3 overflow-hidden rounded-xl border border-slate-200">
-              <MapWrapper
-                venues={[
-                  {
-                    id: session.id ?? session._id ?? "session",
-                    sessionId: session.id ?? session._id ?? "session",
-                    name: session.venueName,
-                    address: session.venue?.address || `${session.district || ""}, ${session.city || ""}`,
-                    district: session.district,
-                    city: session.city,
-                    latitude: Number(session.latitude || session.venue?.latitude || 10.896255),
-                    longitude: Number(session.longitude || session.venue?.longitude || 106.5840769),
-                    price: session.price,
-                    sessionTitle: session.title,
-                    slotsLeft,
-                    maxPlayers: session.maxPlayers || 8,
-                    datetime: session.datetime,
-                    googleMapsUrl: session.googleMapsUrl || session.venue?.googleMapsUrl,
-                  },
-                ]}
-                selectedId={session.id ?? session._id}
-                center={[
-                  Number(session.latitude || session.venue?.latitude || 10.896255),
-                  Number(session.longitude || session.venue?.longitude || 106.5840769),
-                ]}
-                zoom={14}
-                className="h-[220px] w-full"
-              />
-            </div>
-          </div>
+            );
+          })()}
 
           {/* Notes */}
           {session.notes && (

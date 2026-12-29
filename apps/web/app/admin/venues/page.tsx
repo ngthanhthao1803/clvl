@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Building2,
@@ -9,12 +9,13 @@ import {
   Edit,
   Trash2,
   MapPin,
-  Phone,
-  Clock,
   X,
   RefreshCw,
+  Map as MapIcon,
 } from "lucide-react";
 import { adminApi } from "@/lib/api";
+import { MapWrapper, type MapVenueItem } from "@/components/map/MapWrapper";
+import { resolveLocationCoords } from "@/lib/vietnam-locations";
 
 export default function AdminVenuesPage() {
   const queryClient = useQueryClient();
@@ -22,6 +23,10 @@ export default function AdminVenuesPage() {
   const [search, setSearch] = useState("");
   const [district, setDistrict] = useState("");
   const [page, setPage] = useState(1);
+  const [showAdminMap, setShowAdminMap] = useState(false);
+  const [selectedMapVenueId, setSelectedMapVenueId] = useState<string | null>(
+    null,
+  );
 
   // Modal create/edit state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -37,8 +42,14 @@ export default function AdminVenuesPage() {
     priceMax: 120000,
     openTime: "06:00",
     closeTime: "22:00",
+    latitude: undefined as number | undefined,
+    longitude: undefined as number | undefined,
+    googleMapsUrl: "",
   });
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["admin", "venues", { search, district, page }],
@@ -57,6 +68,30 @@ export default function AdminVenuesPage() {
   const venues = data?.items || [];
   const pagination = data?.pagination || { total: 0, totalPages: 1, page: 1 };
 
+  const adminMapVenues = useMemo<MapVenueItem[]>(() => {
+    return venues.map((v: any) => {
+      const [lat, lng] =
+        v.latitude && v.longitude
+          ? [Number(v.latitude), Number(v.longitude)]
+          : resolveLocationCoords(v.district, v.city, v.name);
+      return {
+        id: String(v._id || v.id),
+        venueId: String(v._id || v.id),
+        name: v.name,
+        address: v.address,
+        district: v.district,
+        city: v.city,
+        latitude: lat,
+        longitude: lng,
+        courtCount: v.courtCount || 4,
+        rating: v.rating || 4.6,
+        phone: v.phone,
+        googleMapsUrl: v.googleMapsUrl,
+        itemType: "venue",
+      };
+    });
+  }, [venues]);
+
   // Save mutation
   const saveMutation = useMutation({
     mutationFn: async (payload: any) => {
@@ -71,14 +106,19 @@ export default function AdminVenuesPage() {
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
       setMessage({
         type: "success",
-        text: editingVenue ? "Đã cập nhật sân cầu lông!" : "Đã tạo sân cầu lông mới thành công!",
+        text: editingVenue
+          ? "Đã cập nhật sân cầu lông!"
+          : "Đã tạo sân cầu lông mới thành công!",
       });
       setIsModalOpen(false);
       setEditingVenue(null);
       setTimeout(() => setMessage(null), 3000);
     },
     onError: (err: any) => {
-      setMessage({ type: "error", text: err?.response?.data?.message || "Lỗi lưu sân cầu lông" });
+      setMessage({
+        type: "error",
+        text: err?.response?.data?.message || "Lỗi lưu sân cầu lông",
+      });
       setTimeout(() => setMessage(null), 4000);
     },
   });
@@ -95,7 +135,10 @@ export default function AdminVenuesPage() {
       setTimeout(() => setMessage(null), 3000);
     },
     onError: (err: any) => {
-      setMessage({ type: "error", text: err?.response?.data?.message || "Lỗi xóa sân" });
+      setMessage({
+        type: "error",
+        text: err?.response?.data?.message || "Lỗi xóa sân",
+      });
       setTimeout(() => setMessage(null), 4000);
     },
   });
@@ -113,6 +156,9 @@ export default function AdminVenuesPage() {
       priceMax: 120000,
       openTime: "06:00",
       closeTime: "22:00",
+      latitude: undefined,
+      longitude: undefined,
+      googleMapsUrl: "",
     });
     setIsModalOpen(true);
   };
@@ -130,12 +176,20 @@ export default function AdminVenuesPage() {
       priceMax: v.priceRange?.max || 120000,
       openTime: v.openingHours?.open || "06:00",
       closeTime: v.openingHours?.close || "22:00",
+      latitude: v.latitude ? Number(v.latitude) : undefined,
+      longitude: v.longitude ? Number(v.longitude) : undefined,
+      googleMapsUrl: v.googleMapsUrl || "",
     });
     setIsModalOpen(true);
   };
 
   const handleSubmitForm = (e: React.FormEvent) => {
     e.preventDefault();
+    const [fallbackLat, fallbackLng] = resolveLocationCoords(
+      venueForm.district,
+      venueForm.city,
+      venueForm.name,
+    );
     const payload = {
       name: venueForm.name.trim(),
       address: venueForm.address.trim(),
@@ -143,6 +197,17 @@ export default function AdminVenuesPage() {
       city: venueForm.city.trim(),
       courtCount: Number(venueForm.courtCount),
       phone: venueForm.phone.trim(),
+      latitude:
+        typeof venueForm.latitude === "number" &&
+        !Number.isNaN(venueForm.latitude)
+          ? venueForm.latitude
+          : fallbackLat,
+      longitude:
+        typeof venueForm.longitude === "number" &&
+        !Number.isNaN(venueForm.longitude)
+          ? venueForm.longitude
+          : fallbackLng,
+      googleMapsUrl: venueForm.googleMapsUrl.trim() || undefined,
       priceRange: {
         min: Number(venueForm.priceMin),
         max: Number(venueForm.priceMax),
@@ -175,11 +240,25 @@ export default function AdminVenuesPage() {
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            Thêm sân mới, chỉnh sửa thông tin liên hệ, giá thuê và số lượng thảm sân.
+            Thêm sân mới, định vị tọa độ GPS trên bản đồ, chỉnh sửa giá thuê và
+            số lượng thảm sân.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAdminMap((prev) => !prev)}
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              showAdminMap
+                ? "bg-teal-600 text-white shadow-lg shadow-teal-600/20"
+                : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+            }`}
+          >
+            <MapIcon className="h-3.5 w-3.5 text-emerald-400" />
+            <span>{showAdminMap ? "Ẩn Bản Đồ" : "Bản Đồ Mạng Lưới"}</span>
+          </button>
+
           <button
             onClick={() => refetch()}
             className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700 transition"
@@ -206,9 +285,34 @@ export default function AdminVenuesPage() {
           }`}
         >
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} className="text-slate-400 hover:text-white">
+          <button
+            onClick={() => setMessage(null)}
+            className="text-slate-400 hover:text-white"
+          >
             <X className="h-4 w-4" />
           </button>
+        </div>
+      )}
+
+      {/* Interactive Admin Network Map */}
+      {showAdminMap && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3 shadow-xl">
+          <div className="mb-2 flex items-center justify-between text-xs text-slate-300">
+            <span className="font-bold flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-emerald-400" />
+              Bản đồ trực quan các sân trong trang hiện tại ({adminMapVenues.length}{" "}
+              sân)
+            </span>
+            <span className="text-[11px] text-slate-400">
+              Nhấp vào ghim sân để xem chi tiết
+            </span>
+          </div>
+          <MapWrapper
+            venues={adminMapVenues}
+            selectedId={selectedMapVenueId}
+            onSelectVenue={(id) => setSelectedMapVenueId(id || null)}
+            className="h-[380px] w-full rounded-xl"
+          />
         </div>
       )}
 
@@ -274,12 +378,24 @@ export default function AdminVenuesPage() {
                 venues.map((v: any) => (
                   <tr key={v._id} className="hover:bg-slate-800/40 transition">
                     <td className="py-3.5 px-4">
-                      <p className="font-bold text-white max-w-xs sm:max-w-sm truncate">{v.name}</p>
+                      <p className="font-bold text-white max-w-xs sm:max-w-sm truncate">
+                        {v.name}
+                      </p>
+                      {v.latitude && v.longitude && (
+                        <span className="text-[10px] text-emerald-400">
+                          📍 {Number(v.latitude).toFixed(4)},{" "}
+                          {Number(v.longitude).toFixed(4)}
+                        </span>
+                      )}
                     </td>
 
                     <td className="py-3.5 px-4">
-                      <p className="text-slate-300 max-w-sm sm:max-w-md truncate">{v.address}</p>
-                      <p className="text-[11px] text-slate-500">{v.district}, {v.city}</p>
+                      <p className="text-slate-300 max-w-sm sm:max-w-md truncate">
+                        {v.address}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {v.district}, {v.city}
+                      </p>
                     </td>
 
                     <td className="py-3.5 px-4">
@@ -290,13 +406,15 @@ export default function AdminVenuesPage() {
 
                     <td className="py-3.5 px-4">
                       <span className="font-semibold text-emerald-400">
-                        {v.priceRange?.min?.toLocaleString()} - {v.priceRange?.max?.toLocaleString()} đ
+                        {v.priceRange?.min?.toLocaleString()} -{" "}
+                        {v.priceRange?.max?.toLocaleString()} đ
                       </span>
                     </td>
 
                     <td className="py-3.5 px-4">
                       <span className="text-slate-300 font-medium">
-                        {v.openingHours?.open || "06:00"} - {v.openingHours?.close || "22:00"}
+                        {v.openingHours?.open || "06:00"} -{" "}
+                        {v.openingHours?.close || "22:00"}
                       </span>
                     </td>
 
@@ -358,11 +476,13 @@ export default function AdminVenuesPage() {
       {/* Modal Add/Edit Venue */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="max-w-md w-full rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl space-y-4">
+          <div className="max-w-lg w-full rounded-2xl bg-slate-900 border border-slate-800 p-6 shadow-2xl space-y-4 my-8">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-purple-400" />
-                {editingVenue ? "Chỉnh Sửa Sân Cầu Lông" : "Thêm Sân Cầu Lông Mới"}
+                {editingVenue
+                  ? "Chỉnh Sửa Sân Cầu Lông"
+                  : "Thêm Sân Cầu Lông Mới"}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -374,11 +494,15 @@ export default function AdminVenuesPage() {
 
             <form onSubmit={handleSubmitForm} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-slate-300 font-bold mb-1">Tên sân cầu lông</label>
+                <label className="block text-slate-300 font-bold mb-1">
+                  Tên sân cầu lông
+                </label>
                 <input
                   type="text"
                   value={venueForm.name}
-                  onChange={(e) => setVenueForm({ ...venueForm, name: e.target.value })}
+                  onChange={(e) =>
+                    setVenueForm({ ...venueForm, name: e.target.value })
+                  }
                   placeholder="Ví dụ: Sân Cầu Lông Viettel Hoàng Hoa Thám"
                   className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-purple-500"
                   required
@@ -386,11 +510,15 @@ export default function AdminVenuesPage() {
               </div>
 
               <div>
-                <label className="block text-slate-300 font-bold mb-1">Địa chỉ cụ thể</label>
+                <label className="block text-slate-300 font-bold mb-1">
+                  Địa chỉ cụ thể
+                </label>
                 <input
                   type="text"
                   value={venueForm.address}
-                  onChange={(e) => setVenueForm({ ...venueForm, address: e.target.value })}
+                  onChange={(e) =>
+                    setVenueForm({ ...venueForm, address: e.target.value })
+                  }
                   placeholder="Ví dụ: 158/2A Hoàng Hoa Thám"
                   className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-purple-500"
                   required
@@ -399,46 +527,116 @@ export default function AdminVenuesPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">Quận / Huyện</label>
+                  <label className="block text-slate-300 font-bold mb-1">
+                    Quận / Huyện
+                  </label>
                   <input
                     type="text"
                     value={venueForm.district}
-                    onChange={(e) => setVenueForm({ ...venueForm, district: e.target.value })}
+                    onChange={(e) =>
+                      setVenueForm({ ...venueForm, district: e.target.value })
+                    }
                     placeholder="Tân Bình"
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white focus:outline-none focus:border-purple-500"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">Thành phố</label>
+                  <label className="block text-slate-300 font-bold mb-1">
+                    Thành phố
+                  </label>
                   <input
                     type="text"
                     value={venueForm.city}
-                    onChange={(e) => setVenueForm({ ...venueForm, city: e.target.value })}
+                    onChange={(e) =>
+                      setVenueForm({ ...venueForm, city: e.target.value })
+                    }
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white"
                     required
                   />
                 </div>
               </div>
 
+              {/* Interactive Coordinate Picker in Modal */}
+              {(() => {
+                const [defaultLat, defaultLng] = resolveLocationCoords(
+                  venueForm.district,
+                  venueForm.city,
+                  venueForm.name,
+                );
+                const curLat =
+                  typeof venueForm.latitude === "number" &&
+                  !Number.isNaN(venueForm.latitude)
+                    ? venueForm.latitude
+                    : defaultLat;
+                const curLng =
+                  typeof venueForm.longitude === "number" &&
+                  !Number.isNaN(venueForm.longitude)
+                    ? venueForm.longitude
+                    : defaultLng;
+
+                return (
+                  <div className="rounded-xl border border-slate-800 bg-slate-950 p-2.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-300 flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                        Vị trí GPS trên bản đồ ({curLat.toFixed(4)},{" "}
+                        {curLng.toFixed(4)})
+                      </span>
+                      <span className="text-[10px] text-slate-500">
+                        Chạm bản đồ để ghim
+                      </span>
+                    </div>
+                    <MapWrapper
+                      venues={[]}
+                      center={[curLat, curLng]}
+                      zoom={14}
+                      pickerMode={true}
+                      pickedCoords={[curLat, curLng]}
+                      onPickLocation={(lat, lng) =>
+                        setVenueForm((prev) => ({
+                          ...prev,
+                          latitude: lat,
+                          longitude: lng,
+                        }))
+                      }
+                      showPreviewCard={false}
+                      showFitBoundsBtn={false}
+                      className="h-[180px] w-full rounded-lg"
+                    />
+                  </div>
+                );
+              })()}
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">Số lượng sân (Thảm)</label>
+                  <label className="block text-slate-300 font-bold mb-1">
+                    Số lượng sân (Thảm)
+                  </label>
                   <input
                     type="number"
                     min={1}
                     value={venueForm.courtCount}
-                    onChange={(e) => setVenueForm({ ...venueForm, courtCount: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setVenueForm({
+                        ...venueForm,
+                        courtCount: Number(e.target.value),
+                      })
+                    }
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">Số điện thoại liên hệ</label>
+                  <label className="block text-slate-300 font-bold mb-1">
+                    Số điện thoại liên hệ
+                  </label>
                   <input
                     type="text"
                     value={venueForm.phone}
-                    onChange={(e) => setVenueForm({ ...venueForm, phone: e.target.value })}
+                    onChange={(e) =>
+                      setVenueForm({ ...venueForm, phone: e.target.value })
+                    }
                     placeholder="0901234567"
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white"
                   />
@@ -447,22 +645,36 @@ export default function AdminVenuesPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">Giá tối thiểu (đ/h)</label>
+                  <label className="block text-slate-300 font-bold mb-1">
+                    Giá tối thiểu (đ/h)
+                  </label>
                   <input
                     type="number"
                     step={5000}
                     value={venueForm.priceMin}
-                    onChange={(e) => setVenueForm({ ...venueForm, priceMin: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setVenueForm({
+                        ...venueForm,
+                        priceMin: Number(e.target.value),
+                      })
+                    }
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">Giá tối đa (đ/h)</label>
+                  <label className="block text-slate-300 font-bold mb-1">
+                    Giá tối đa (đ/h)
+                  </label>
                   <input
                     type="number"
                     step={5000}
                     value={venueForm.priceMax}
-                    onChange={(e) => setVenueForm({ ...venueForm, priceMax: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setVenueForm({
+                        ...venueForm,
+                        priceMax: Number(e.target.value),
+                      })
+                    }
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white"
                   />
                 </div>
@@ -470,20 +682,28 @@ export default function AdminVenuesPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">Giờ mở cửa</label>
+                  <label className="block text-slate-300 font-bold mb-1">
+                    Giờ mở cửa
+                  </label>
                   <input
                     type="text"
                     value={venueForm.openTime}
-                    onChange={(e) => setVenueForm({ ...venueForm, openTime: e.target.value })}
+                    onChange={(e) =>
+                      setVenueForm({ ...venueForm, openTime: e.target.value })
+                    }
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">Giờ đóng cửa</label>
+                  <label className="block text-slate-300 font-bold mb-1">
+                    Giờ đóng cửa
+                  </label>
                   <input
                     type="text"
                     value={venueForm.closeTime}
-                    onChange={(e) => setVenueForm({ ...venueForm, closeTime: e.target.value })}
+                    onChange={(e) =>
+                      setVenueForm({ ...venueForm, closeTime: e.target.value })
+                    }
                     className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-white"
                   />
                 </div>

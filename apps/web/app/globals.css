@@ -32,3 +32,31 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+/* Custom Leaflet Map Styling */
+.custom-venue-pin,
+.custom-user-pin,
+.custom-picker-pin {
+  background: transparent !important;
+  border: none !important;
+}
+
+.custom-leaflet-popup .leaflet-popup-content-wrapper {
+  border-radius: 16px !important;
+  padding: 2px !important;
+  box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+}
+
+.custom-leaflet-popup .leaflet-popup-content {
+  margin: 8px 10px !important;
+  line-height: 1.35 !important;
+}
+
+.custom-leaflet-popup .leaflet-popup-tip {
+  box-shadow: none !important;
+}
+
+.leaflet-container {
+  font-family: inherit !important;
+}

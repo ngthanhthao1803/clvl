@@ -2,14 +2,16 @@
 
 import dynamic from "next/dynamic";
 import type { ComponentProps } from "react";
-import type { VenueMap } from "./VenueMap";
+import type { VenueMap, MapVenueItem, MapBounds } from "./VenueMap";
+
+export type { MapVenueItem, MapBounds };
 
 const DynamicVenueMap = dynamic(
   () => import("./VenueMap").then((mod) => mod.VenueMap),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[450px] w-full flex-col items-center justify-center rounded-3xl border border-slate-200 bg-slate-50/80 p-6 text-center animate-pulse">
+      <div className="flex h-full min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/80 p-6 text-center animate-pulse">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-inner">
           <span className="text-2xl animate-bounce">🏸</span>
         </div>

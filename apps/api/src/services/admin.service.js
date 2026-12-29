@@ -443,7 +443,19 @@ export async function getAdminVenues({
  * Tạo mới sân cầu lông
  */
 export async function createAdminVenue(venueData) {
-  const venue = await Venue.create(venueData);
+  const payload = { ...venueData };
+  if (
+    typeof payload.latitude === "number" &&
+    !Number.isNaN(payload.latitude) &&
+    typeof payload.longitude === "number" &&
+    !Number.isNaN(payload.longitude)
+  ) {
+    payload.location = {
+      type: "Point",
+      coordinates: [payload.longitude, payload.latitude],
+    };
+  }
+  const venue = await Venue.create(payload);
   return venue;
 }
 
@@ -451,7 +463,23 @@ export async function createAdminVenue(venueData) {
  * Chỉnh sửa thông tin sân cầu lông
  */
 export async function updateAdminVenue(venueId, venueData) {
-  const venue = await Venue.findByIdAndUpdate(venueId, { $set: venueData }, { new: true });
+  const payload = { ...venueData };
+  if (
+    typeof payload.latitude === "number" &&
+    !Number.isNaN(payload.latitude) &&
+    typeof payload.longitude === "number" &&
+    !Number.isNaN(payload.longitude)
+  ) {
+    payload.location = {
+      type: "Point",
+      coordinates: [payload.longitude, payload.latitude],
+    };
+  }
+  const venue = await Venue.findByIdAndUpdate(
+    venueId,
+    { $set: payload },
+    { new: true },
+  );
   if (!venue) {
     throw new AppError("Không tìm thấy sân cầu lông", 404);
   }

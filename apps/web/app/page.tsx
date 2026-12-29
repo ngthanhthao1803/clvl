@@ -1,12 +1,16 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, venuesApi } from "@/lib/api";
 import { MatchCard } from "@/components/cards/MatchCard";
-import { MapWrapper } from "@/components/map/MapWrapper";
+import {
+  MapWrapper,
+  type MapVenueItem,
+  type MapBounds,
+} from "@/components/map/MapWrapper";
 import {
   MapPin,
   SlidersHorizontal,
@@ -20,11 +24,24 @@ import {
   PlusCircle,
   ShieldCheck,
   Locate,
-  Sparkles,
   CalendarDays,
+  Compass,
+  Building2,
+  Maximize2,
+  Minimize2,
+  Navigation,
+  Star,
+  Phone,
 } from "lucide-react";
 import { useSavedSessionsStore } from "@/stores/saved-sessions-store";
-import { VIETNAM_PROVINCES, getDistricts } from "@/lib/vietnam-locations";
+import {
+  VIETNAM_PROVINCES,
+  getDistricts,
+  resolveLocationCoords,
+  getDistanceKm,
+  formatDistanceKm,
+  estimateTravelMinutes,
+} from "@/lib/vietnam-locations";
 import { SKILL_OPTIONS } from "@/lib/skills";
 import { toast } from "@/stores/toast-store";
 
@@ -192,70 +209,134 @@ const fallbackSessions = [
   },
 ];
 
-const DISTRICT_COORDS: Record<string, [number, number]> = {
-  "1": [10.7769, 106.7009],
-  "2": [10.7872, 106.7499],
-  "3": [10.7844, 106.6844],
-  "4": [10.7645, 106.7042],
-  "5": [10.754, 106.6634],
-  "6": [10.7481, 106.6352],
-  "7": [10.734, 106.7218],
-  "8": [10.7241, 106.6286],
-  "9": [10.8428, 106.7797],
-  "10": [10.7746, 106.6669],
-  "11": [10.7674, 106.6534],
-  "12": [10.8672, 106.6413],
-  "bình thạnh": [10.8106, 106.7091],
-  "tân bình": [10.8015, 106.6558],
-  "tân phú": [10.79, 106.628],
-  "phú nhuận": [10.7992, 106.6803],
-  "gò vấp": [10.8387, 106.6653],
-  "bình tân": [10.7654, 106.6039],
-  "thủ đức": [10.8494, 106.7537],
-  "hóc môn": [10.8963, 106.5841],
-  "bình chánh": [10.6874, 106.5938],
-  "củ chi": [11.0067, 106.4946],
-  "nhà bè": [10.6583, 106.7326],
-};
+const fallbackVenuesDirectory = [
+  {
+    id: "venue-ky-hoa",
+    name: "Sân Cầu Lông Kỳ Hòa",
+    address: "238 Đường 3 Tháng 2, Phường 12, Quận 10",
+    district: "Quận 10",
+    city: "Hồ Chí Minh",
+    latitude: 10.7746,
+    longitude: 106.6669,
+    courtCount: 8,
+    rating: 4.8,
+    phone: "0903 112 233",
+    priceRange: { min: 80000, max: 130000 },
+  },
+  {
+    id: "venue-lan-anh",
+    name: "Sân Cầu Lông Lan Anh",
+    address: "291 Cách Mạng Tháng 8, Phường 12, Quận 10",
+    district: "Quận 10",
+    city: "Hồ Chí Minh",
+    latitude: 10.779,
+    longitude: 106.671,
+    courtCount: 6,
+    rating: 4.7,
+    phone: "0908 224 556",
+    priceRange: { min: 90000, max: 140000 },
+  },
+  {
+    id: "venue-viettel",
+    name: "Sân Cầu Lông Viettel Hoàng Hoa Thám",
+    address: "158/2A Hoàng Hoa Thám, Phường 12, Tân Bình",
+    district: "Tân Bình",
+    city: "Hồ Chí Minh",
+    latitude: 10.8015,
+    longitude: 106.6558,
+    courtCount: 10,
+    rating: 4.9,
+    phone: "0914 335 778",
+    priceRange: { min: 75000, max: 120000 },
+  },
+  {
+    id: "venue-dao-duy-anh",
+    name: "Sân Cầu Lông Đào Duy Anh",
+    address: "21 Đào Duy Anh, Phường 9, Phú Nhuận",
+    district: "Phú Nhuận",
+    city: "Hồ Chí Minh",
+    latitude: 10.7992,
+    longitude: 106.6803,
+    courtCount: 5,
+    rating: 4.6,
+    phone: "0909 887 112",
+    priceRange: { min: 70000, max: 110000 },
+  },
+  {
+    id: "venue-binh-thanh",
+    name: "Sân Cầu Lông Chu Văn An",
+    address: "Đường số 1, Phường 26, Bình Thạnh",
+    district: "Bình Thạnh",
+    city: "Hồ Chí Minh",
+    latitude: 10.8106,
+    longitude: 106.7091,
+    courtCount: 6,
+    rating: 4.7,
+    phone: "0937 441 990",
+    priceRange: { min: 75000, max: 125000 },
+  },
+  {
+    id: "venue-tre-xanh",
+    name: "Sân Cầu Lông Tre Xanh",
+    address: "50 Xô Viết Nghệ Tĩnh, Gò Vấp",
+    district: "Gò Vấp",
+    city: "Hồ Chí Minh",
+    latitude: 10.8387,
+    longitude: 106.6653,
+    courtCount: 8,
+    rating: 4.6,
+    phone: "0988 552 331",
+    priceRange: { min: 65000, max: 100000 },
+  },
+  {
+    id: "venue-ly-phong",
+    name: "Sân Cầu Lông Lý Phong",
+    address: "100 Hùng Vương, Phường 9, Quận 5",
+    district: "Quận 5",
+    city: "Hồ Chí Minh",
+    latitude: 10.7579,
+    longitude: 106.6708,
+    courtCount: 6,
+    rating: 4.8,
+    phone: "0902 778 991",
+    priceRange: { min: 80000, max: 130000 },
+  },
+  {
+    id: "venue-quan-7",
+    name: "Sân Cầu Lông T793 Quận 7",
+    address: "Hẻm 793 Trần Xuân Soạn, Tân Hưng, Quận 7",
+    district: "Quận 7",
+    city: "Hồ Chí Minh",
+    latitude: 10.7422,
+    longitude: 106.7058,
+    courtCount: 8,
+    rating: 4.7,
+    phone: "0906 119 882",
+    priceRange: { min: 80000, max: 130000 },
+  },
+];
 
-function resolveCoords(district?: string): [number, number] {
-  if (!district) return [10.8231, 106.6297];
-  const cleaned = district
-    .toLowerCase()
-    .replace(/^(quận|huyện|thành phố|tp\.?)\s+/i, "")
-    .trim();
-  if (DISTRICT_COORDS[cleaned]) return DISTRICT_COORDS[cleaned];
-  return [10.8231, 106.6297];
-}
-
-function getDistanceKm(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-    Math.cos((lat2 * Math.PI) / 180) *
-    Math.sin(dLon / 2) *
-    Math.sin(dLon / 2);
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-export default function HomePage() {
+function HomePageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [searchKeyword, setSearchKeyword] = useState("");
-  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
+    null,
+  );
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [activeChip, setActiveChip] = useState<string>("all");
   const [selectedDateKey, setSelectedDateKey] = useState<string>("");
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+
+  // Map-specific states
+  const [mapMode, setMapMode] = useState<"sessions" | "venues">("sessions");
+  const [desktopMapExpanded, setDesktopMapExpanded] = useState(false);
+  const [filterByMapBounds, setFilterByMapBounds] = useState(false);
+  const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
+  const [radiusKm, setRadiusKm] = useState<number | null>(null);
   const [locatingGps, setLocatingGps] = useState(false);
 
   const [mounted, setMounted] = useState(false);
@@ -265,20 +346,28 @@ export default function HomePage() {
 
   useEffect(() => {
     setMounted(true);
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const chip = params.get("chip") || params.get("filter");
-      if (chip === "saved") {
-        setActiveChip("saved");
-      }
-      if (params.get("tab") === "map") {
-        setMobileView("map");
-      }
-      if (params.get("search")) {
-        setSearchKeyword(params.get("search") || "");
-      }
-    }
   }, []);
+
+  // React to URL query parameters (e.g., clicking "Bản Đồ Sân" /?tab=map or "Đã lưu" /?chip=saved in Navbar)
+  useEffect(() => {
+    if (!searchParams) return;
+    const chip = searchParams.get("chip") || searchParams.get("filter");
+    if (chip === "saved") {
+      setActiveChip("saved");
+    }
+    const tab = searchParams.get("tab");
+    if (tab === "map") {
+      setMobileView("map");
+      setDesktopMapExpanded(true);
+    } else if (tab === "list") {
+      setMobileView("list");
+      setDesktopMapExpanded(false);
+    }
+    const search = searchParams.get("search");
+    if (search !== null) {
+      setSearchKeyword(search);
+    }
+  }, [searchParams]);
 
   const [uiFilters, setUiFilters] = useState({
     city: "",
@@ -318,13 +407,42 @@ export default function HomePage() {
     },
   });
 
+  // Fetch Venues Directory when user switches Map to "Sân cầu lông" mode
+  const venuesDirectoryQuery = useQuery({
+    queryKey: [
+      "map-venues-directory",
+      appliedFilters.city,
+      appliedFilters.district,
+      searchKeyword,
+    ],
+    queryFn: async () => {
+      try {
+        const res = await venuesApi.listVenues({
+          city: appliedFilters.city || undefined,
+          district: appliedFilters.district || undefined,
+          q: searchKeyword.trim() || undefined,
+          limit: 100,
+        });
+        const list = res.data?.data?.venues;
+        if (Array.isArray(list) && list.length > 0) {
+          return list;
+        }
+      } catch {}
+      return fallbackVenuesDirectory;
+    },
+    enabled: mapMode === "venues",
+    staleTime: 30_000,
+  });
+
   const handleNearMeClick = () => {
     if (activeChip === "nearby") {
       setActiveChip("all");
+      setRadiusKm(null);
       return;
     }
     if (userCoords) {
       setActiveChip("nearby");
+      if (!radiusKm) setRadiusKm(10);
       return;
     }
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -335,11 +453,16 @@ export default function HomePage() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocatingGps(false);
-        setUserCoords([pos.coords.latitude, pos.coords.longitude]);
+        const coords: [number, number] = [
+          pos.coords.latitude,
+          pos.coords.longitude,
+        ];
+        setUserCoords(coords);
         setActiveChip("nearby");
+        setRadiusKm(10);
         toast.success(
           "Đã bật lọc kèo gần bạn!",
-          "Danh sách kèo được sắp xếp từ gần đến xa theo vị trí hiện tại.",
+          "Danh sách kèo và bản đồ đã được sắp xếp theo khoảng cách GPS.",
         );
       },
       () => {
@@ -353,6 +476,20 @@ export default function HomePage() {
     );
   };
 
+  // Resolve coordinates for any session consistently
+  const getSessionCoords = (s: any): [number, number] => {
+    const lat = Number(s.latitude || s.venue?.latitude);
+    const lng = Number(s.longitude || s.venue?.longitude);
+    if (!Number.isNaN(lat) && !Number.isNaN(lng) && lat !== 0 && lng !== 0) {
+      return [lat, lng];
+    }
+    return resolveLocationCoords(
+      s.district || s.venue?.district,
+      s.city,
+      s.venueName || s.title,
+    );
+  };
+
   // Client-side filtering logic
   const filteredSessions = useMemo(() => {
     let list = (sessionsQuery.data ?? []) as any[];
@@ -360,14 +497,14 @@ export default function HomePage() {
 
     const isPastSession = (s: any) => {
       const matchStart = new Date(s.datetime).getTime();
-      if (isNaN(matchStart)) return false;
+      if (Number.isNaN(matchStart)) return false;
       const matchEnd = matchStart + (s.duration || 120) * 60 * 1000;
       return now > matchEnd || s.status === "completed";
     };
 
     const isTodaySession = (s: any) => {
       const d = new Date(s.datetime);
-      if (isNaN(d.getTime())) return false;
+      if (Number.isNaN(d.getTime())) return false;
       const nowDate = new Date();
       return (
         d.getDate() === nowDate.getDate() &&
@@ -378,7 +515,7 @@ export default function HomePage() {
 
     const isTomorrowSession = (s: any) => {
       const d = new Date(s.datetime);
-      if (isNaN(d.getTime())) return false;
+      if (Number.isNaN(d.getTime())) return false;
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       return (
@@ -412,7 +549,7 @@ export default function HomePage() {
     if (selectedDateKey) {
       list = list.filter((s) => {
         const d = new Date(s.datetime);
-        if (!isNaN(d.getTime())) {
+        if (!Number.isNaN(d.getTime())) {
           return toLocalDateKey(d) === selectedDateKey;
         }
         return false;
@@ -429,7 +566,7 @@ export default function HomePage() {
     } else if (activeChip === "tonight") {
       list = list.filter((s) => {
         const d = new Date(s.datetime);
-        if (!isNaN(d.getTime())) {
+        if (!Number.isNaN(d.getTime())) {
           return isTodaySession(s) && d.getHours() >= 18;
         }
         const str = String(s.datetime || "").toLowerCase();
@@ -472,21 +609,37 @@ export default function HomePage() {
       list = [...savedFromList, ...extraSaved];
     }
 
-    // Smart Sorting: Nếu chọn "Gần tôi" thì xếp theo khoảng cách GPS, ngược lại xếp kèo sắp diễn ra trước
+    // Filter by GPS Radius if active
+    if (userCoords && radiusKm && radiusKm > 0) {
+      list = list.filter((s) => {
+        const [lat, lng] = getSessionCoords(s);
+        const dist = getDistanceKm(userCoords[0], userCoords[1], lat, lng);
+        return dist <= radiusKm;
+      });
+    }
+
+    // Filter by Map Viewport Bounds if toggled on
+    if (filterByMapBounds && mapBounds) {
+      list = list.filter((s) => {
+        const [lat, lng] = getSessionCoords(s);
+        return (
+          lat <= mapBounds.north &&
+          lat >= mapBounds.south &&
+          lng <= mapBounds.east &&
+          lng >= mapBounds.west
+        );
+      });
+    }
+
+    // Smart Sorting: Nếu có tọa độ GPS và chọn "Gần tôi" thì xếp theo khoảng cách, ngược lại xếp kèo sắp diễn ra trước
     return list.slice().sort((a, b) => {
       const pastA = isPastSession(a);
       const pastB = isPastSession(b);
       if (pastA !== pastB) return pastA ? 1 : -1;
 
-      if (activeChip === "nearby" && userCoords) {
-        const [latA, lngA] =
-          a.latitude && a.longitude
-            ? [Number(a.latitude), Number(a.longitude)]
-            : resolveCoords(a.district);
-        const [latB, lngB] =
-          b.latitude && b.longitude
-            ? [Number(b.latitude), Number(b.longitude)]
-            : resolveCoords(b.district);
+      if ((activeChip === "nearby" || radiusKm) && userCoords) {
+        const [latA, lngA] = getSessionCoords(a);
+        const [latB, lngB] = getSessionCoords(b);
         const distA = getDistanceKm(userCoords[0], userCoords[1], latA, lngA);
         const distB = getDistanceKm(userCoords[0], userCoords[1], latB, lngB);
         return distA - distB;
@@ -496,12 +649,89 @@ export default function HomePage() {
       const timeB = new Date(b.datetime).getTime() || 0;
       return timeA - timeB;
     });
-  }, [sessionsQuery.data, searchKeyword, activeChip, selectedDateKey, savedIds, getSavedList, userCoords]);
+  }, [
+    sessionsQuery.data,
+    searchKeyword,
+    activeChip,
+    selectedDateKey,
+    savedIds,
+    getSavedList,
+    userCoords,
+    radiusKm,
+    filterByMapBounds,
+    mapBounds,
+  ]);
+
+  // Filtered Venues Directory when in "venues" map mode
+  const filteredDirectoryVenues = useMemo(() => {
+    let list = (venuesDirectoryQuery.data ?? fallbackVenuesDirectory) as any[];
+    if (searchKeyword.trim()) {
+      const q = searchKeyword.toLowerCase().trim();
+      list = list.filter(
+        (v) =>
+          (v.name || "").toLowerCase().includes(q) ||
+          (v.address || "").toLowerCase().includes(q) ||
+          (v.district || "").toLowerCase().includes(q),
+      );
+    }
+
+    return list
+      .map((v) => {
+        const [lat, lng] =
+          v.latitude && v.longitude
+            ? [Number(v.latitude), Number(v.longitude)]
+            : resolveLocationCoords(v.district, v.city, v.name);
+        const distKm = userCoords
+          ? getDistanceKm(userCoords[0], userCoords[1], lat, lng)
+          : null;
+        return {
+          ...v,
+          resolvedLat: lat,
+          resolvedLng: lng,
+          distKm,
+        };
+      })
+      .filter((v) => {
+        if (userCoords && radiusKm && radiusKm > 0 && v.distKm !== null) {
+          if (v.distKm > radiusKm) return false;
+        }
+        if (filterByMapBounds && mapBounds) {
+          return (
+            v.resolvedLat <= mapBounds.north &&
+            v.resolvedLat >= mapBounds.south &&
+            v.resolvedLng <= mapBounds.east &&
+            v.resolvedLng >= mapBounds.west
+          );
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (a.distKm !== null && b.distKm !== null) {
+          return a.distKm - b.distKm;
+        }
+        return (b.rating || 0) - (a.rating || 0);
+      });
+  }, [
+    venuesDirectoryQuery.data,
+    searchKeyword,
+    userCoords,
+    radiusKm,
+    filterByMapBounds,
+    mapBounds,
+  ]);
 
   // 7-Day Date Strip items with live session count per day
   const sevenDaysStrip = useMemo(() => {
     const rawList = (sessionsQuery.data ?? []) as any[];
-    const weekdays = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+    const weekdays = [
+      "CN",
+      "Thứ 2",
+      "Thứ 3",
+      "Thứ 4",
+      "Thứ 5",
+      "Thứ 6",
+      "Thứ 7",
+    ];
     const baseNow = new Date();
 
     return Array.from({ length: 7 }).map((_, offset) => {
@@ -524,7 +754,7 @@ export default function HomePage() {
 
       const count = rawList.filter((s) => {
         const dt = new Date(s.datetime);
-        if (isNaN(dt.getTime())) return false;
+        if (Number.isNaN(dt.getTime())) return false;
         return (
           dt.getFullYear() === y &&
           dt.getMonth() === target.getMonth() &&
@@ -532,29 +762,49 @@ export default function HomePage() {
         );
       }).length;
 
-      return { key, label, dayMonth, count, isWeekend: target.getDay() === 0 || target.getDay() === 6 };
+      return {
+        key,
+        label,
+        dayMonth,
+        count,
+        isWeekend: target.getDay() === 0 || target.getDay() === 6,
+      };
     });
   }, [sessionsQuery.data]);
 
-  // Transform sessions into map venue markers
-  const mapVenues = useMemo(() => {
+  // Transform sessions or venues into map markers
+  const mapVenues = useMemo<MapVenueItem[]>(() => {
+    if (mapMode === "venues") {
+      return filteredDirectoryVenues.map((v) => {
+        const vId = String(v.id ?? v._id ?? v.name);
+        return {
+          id: vId,
+          venueId: vId,
+          name: v.name,
+          address: v.address || `${v.district || ""}, ${v.city || "TP.HCM"}`,
+          district: v.district,
+          city: v.city,
+          latitude: v.resolvedLat,
+          longitude: v.resolvedLng,
+          courtCount: v.courtCount || 4,
+          rating: v.rating || 4.6,
+          phone: v.phone,
+          googleMapsUrl: v.googleMapsUrl,
+          itemType: "venue",
+        };
+      });
+    }
+
     return filteredSessions.map((s) => {
-      const id = s.id ?? s._id ?? s.slug ?? "";
-      let lat = s.latitude || s.venue?.latitude;
-      let lng = s.longitude || s.venue?.longitude;
-
-      if (!lat || !lng) {
-        const fallback = resolveCoords(s.district);
-        lat = fallback[0];
-        lng = fallback[1];
-      }
-
+      const id = String(s.id ?? s._id ?? s.slug ?? "");
+      const [lat, lng] = getSessionCoords(s);
       const current = s.currentPlayers ?? s.currentPlayersCount ?? 0;
       const max = s.maxPlayers || 8;
 
       return {
         id,
         sessionId: id,
+        venueId: s.venue?._id || s.venue?.id,
         name: s.venueName || "Sân Cầu Lông",
         address:
           s.venue?.address ||
@@ -562,17 +812,21 @@ export default function HomePage() {
           `${s.district || ""}, ${s.city || "TP. Hồ Chí Minh"}`,
         district: s.district,
         city: s.city,
-        latitude: Number(lat),
-        longitude: Number(lng),
+        latitude: lat,
+        longitude: lng,
         price: s.price ?? 0,
+        hasGenderPricing: s.hasGenderPricing,
+        priceFemale: s.priceFemale,
         sessionTitle: s.title,
         slotsLeft: Math.max(0, max - current),
         maxPlayers: max,
+        currentPlayers: current,
         datetime: s.datetime,
         googleMapsUrl: s.googleMapsUrl || s.venue?.googleMapsUrl,
+        itemType: "session",
       };
     });
-  }, [filteredSessions]);
+  }, [mapMode, filteredSessions, filteredDirectoryVenues]);
 
   const updateUiFilter = (key: string, value: any) => {
     setUiFilters((curr) => ({ ...curr, [key]: value }));
@@ -593,6 +847,8 @@ export default function HomePage() {
     setSearchKeyword("");
     setActiveChip("all");
     setSelectedDateKey("");
+    setRadiusKm(null);
+    setFilterByMapBounds(false);
     setUiFilters({
       city: "",
       district: "",
@@ -647,7 +903,10 @@ export default function HomePage() {
       </div>
 
       {/* 1. Search Bar + Quick Filter Chips */}
-      <div suppressHydrationWarning className="rounded-2xl border border-slate-200/90 bg-white p-2 sm:p-2.5 shadow-xs">
+      <div
+        suppressHydrationWarning
+        className="rounded-2xl border border-slate-200/90 bg-white p-2 sm:p-2.5 shadow-xs"
+      >
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           {/* Main Search Input */}
           <div className="relative flex-1">
@@ -678,10 +937,11 @@ export default function HomePage() {
               type="button"
               suppressHydrationWarning
               onClick={() => setActiveChip("all")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "all"
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "all"
                   ? "bg-slate-900 text-white shadow-xs font-bold"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
+              }`}
             >
               Tất cả
             </button>
@@ -690,22 +950,31 @@ export default function HomePage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "saved" ? "all" : "saved")}
-              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${activeChip === "saved"
+              onClick={() =>
+                setActiveChip(activeChip === "saved" ? "all" : "saved")
+              }
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                activeChip === "saved"
                   ? "bg-amber-500 text-white shadow-xs"
                   : "border border-amber-300/80 bg-amber-50/70 text-amber-800 hover:bg-amber-100"
-                }`}
+              }`}
             >
               <Bookmark
-                className={`h-3 w-3 ${activeChip === "saved" ? "fill-white text-white" : "fill-amber-600 text-amber-600"
-                  }`}
+                className={`h-3 w-3 ${
+                  activeChip === "saved"
+                    ? "fill-white text-white"
+                    : "fill-amber-600 text-amber-600"
+                }`}
               />
               <span>Đã lưu</span>
               {savedCount > 0 && (
                 <span
                   suppressHydrationWarning
-                  className={`rounded-full px-1.5 py-0.2 text-[9.5px] font-black ${activeChip === "saved" ? "bg-white text-amber-700" : "bg-amber-200 text-amber-900"
-                    }`}
+                  className={`rounded-full px-1.5 py-0.2 text-[9.5px] font-black ${
+                    activeChip === "saved"
+                      ? "bg-white text-amber-700"
+                      : "bg-amber-200 text-amber-900"
+                  }`}
                 >
                   {savedCount}
                 </span>
@@ -716,23 +985,29 @@ export default function HomePage() {
               type="button"
               suppressHydrationWarning
               onClick={handleNearMeClick}
-              className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${activeChip === "nearby"
+              className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                activeChip === "nearby"
                   ? "bg-sky-600 text-white shadow-xs"
                   : "border border-sky-200 bg-sky-50/80 text-sky-800 hover:bg-sky-100"
-                }`}
+              }`}
             >
-              <Locate className={`h-3 w-3 ${locatingGps ? "animate-spin" : ""}`} />
+              <Locate
+                className={`h-3 w-3 ${locatingGps ? "animate-spin" : ""}`}
+              />
               <span>Gần tôi</span>
             </button>
 
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "upcoming" ? "all" : "upcoming")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "upcoming"
+              onClick={() =>
+                setActiveChip(activeChip === "upcoming" ? "all" : "upcoming")
+              }
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "upcoming"
                   ? "bg-emerald-600 text-white shadow-xs font-bold"
                   : "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                }`}
+              }`}
             >
               ⚡ Sắp tới
             </button>
@@ -740,11 +1015,14 @@ export default function HomePage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "today" ? "all" : "today")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "today"
+              onClick={() =>
+                setActiveChip(activeChip === "today" ? "all" : "today")
+              }
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "today"
                   ? "bg-emerald-600 text-white shadow-xs font-bold"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
+              }`}
             >
               🔥 Hôm nay
             </button>
@@ -752,11 +1030,14 @@ export default function HomePage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "tonight" ? "all" : "tonight")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "tonight"
+              onClick={() =>
+                setActiveChip(activeChip === "tonight" ? "all" : "tonight")
+              }
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "tonight"
                   ? "bg-emerald-600 text-white shadow-xs font-bold"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
+              }`}
             >
               🌙 Tối nay
             </button>
@@ -764,11 +1045,14 @@ export default function HomePage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "tomorrow" ? "all" : "tomorrow")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "tomorrow"
+              onClick={() =>
+                setActiveChip(activeChip === "tomorrow" ? "all" : "tomorrow")
+              }
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "tomorrow"
                   ? "bg-sky-600 text-white shadow-xs font-bold"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
+              }`}
             >
               📅 Ngày mai
             </button>
@@ -776,11 +1060,14 @@ export default function HomePage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "escrow" ? "all" : "escrow")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "escrow"
+              onClick={() =>
+                setActiveChip(activeChip === "escrow" ? "all" : "escrow")
+              }
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "escrow"
                   ? "bg-emerald-600 text-white shadow-xs font-bold"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
+              }`}
             >
               🛡️ Ký quỹ
             </button>
@@ -789,10 +1076,11 @@ export default function HomePage() {
               type="button"
               suppressHydrationWarning
               onClick={() => setActiveChip(activeChip === "tb" ? "all" : "tb")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "tb"
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "tb"
                   ? "bg-emerald-600 text-white shadow-xs font-bold"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
+              }`}
             >
               🏸 Trình TB/TB+
             </button>
@@ -800,11 +1088,14 @@ export default function HomePage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "mixed" ? "all" : "mixed")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "mixed"
+              onClick={() =>
+                setActiveChip(activeChip === "mixed" ? "all" : "mixed")
+              }
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "mixed"
                   ? "bg-emerald-600 text-white shadow-xs font-bold"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
+              }`}
             >
               👥 Đôi Nam Nữ
             </button>
@@ -812,11 +1103,14 @@ export default function HomePage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setActiveChip(activeChip === "available" ? "all" : "available")}
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${activeChip === "available"
+              onClick={() =>
+                setActiveChip(activeChip === "available" ? "all" : "available")
+              }
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                activeChip === "available"
                   ? "bg-emerald-600 text-white shadow-xs font-bold"
                   : "border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                }`}
+              }`}
             >
               🟢 Còn chỗ
             </button>
@@ -833,6 +1127,53 @@ export default function HomePage() {
             </button>
           </div>
         </div>
+
+        {/* GPS Radius Filter Strip (Visible when user location is active) */}
+        {userCoords && (
+          <div className="mt-2 pt-2 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 bg-sky-50/50 rounded-xl px-2.5 py-1.5 text-xs">
+            <div className="flex items-center gap-1.5 text-sky-900 font-bold text-[11px]">
+              <Locate className="h-3.5 w-3.5 text-sky-600" />
+              <span>Bán kính quanh vị trí của bạn:</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {[
+                { label: "Mọi khoảng cách", val: null },
+                { label: "≤ 3 km", val: 3 },
+                { label: "≤ 5 km", val: 5 },
+                { label: "≤ 10 km", val: 10 },
+                { label: "≤ 15 km", val: 15 },
+              ].map((opt) => {
+                const isSelected = radiusKm === opt.val;
+                return (
+                  <button
+                    key={String(opt.val)}
+                    type="button"
+                    onClick={() => setRadiusKm(opt.val)}
+                    className={`rounded-lg px-2 py-0.5 text-[10.5px] font-bold transition ${
+                      isSelected
+                        ? "bg-sky-600 text-white shadow-2xs"
+                        : "bg-white text-sky-800 border border-sky-200 hover:bg-sky-100"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setUserCoords(null);
+                  setRadiusKm(null);
+                  if (activeChip === "nearby") setActiveChip("all");
+                }}
+                className="ml-1 text-[10.5px] font-semibold text-slate-400 hover:text-rose-600 px-1"
+                title="Tắt định vị GPS"
+              >
+                ✕ Tắt GPS
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Expandable Advanced Filters */}
         {showAdvancedFilters && (
@@ -887,15 +1228,19 @@ export default function HomePage() {
                   className="mt-0.5 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-emerald-400 cursor-pointer"
                 >
                   <option value="">Tất cả trình độ</option>
-                  {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map((group) => (
-                    <optgroup key={group} label={group}>
-                      {SKILL_OPTIONS.filter((s) => s.group === group).map((s) => (
-                        <option key={s.value} value={s.value}>
-                          {s.value} ({s.desc.split(" · ")[0]})
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
+                  {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map(
+                    (group) => (
+                      <optgroup key={group} label={group}>
+                        {SKILL_OPTIONS.filter((s) => s.group === group).map(
+                          (s) => (
+                            <option key={s.value} value={s.value}>
+                              {s.value} ({s.desc.split(" · ")[0]})
+                            </option>
+                          ),
+                        )}
+                      </optgroup>
+                    ),
+                  )}
                 </select>
               </label>
 
@@ -1016,75 +1361,115 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 2. Toolbar: Count, Quick Create & View Switcher */}
-      <div suppressHydrationWarning className="flex items-center justify-between gap-2 pt-0.5">
+      {/* 2. Toolbar: Count, Map Mode Switcher & View Switcher */}
+      <div
+        suppressHydrationWarning
+        className="flex flex-wrap items-center justify-between gap-2 pt-0.5"
+      >
         <div className="flex items-center gap-2">
           <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-ping shrink-0" />
           <h1 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
-            Kèo Cầu Lông Đang Mở
+            {mapMode === "venues"
+              ? "Mạng Lưới Sân Cầu Lông"
+              : "Kèo Cầu Lông Đang Mở"}
           </h1>
-          <span suppressHydrationWarning className="rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-black text-emerald-800">
-            {filteredSessions.length} kèo
+          <span
+            suppressHydrationWarning
+            className="rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-black text-emerald-800"
+          >
+            {mapMode === "venues"
+              ? `${filteredDirectoryVenues.length} sân`
+              : `${filteredSessions.length} kèo`}
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Quick Create Match button */}
-          <Link
-            href="/sessions/create"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition active:scale-95"
-          >
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span>Tạo kèo</span>
-          </Link>
-
-          {/* List vs Grid Switcher */}
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          {/* Mode Switcher: Kèo Đang Mở vs Tất Cả Sân Cầu Lông */}
           <div className="flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80">
             <button
               type="button"
-              suppressHydrationWarning
-              onClick={() => setViewMode("list")}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${viewMode === "list"
+              onClick={() => {
+                setMapMode("sessions");
+                setSelectedSessionId(null);
+              }}
+              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                mapMode === "sessions"
                   ? "bg-white text-emerald-800 shadow-xs"
                   : "text-slate-500 hover:text-slate-800"
-                }`}
-              title="Danh sách ngang gọn"
+              }`}
             >
-              <LayoutList className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Danh sách</span>
+              <span>🏸 Kèo đang mở</span>
             </button>
             <button
               type="button"
-              suppressHydrationWarning
-              onClick={() => setViewMode("grid")}
-              className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${viewMode === "grid"
-                  ? "bg-white text-emerald-800 shadow-xs"
+              onClick={() => {
+                setMapMode("venues");
+                setSelectedSessionId(null);
+              }}
+              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                mapMode === "venues"
+                  ? "bg-white text-teal-800 shadow-xs"
                   : "text-slate-500 hover:text-slate-800"
-                }`}
-              title="Lưới 2 cột gọn"
+              }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Lưới</span>
+              <Building2 className="h-3 w-3 text-teal-600" />
+              <span>Bản đồ Sân</span>
             </button>
           </div>
+
+          {/* List vs Grid Switcher (Desktop/Mobile List) */}
+          {mapMode === "sessions" && (
+            <div className="flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80">
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={() => setViewMode("list")}
+                className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                  viewMode === "list"
+                    ? "bg-white text-emerald-800 shadow-xs"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+                title="Danh sách ngang gọn"
+              >
+                <LayoutList className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Danh sách</span>
+              </button>
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={() => setViewMode("grid")}
+                className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                  viewMode === "grid"
+                    ? "bg-white text-emerald-800 shadow-xs"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+                title="Lưới 2 cột gọn"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Lưới</span>
+              </button>
+            </div>
+          )}
 
           {/* Mobile Map vs Cards Toggle */}
           <div className="flex items-center lg:hidden">
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => setMobileView(mobileView === "list" ? "map" : "list")}
+              onClick={() =>
+                setMobileView(mobileView === "list" ? "map" : "list")
+              }
               className="flex items-center gap-1 rounded-xl border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-800 shadow-xs transition hover:bg-emerald-50 active:scale-95"
             >
               {mobileView === "list" ? (
                 <>
                   <MapIcon className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Bản đồ</span>
+                  <span>Xem Bản đồ</span>
                 </>
               ) : (
                 <>
                   <List className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Danh sách</span>
+                  <span>Xem Danh sách</span>
                 </>
               )}
             </button>
@@ -1094,12 +1479,146 @@ export default function HomePage() {
 
       {/* 3. Split-View Layout (Cards on Left + Interactive Map on Right) */}
       <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
-        {/* Left Column: Match Cards */}
+        {/* Left Column: Match Cards or Venues Directory */}
         <div
-          className={`space-y-2 sm:space-y-2.5 lg:col-span-7 ${mobileView === "map" ? "hidden lg:block" : "block"
-            }`}
+          className={`space-y-2 sm:space-y-2.5 ${
+            desktopMapExpanded ? "lg:col-span-5" : "lg:col-span-7"
+          } ${mobileView === "map" ? "hidden lg:block" : "block"}`}
         >
-          {sessionsQuery.isLoading ? (
+          {mapMode === "venues" ? (
+            /* VENUES DIRECTORY LIST */
+            <div className="space-y-2.5">
+              {filteredDirectoryVenues.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+                  <span className="text-3xl">🏟️</span>
+                  <h3 className="mt-2 text-sm font-bold text-slate-800">
+                    Không tìm thấy sân cầu lông trong khu vực này
+                  </h3>
+                  <p className="mt-1 max-w-xs text-xs text-slate-500">
+                    Hãy thử thu nhỏ bản đồ, tắt lọc khung bản đồ hoặc chọn quận
+                    khác.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="mt-3 rounded-full bg-teal-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-teal-700 transition"
+                  >
+                    Đặt lại bộ lọc
+                  </button>
+                </div>
+              ) : (
+                filteredDirectoryVenues.map((venue: any, idx: number) => {
+                  const vId = String(venue.id ?? venue._id ?? `venue-${idx}`);
+                  const isSelected = selectedSessionId === vId;
+
+                  return (
+                    <div
+                      key={vId}
+                      onMouseEnter={() => setSelectedSessionId(vId)}
+                      onClick={() => setSelectedSessionId(vId)}
+                      className={`cursor-pointer rounded-2xl border bg-white p-3.5 shadow-xs transition-all duration-200 hover:border-teal-400 hover:shadow-md ${
+                        isSelected
+                          ? "border-teal-500 ring-2 ring-teal-500/70 bg-teal-50/20"
+                          : "border-slate-200/90"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="rounded-md bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 text-[10px] font-bold text-teal-800">
+                              🏟️ {venue.courtCount || 4} sân
+                            </span>
+                            <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-50 border border-amber-200/70 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                              <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+                              {Number(venue.rating || 4.6).toFixed(1)}
+                            </span>
+                            {venue.distKm !== null && (
+                              <span className="rounded-md bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">
+                                📍 {formatDistanceKm(venue.distKm)} · ~
+                                {estimateTravelMinutes(venue.distKm)}p
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="mt-1 text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                            {venue.name}
+                          </h3>
+                          <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500 truncate">
+                            <MapPin className="h-3 w-3 text-teal-600 shrink-0" />
+                            <span className="truncate">
+                              {venue.address ||
+                                `${venue.district}, ${venue.city}`}
+                            </span>
+                          </p>
+                        </div>
+
+                        <div className="shrink-0 text-right">
+                          <span className="text-xs font-extrabold text-teal-700 block">
+                            {(
+                              venue.priceRange?.min || 70000
+                            ).toLocaleString("vi-VN")}
+                            đ+
+                          </span>
+                          <span className="text-[9.5px] text-slate-400">
+                            / giờ thuê sân
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                          <span>
+                            🕒 {venue.openingHours?.open || "06:00"} -{" "}
+                            {venue.openingHours?.close || "22:30"}
+                          </span>
+                          {venue.phone && (
+                            <span className="inline-flex items-center gap-0.5 text-slate-600">
+                              <Phone className="h-3 w-3 text-slate-400" />
+                              {venue.phone}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <Link
+                            href={`/sessions/create?venueId=${encodeURIComponent(
+                              vId,
+                            )}&venueName=${encodeURIComponent(
+                              venue.name,
+                            )}&district=${encodeURIComponent(
+                              venue.district || "",
+                            )}&city=${encodeURIComponent(
+                              venue.city || "Hồ Chí Minh",
+                            )}&lat=${venue.resolvedLat}&lng=${
+                              venue.resolvedLng
+                            }`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 rounded-xl bg-teal-600 hover:bg-teal-700 px-2.5 py-1 text-[11px] font-bold text-white transition"
+                          >
+                            <PlusCircle className="h-3 w-3" />
+                            <span>Tạo kèo tại sân</span>
+                          </Link>
+
+                          <a
+                            href={
+                              venue.googleMapsUrl ||
+                              `https://www.google.com/maps/dir/?api=1&destination=${venue.resolvedLat},${venue.resolvedLng}`
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition"
+                          >
+                            <Navigation className="h-3 w-3 text-teal-600" />
+                            <span>Chỉ đường</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          ) : sessionsQuery.isLoading ? (
             <div className="flex flex-col gap-2.5">
               {[1, 2, 3, 4].map((n) => (
                 <div
@@ -1132,7 +1651,8 @@ export default function HomePage() {
                   Bạn chưa lưu kèo nào
                 </h3>
                 <p className="mt-1 max-w-xs text-xs text-slate-500 leading-relaxed">
-                  Khi lướt các buổi chơi, hãy bấm biểu tượng lưu (🔖) trên thẻ kèo để xem lại sau bất cứ lúc nào!
+                  Khi lướt các buổi chơi, hãy bấm biểu tượng lưu (🔖) trên thẻ
+                  kèo để xem lại sau bất cứ lúc nào!
                 </p>
                 <button
                   type="button"
@@ -1149,7 +1669,9 @@ export default function HomePage() {
                   Không tìm thấy buổi chơi nào
                 </h3>
                 <p className="mt-1 max-w-xs text-xs text-slate-500">
-                  Hãy thử chọn quận khác, xóa từ khóa tìm kiếm hoặc bấm đặt lại bộ lọc.
+                  {filterByMapBounds
+                    ? "Không có kèo nào trong vùng bản đồ đang mở. Hãy kéo/thu nhỏ bản đồ hoặc tắt lọc khung bản đồ."
+                    : "Hãy thử chọn quận khác, xóa từ khóa tìm kiếm hoặc bấm đặt lại bộ lọc."}
                 </p>
                 <button
                   type="button"
@@ -1164,19 +1686,33 @@ export default function HomePage() {
             /* LIST VIEW: Compact Horizontal Cards */
             <div className="flex flex-col gap-2 sm:gap-2.5">
               {filteredSessions.map((session: any, idx: number) => {
-                const sId =
-                  session.id ?? session._id ?? session.slug ?? `session-${idx}`;
+                const sId = String(
+                  session.id ?? session._id ?? session.slug ?? `session-${idx}`,
+                );
                 const isSelected = selectedSessionId === sId;
+                const [lat, lng] = getSessionCoords(session);
+                const distKm = userCoords
+                  ? getDistanceKm(userCoords[0], userCoords[1], lat, lng)
+                  : null;
 
                 return (
                   <div
                     key={sId}
                     onMouseEnter={() => setSelectedSessionId(sId)}
-                    className={`transition-all duration-200 ${isSelected
+                    className={`relative transition-all duration-200 ${
+                      isSelected
                         ? "ring-2 ring-emerald-500/80 rounded-2xl scale-[1.005]"
                         : ""
-                      }`}
+                    }`}
                   >
+                    {distKm !== null && (
+                      <div className="mb-1 flex items-center justify-between px-2 text-[10.5px] font-bold text-sky-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200/80 px-2 py-0.5">
+                          📍 Cách bạn {formatDistanceKm(distKm)} · ~
+                          {estimateTravelMinutes(distKm)} phút đi xe
+                        </span>
+                      </div>
+                    )}
                     <MatchCard session={session} layout="horizontal" />
                   </div>
                 );
@@ -1186,18 +1722,20 @@ export default function HomePage() {
             /* GRID VIEW: 2-Column Compact Grid */
             <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
               {filteredSessions.map((session: any, idx: number) => {
-                const sId =
-                  session.id ?? session._id ?? session.slug ?? `session-${idx}`;
+                const sId = String(
+                  session.id ?? session._id ?? session.slug ?? `session-${idx}`,
+                );
                 const isSelected = selectedSessionId === sId;
 
                 return (
                   <div
                     key={sId}
                     onMouseEnter={() => setSelectedSessionId(sId)}
-                    className={`transition-all duration-200 ${isSelected
+                    className={`transition-all duration-200 ${
+                      isSelected
                         ? "ring-2 ring-emerald-500/80 rounded-2xl scale-[1.01]"
                         : ""
-                      }`}
+                    }`}
                   >
                     <MatchCard session={session} layout="grid" />
                   </div>
@@ -1209,29 +1747,87 @@ export default function HomePage() {
 
         {/* Right Column: Sticky Interactive Leaflet Map */}
         <div
-          className={`lg:col-span-5 ${mobileView === "list" ? "hidden lg:block" : "block"
-            }`}
+          className={`${
+            desktopMapExpanded ? "lg:col-span-7" : "lg:col-span-5"
+          } ${mobileView === "list" ? "hidden lg:block" : "block"}`}
         >
-          <div className="sticky top-16 sm:top-20">
-            <div className="flex items-center justify-between px-1 pb-1.5 text-xs">
-              <span className="flex items-center gap-1.5 font-bold text-slate-700">
-                <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Bản đồ vị trí sân ({mapVenues.length} điểm)</span>
-              </span>
-              <span className="text-[10.5px] text-slate-400">
-                Nhấp ghim để xem kèo
-              </span>
+          <div className="sticky top-16 sm:top-20 space-y-1.5">
+            {/* Map Control Header Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs shadow-2xs">
+              <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span>
+                  {mapMode === "venues"
+                    ? `Bản đồ Sân (${mapVenues.length})`
+                    : `Bản đồ Kèo (${mapVenues.length})`}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {/* Filter by Map Bounds Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setFilterByMapBounds((prev) => !prev)}
+                  title="Tự động lọc danh sách theo vùng bản đồ đang nhìn thấy"
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10.5px] font-bold transition ${
+                    filterByMapBounds
+                      ? "bg-emerald-600 text-white shadow-2xs"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  <Compass className="h-3 w-3" />
+                  <span>Lọc theo khung hình</span>
+                </button>
+
+                {/* Desktop Expand/Shrink Map Column Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setDesktopMapExpanded((prev) => !prev)}
+                  title={
+                    desktopMapExpanded
+                      ? "Thu gọn cột bản đồ"
+                      : "Mở rộng cột bản đồ lớn hơn"
+                  }
+                  className="hidden lg:inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10.5px] font-semibold text-slate-700 hover:bg-slate-50 transition"
+                >
+                  {desktopMapExpanded ? (
+                    <>
+                      <Minimize2 className="h-3 w-3 text-slate-500" />
+                      <span>Chia cân đối</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="h-3 w-3 text-emerald-600" />
+                      <span>Mở rộng bản đồ</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             <MapWrapper
               venues={mapVenues}
               selectedId={selectedSessionId}
-              onSelectVenue={(id) => setSelectedSessionId(id)}
-              className="h-[calc(100vh-8.5rem)] min-h-[420px] w-full rounded-2xl"
+              onSelectVenue={(id) => setSelectedSessionId(id || null)}
+              externalUserLocation={userCoords}
+              onUserLocationChange={(coords) => {
+                setUserCoords(coords);
+              }}
+              radiusKm={radiusKm}
+              onBoundsChange={(b) => setMapBounds(b)}
+              className="h-[calc(100vh-9.5rem)] min-h-[440px] w-full rounded-2xl"
             />
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={null}>
+      <HomePageContent />
+    </Suspense>
   );
 }

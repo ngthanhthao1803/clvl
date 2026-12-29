@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Venue } from "../models/Venue.js";
 import { AppError } from "../utils/AppError.js";
 import { readFile } from "node:fs/promises";
@@ -33,9 +34,32 @@ function toVietnameseRegexPattern(str) {
     .join("");
 }
 
+function extractDistrict(entry) {
+  const text = [
+    entry.neighborhood,
+    entry.address,
+    entry.searchString,
+    entry.state,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const match = text.match(
+    /(Quận\s+\d+|Quận\s+[A-Za-zÀ-ỹ]+|Huyện\s+[A-Za-zÀ-ỹ\s]+|Thành phố\s+[A-Za-zÀ-ỹ\s]+|TP\.\s*Thủ Đức|Thủ Đức|Bình Thạnh|Tân Bình|Tân Phú|Gò Vấp|Phú Nhuận|Bình Tân|Hóc Môn|Bình Chánh|Củ Chi|Nhà Bè|Cầu Giấy|Đống Đa|Ba Đình|Hai Bà Trưng|Hoàn Kiếm|Thanh Xuân|Tây Hồ|Long Biên|Nam Từ Liêm|Bắc Từ Liêm|Hà Đông|Hoàng Mai)/i,
+  );
+
+  if (match) {
+    const d = match[0].trim();
+    if (d.toLowerCase() === "thủ đức") return "TP. Thủ Đức";
+    return d;
+  }
+
+  return entry.neighborhood || entry.state || "Quận 10";
+}
+
 let cachedCourts = null;
 
-async function getFallbackCourts() {
+export async function getFallbackCourts() {
   if (cachedCourts) return cachedCourts;
   try {
     const COURTS_INFO_PATH = new URL("../../../courts_info.json", import.meta.url);
@@ -51,16 +75,50 @@ async function getFallbackCourts() {
       const normName = normalizeText(d.title);
       if (seen.has(normName)) continue;
       seen.add(normName);
+
+      const lat = d.location?.lat ? Number(d.location.lat) : undefined;
+      const lng = d.location?.lng ? Number(d.location.lng) : undefined;
+      const hasGeo =
+        typeof lat === "number" &&
+        !Number.isNaN(lat) &&
+        typeof lng === "number" &&
+        !Number.isNaN(lng);
+
+      const address = (d.address || d.street || d.title).trim();
+      const district = extractDistrict(d);
+      let city = d.city || "Hồ Chí Minh";
+      if (
+        city.includes("Hồ Chí Minh") ||
+        city.includes("HCM") ||
+        city.includes("SG")
+      ) {
+        city = "Hồ Chí Minh";
+      }
+
       cachedCourts.push({
-        _id: d.placeId || normName,
-        id: d.placeId || normName,
+        _id: d.placeId || normName.replace(/\s+/g, "-"),
+        id: d.placeId || normName.replace(/\s+/g, "-"),
         name: d.title.trim(),
-        address: (d.address || d.street || d.title).trim(),
-        district: d.neighborhood || d.state || "Hồ Chí Minh",
-        city: d.city || "Hồ Chí Minh",
-        rating: Number(d.totalScore) || 4.5,
-        reviewCount: Number(d.reviewsCount) || 10,
-        courtCount: 4,
+        address,
+        district,
+        city,
+        rating: Number(d.totalScore) || 4.6,
+        reviewCount: Number(d.reviewsCount) || 12,
+        courtCount: Number(d.courtCount) || 4,
+        openingHours: { open: "06:00", close: "22:30" },
+        priceRange: { min: 70000, max: 130000 },
+        images: d.imageUrl ? [d.imageUrl] : [],
+        phone: d.phone || "",
+        latitude: hasGeo ? lat : undefined,
+        longitude: hasGeo ? lng : undefined,
+        location: hasGeo
+          ? { type: "Point", coordinates: [lng, lat] }
+          : undefined,
+        googleMapsUrl:
+          d.url ||
+          `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+            d.title + " " + address,
+          )}`,
         isActive: true,
       });
     }
@@ -71,12 +129,24 @@ async function getFallbackCourts() {
 }
 
 export async function createVenue(ownerId, payload) {
-  return Venue.create({ ...payload, owner: ownerId });
+  const doc = { ...payload, owner: ownerId };
+  if (
+    typeof doc.latitude === "number" &&
+    typeof doc.longitude === "number" &&
+    !Number.isNaN(doc.latitude) &&
+    !Number.isNaN(doc.longitude)
+  ) {
+    doc.location = {
+      type: "Point",
+      coordinates: [doc.longitude, doc.latitude],
+    };
+  }
+  return Venue.create(doc);
 }
 
 export async function listVenues(filters = {}) {
   const query = { isActive: true };
-  const limit = Math.min(Number(filters.limit) || 20, 50);
+  const limit = Math.min(Number(filters.limit) || 20, 150);
 
   if (filters.city) query.city = new RegExp(filters.city, "i");
   if (filters.district) query.district = new RegExp(filters.district, "i");
@@ -96,13 +166,15 @@ export async function listVenues(filters = {}) {
         $or: [{ name: regex }, { address: regex }, { district: regex }],
       })
         .sort({ rating: -1, reviewCount: -1 })
-        .limit(limit);
+        .limit(limit)
+        .lean();
 
       // 2. Normalized text matching fallback for diacritic-free typing (e.g. "ky hoa" -> "Kỳ Hòa")
       if (venues.length < limit) {
         const candidates = await Venue.find(query)
           .sort({ rating: -1, reviewCount: -1 })
-          .limit(300);
+          .limit(300)
+          .lean();
 
         const existingIds = new Set(venues.map((v) => v._id.toString()));
         for (const candidate of candidates) {
@@ -127,53 +199,127 @@ export async function listVenues(filters = {}) {
     } else {
       venues = await Venue.find(query)
         .sort({ rating: -1, reviewCount: -1, createdAt: -1 })
-        .limit(limit);
+        .limit(limit)
+        .lean();
     }
 
     // 3. Resilient fallback if DB was empty
     if (!venues || venues.length === 0) {
       const fallbackList = await getFallbackCourts();
-      const filteredFallback = search
-        ? fallbackList.filter((v) => {
-            const haystack = [v.name, v.address, v.district, v.city]
-              .map(normalizeText)
-              .join(" ");
-            return haystack.includes(search);
-          })
-        : fallbackList;
-      return filteredFallback.slice(0, limit);
-    }
-
-    return venues;
-  } catch (error) {
-    console.warn("MongoDB query failed, falling back to JSON venues:", error.message);
-    const fallbackList = await getFallbackCourts();
-    const filteredFallback = search
-      ? fallbackList.filter((v) => {
+      const filteredFallback = fallbackList.filter((v) => {
+        if (
+          filters.district &&
+          !normalizeText(v.district).includes(normalizeText(filters.district))
+        ) {
+          return false;
+        }
+        if (
+          filters.city &&
+          !normalizeText(v.city).includes(normalizeText(filters.city))
+        ) {
+          return false;
+        }
+        if (search) {
           const haystack = [v.name, v.address, v.district, v.city]
             .map(normalizeText)
             .join(" ");
           return haystack.includes(search);
-        })
-      : fallbackList;
+        }
+        return true;
+      });
+      return filteredFallback.slice(0, limit);
+    }
+
+    // Enrich any DB venue missing coordinates with fallback court coordinates
+    const fallbackList = await getFallbackCourts();
+    const fallbackByName = new Map(
+      fallbackList.map((f) => [normalizeText(f.name), f]),
+    );
+
+    return venues.map((v) => {
+      if (!v.latitude || !v.longitude) {
+        const match = fallbackByName.get(normalizeText(v.name));
+        if (match?.latitude && match?.longitude) {
+          return {
+            ...v,
+            latitude: match.latitude,
+            longitude: match.longitude,
+            googleMapsUrl: v.googleMapsUrl || match.googleMapsUrl,
+          };
+        }
+      }
+      return v;
+    });
+  } catch (error) {
+    console.warn(
+      "MongoDB query failed, falling back to JSON venues:",
+      error.message,
+    );
+    const fallbackList = await getFallbackCourts();
+    const filteredFallback = fallbackList.filter((v) => {
+      if (
+        filters.district &&
+        !normalizeText(v.district).includes(normalizeText(filters.district))
+      ) {
+        return false;
+      }
+      if (search) {
+        const haystack = [v.name, v.address, v.district, v.city]
+          .map(normalizeText)
+          .join(" ");
+        return haystack.includes(search);
+      }
+      return true;
+    });
     return filteredFallback.slice(0, limit);
   }
 }
 
 export async function getVenueById(venueId) {
-  const venue = await Venue.findOne({ _id: venueId, isActive: true }).populate(
-    "owner",
+  try {
+    if (mongoose.Types.ObjectId.isValid(venueId)) {
+      const venue = await Venue.findOne({
+        _id: venueId,
+        isActive: true,
+      })
+        .populate("owner")
+        .lean();
+      if (venue) {
+        return venue;
+      }
+    }
+  } catch {}
+
+  const fallbackList = await getFallbackCourts();
+  const found = fallbackList.find(
+    (v) =>
+      String(v.id) === String(venueId) ||
+      String(v._id) === String(venueId) ||
+      normalizeText(v.name) === normalizeText(venueId),
   );
-  if (!venue) {
-    throw new AppError("Venue not found", 404);
+  if (found) {
+    return found;
   }
-  return venue;
+
+  throw new AppError("Venue not found", 404);
 }
 
 export async function updateVenue(ownerId, venueId, updates) {
+  const payload = { ...updates };
+  if (
+    typeof payload.latitude === "number" &&
+    typeof payload.longitude === "number" &&
+    !Number.isNaN(payload.latitude) &&
+    !Number.isNaN(payload.longitude)
+  ) {
+    payload.location = {
+      type: "Point",
+      coordinates: [payload.longitude, payload.latitude],
+    };
+  }
   const venue = await Venue.findOneAndUpdate(
     { _id: venueId, owner: ownerId, isActive: true },
-    { $set: updates },
+    { $set: payload },
     { new: true, runValidators: true },
   );
   if (!venue) {

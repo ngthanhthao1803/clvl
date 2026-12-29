@@ -1062,3 +1062,203 @@ export function getDistricts(provinceName?: string): string[] {
   );
   return found ? found.districts : [];
 }
+
+/**
+ * Coordinates for districts across major badminton cities in Vietnam
+ */
+export const VIETNAM_DISTRICT_COORDS: Record<string, [number, number]> = {
+  // TP. Hồ Chí Minh
+  "1": [10.7769, 106.7009],
+  "2": [10.7872, 106.7499],
+  "3": [10.7844, 106.6844],
+  "4": [10.7645, 106.7042],
+  "5": [10.754, 106.6634],
+  "6": [10.7481, 106.6352],
+  "7": [10.734, 106.7218],
+  "8": [10.7241, 106.6286],
+  "9": [10.8428, 106.7797],
+  "10": [10.7746, 106.6669],
+  "11": [10.7674, 106.6534],
+  "12": [10.8672, 106.6413],
+  "bình thạnh": [10.8106, 106.7091],
+  "tân bình": [10.8015, 106.6558],
+  "tân phú": [10.79, 106.628],
+  "phú nhuận": [10.7992, 106.6803],
+  "gò vấp": [10.8387, 106.6653],
+  "bình tân": [10.7654, 106.6039],
+  "thủ đức": [10.8494, 106.7537],
+  "hóc môn": [10.8963, 106.5841],
+  "bình chánh": [10.6874, 106.5938],
+  "củ chi": [11.0067, 106.4946],
+  "nhà bè": [10.6583, 106.7326],
+  "cần giờ": [10.4114, 106.9547],
+  // Hà Nội
+  "ba đình": [21.0341, 105.8143],
+  "hoàn kiếm": [21.0285, 105.8542],
+  "tây hồ": [21.0689, 105.8225],
+  "long biên": [21.0362, 105.8944],
+  "cầu giấy": [21.0362, 105.7906],
+  "đống đa": [21.0181, 105.8292],
+  "hai bà trưng": [21.0091, 105.8544],
+  "hoàng mai": [20.9749, 105.8562],
+  "thanh xuân": [20.9938, 105.8049],
+  "nam từ liêm": [21.0125, 105.7606],
+  "bắc từ liêm": [21.0725, 105.7592],
+  "hà đông": [20.9558, 105.7564],
+  "gia lâm": [21.0191, 105.9381],
+  "đông anh": [21.1394, 105.8467],
+  "thanh trì": [20.9411, 105.8481],
+  // Đà Nẵng
+  "hải châu": [16.0544, 108.2208],
+  "thanh khê": [16.0664, 108.1904],
+  "sơn trà": [16.0862, 108.2398],
+  "ngũ hành sơn": [16.0025, 108.2492],
+  "liên chiểu": [16.0748, 108.1489],
+  "cẩm lệ": [16.0172, 108.1997],
+  // Bình Dương & Đồng Nai & Cần Thơ & Hải Phòng
+  "thủ dầu một": [10.9804, 106.6519],
+  "thuận an": [10.9088, 106.7124],
+  "dĩ an": [10.8936, 106.7689],
+  "tân uyên": [11.0663, 106.7925],
+  "bến cát": [11.1481, 106.5945],
+  "biên hòa": [10.9574, 106.8427],
+  "long khánh": [10.9333, 107.2428],
+  "long thành": [10.7852, 106.9522],
+  "ninh kiều": [10.0342, 105.7806],
+  "bình thủy": [10.0683, 105.7441],
+  "cái răng": [10.0033, 105.7644],
+  "ngô quyền": [20.8588, 106.7019],
+  "lê chân": [20.8406, 106.6789],
+  "hồng bàng": [20.8617, 106.6694],
+  "nha trang": [12.2388, 109.1967],
+  "đà lạt": [11.9404, 108.4583],
+  "vũng tàu": [10.346, 107.0843],
+  "hạ long": [20.9599, 107.0425],
+  "huế": [16.4637, 107.5909],
+};
+
+export const VIETNAM_PROVINCE_COORDS: Record<string, [number, number]> = {
+  "hồ chí minh": [10.8231, 106.6297],
+  "hà nội": [21.0285, 105.8542],
+  "đà nẵng": [16.0544, 108.2022],
+  "bình dương": [10.9804, 106.6519],
+  "đồng nai": [10.9574, 106.8427],
+  "hải phòng": [20.8449, 106.6881],
+  "cần thơ": [10.0452, 105.7469],
+  "bà rịa - vũng tàu": [10.346, 107.0843],
+  "khánh hòa": [12.2388, 109.1967],
+  "lâm đồng": [11.9404, 108.4583],
+  "quảng ninh": [20.9599, 107.0425],
+  "bắc ninh": [21.1861, 106.0763],
+  "thừa thiên huế": [16.4637, 107.5909],
+  "an giang": [10.3864, 105.4352],
+  "bắc giang": [21.2731, 106.1946],
+  "bình định": [13.782, 109.2197],
+  "bình thuận": [10.9289, 108.1021],
+  "cà mau": [9.1768, 105.1524],
+  "đắk lắk": [12.6667, 108.05],
+  "gia lai": [13.9833, 108.0],
+  "hải dương": [20.9373, 106.3146],
+  "kiên giang": [10.0125, 105.0809],
+  "long an": [10.5333, 106.4167],
+  "nam định": [20.4388, 106.1621],
+  "nghệ an": [18.6796, 105.6813],
+  "ninh bình": [20.2506, 105.9745],
+  "phú thọ": [21.3228, 105.402],
+  "quảng nam": [15.5736, 108.4741],
+  "quảng ngãi": [15.1214, 108.8044],
+  "tây ninh": [11.31, 106.0983],
+  "thái bình": [20.4463, 106.3366],
+  "thái nguyên": [21.5942, 105.8482],
+  "thanh hóa": [19.8067, 105.7852],
+  "tiền giang": [10.36, 106.36],
+  "vĩnh long": [10.2537, 105.9722],
+  "vĩnh phúc": [21.3089, 105.6049],
+};
+
+function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Resolves coordinates from district & city, applying a small deterministic sub-district offset
+ * when `seedName` is provided so different courts in the same district don't overlap on the exact same pixel.
+ */
+export function resolveLocationCoords(
+  district?: string,
+  city?: string,
+  seedName?: string,
+): [number, number] {
+  let base: [number, number] = [10.8231, 106.6297];
+
+  if (district) {
+    const cleanedDistrict = district
+      .toLowerCase()
+      .replace(/^(quận|huyện|thành phố|thị xã|tp\.?)\s+/i, "")
+      .trim();
+    if (VIETNAM_DISTRICT_COORDS[cleanedDistrict]) {
+      base = VIETNAM_DISTRICT_COORDS[cleanedDistrict];
+    }
+  }
+
+  if (base[0] === 10.8231 && base[1] === 106.6297 && city) {
+    const cleanedCity = city
+      .toLowerCase()
+      .replace(/^(thành phố|tỉnh|tp\.?)\s+/i, "")
+      .trim();
+    if (VIETNAM_PROVINCE_COORDS[cleanedCity]) {
+      base = VIETNAM_PROVINCE_COORDS[cleanedCity];
+    }
+  }
+
+  if (seedName && seedName.trim().length > 0) {
+    const hash = hashSeed(seedName.trim().toLowerCase());
+    // Deterministic offset within ~450m radius so distinct venues in the same district spread naturally
+    const angle = ((hash % 360) * Math.PI) / 180;
+    const radius = 0.0012 + ((hash >> 8) % 100) * 0.000032;
+    return [
+      Number((base[0] + Math.sin(angle) * radius).toFixed(6)),
+      Number((base[1] + Math.cos(angle) * radius).toFixed(6)),
+    ];
+  }
+
+  return base;
+}
+
+export function getDistanceKm(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function formatDistanceKm(km?: number | null): string {
+  if (km === undefined || km === null || Number.isNaN(km)) return "";
+  if (km < 1) {
+    return `${Math.max(50, Math.round(km * 1000))} m`;
+  }
+  return `${km.toFixed(1)} km`;
+}
+
+export function estimateTravelMinutes(km?: number | null): number {
+  if (km === undefined || km === null || Number.isNaN(km)) return 0;
+  // Average urban motorbike speed in Vietnam ~24 km/h + 2 min buffer
+  return Math.max(2, Math.round((km / 24) * 60 + 2));
+}
+

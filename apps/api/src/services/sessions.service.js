@@ -5,6 +5,7 @@ import { Payment } from "../models/Payment.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import { createNotification } from "./notifications.service.js";
+import { getFallbackCourts } from "./venues.service.js";
 
 const DEFAULT_SESSION_COVER = "/images/covers/badminton.jpg";
 
@@ -176,10 +177,32 @@ export async function createSession(hostId, payload) {
   );
 
   let geoFields = {};
+  if (
+    typeof payload.latitude === "number" &&
+    !Number.isNaN(payload.latitude) &&
+    typeof payload.longitude === "number" &&
+    !Number.isNaN(payload.longitude)
+  ) {
+    geoFields = {
+      latitude: payload.latitude,
+      longitude: payload.longitude,
+      location: {
+        type: "Point",
+        coordinates: [payload.longitude, payload.latitude],
+      },
+      ...(payload.googleMapsUrl ? { googleMapsUrl: payload.googleMapsUrl } : {}),
+    };
+  }
+
   const venueIdToLook = payload.venueId || payload.venue;
-  if (venueIdToLook) {
+  const validVenueObjectId =
+    venueIdToLook && mongoose.Types.ObjectId.isValid(venueIdToLook)
+      ? venueIdToLook
+      : undefined;
+
+  if (!geoFields.latitude && validVenueObjectId) {
     try {
-      const vDoc = await Venue.findById(venueIdToLook).lean();
+      const vDoc = await Venue.findById(validVenueObjectId).lean();
       if (vDoc?.latitude && vDoc?.longitude) {
         geoFields = {
           latitude: vDoc.latitude,
@@ -203,12 +226,34 @@ export async function createSession(hostId, payload) {
       }
     } catch {}
   }
+  if (!geoFields.latitude && (venueIdToLook || payload.venueName)) {
+    try {
+      const fallbackCourts = await getFallbackCourts();
+      const found = fallbackCourts.find(
+        (c) =>
+          (venueIdToLook && String(c.id) === String(venueIdToLook)) ||
+          (payload.venueName &&
+            c.name.toLowerCase() === String(payload.venueName).trim().toLowerCase()),
+      );
+      if (found?.latitude && found?.longitude) {
+        geoFields = {
+          latitude: found.latitude,
+          longitude: found.longitude,
+          location: {
+            type: "Point",
+            coordinates: [found.longitude, found.latitude],
+          },
+          googleMapsUrl: found.googleMapsUrl,
+        };
+      }
+    } catch {}
+  }
 
   const session = await Session.create({
     ...payload,
     ...geoFields,
     ...(normalizedSkills ? { skillRequirements: normalizedSkills } : {}),
-    venue: payload.venueId,
+    venue: validVenueObjectId,
     host: hostId,
     datetime: new Date(payload.datetime),
     checkInCode,
@@ -271,12 +316,27 @@ export async function updateSession(sessionId, hostId, updates) {
     "cancelPolicyHours",
     "coverImage",
     "imageUrl",
+    "latitude",
+    "longitude",
+    "googleMapsUrl",
   ];
 
   for (const field of directFields) {
     if (updates[field] !== undefined) {
       session[field] = updates[field];
     }
+  }
+
+  if (
+    typeof session.latitude === "number" &&
+    !Number.isNaN(session.latitude) &&
+    typeof session.longitude === "number" &&
+    !Number.isNaN(session.longitude)
+  ) {
+    session.location = {
+      type: "Point",
+      coordinates: [session.longitude, session.latitude],
+    };
   }
 
   if (updates.coverImage !== undefined) {
@@ -294,7 +354,10 @@ export async function updateSession(sessionId, hostId, updates) {
   }
 
   if (updates.venueId !== undefined) {
-    session.venue = updates.venueId;
+    session.venue =
+      updates.venueId && mongoose.Types.ObjectId.isValid(updates.venueId)
+        ? updates.venueId
+        : undefined;
   }
 
   session.currentPlayersCount = Math.min(

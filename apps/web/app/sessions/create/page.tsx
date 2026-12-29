@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { MatchCard } from "@/components/cards/MatchCard";
+import { MapWrapper } from "@/components/map/MapWrapper";
 import { DualSkillRangeSlider } from "@/components/ui/DualSkillRangeSlider";
 import { api, sessionsApi, venuesApi } from "@/lib/api";
 import {
@@ -38,7 +39,11 @@ import {
   compressCoverImageFile,
   resolveCoverImage,
 } from "@/lib/badminton-covers";
-import { VIETNAM_PROVINCES, getDistricts } from "@/lib/vietnam-locations";
+import {
+  VIETNAM_PROVINCES,
+  getDistricts,
+  resolveLocationCoords,
+} from "@/lib/vietnam-locations";
 import { toast } from "@/stores/toast-store";
 
 type SessionFormState = {
@@ -60,6 +65,9 @@ type SessionFormState = {
   cancelPolicyHours: number;
   notes: string;
   coverImage?: string;
+  latitude?: number;
+  longitude?: number;
+  googleMapsUrl?: string;
 };
 
 type VenueSuggestion = {
@@ -69,6 +77,9 @@ type VenueSuggestion = {
   address: string;
   district: string;
   city: string;
+  latitude?: number;
+  longitude?: number;
+  googleMapsUrl?: string;
 };
 
 const MATCH_TYPES = [
@@ -200,6 +211,43 @@ function CreateSessionForm() {
   const [isOptionsOpen, setIsOptionsOpen] = useState(true);
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const [showMapPicker, setShowMapPicker] = useState(true);
+
+  // Hydrate venue from URL query parameters when arriving from "Tạo kèo tại sân này" on the Map
+  useEffect(() => {
+    if (editSessionId || !searchParams) return;
+    const qVenueName = searchParams.get("venueName");
+    const qVenueId = searchParams.get("venueId");
+    const qDistrict = searchParams.get("district");
+    const qCity = searchParams.get("city");
+    const qLat = searchParams.get("lat");
+    const qLng = searchParams.get("lng");
+
+    if (qVenueName) {
+      const parsedLat = qLat ? Number(qLat) : undefined;
+      const parsedLng = qLng ? Number(qLng) : undefined;
+      setForm((prev) => ({
+        ...prev,
+        venueName: qVenueName,
+        venueId: qVenueId || undefined,
+        district: qDistrict || prev.district,
+        city: qCity || prev.city,
+        latitude: !Number.isNaN(parsedLat as number) ? parsedLat : prev.latitude,
+        longitude: !Number.isNaN(parsedLng as number)
+          ? parsedLng
+          : prev.longitude,
+      }));
+      setSelectedVenue({
+        id: qVenueId || undefined,
+        name: qVenueName,
+        address: `${qDistrict || ""}, ${qCity || "Hồ Chí Minh"}`,
+        district: qDistrict || "",
+        city: qCity || "Hồ Chí Minh",
+        latitude: !Number.isNaN(parsedLat as number) ? parsedLat : undefined,
+        longitude: !Number.isNaN(parsedLng as number) ? parsedLng : undefined,
+      });
+    }
+  }, [editSessionId, searchParams]);
 
   const handleCoverFileChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -255,6 +303,9 @@ function CreateSessionForm() {
       venueId: venue.id ?? venue._id,
       district: venue.district || previous.district,
       city: venue.city || previous.city,
+      latitude: venue.latitude ?? previous.latitude,
+      longitude: venue.longitude ?? previous.longitude,
+      googleMapsUrl: venue.googleMapsUrl ?? previous.googleMapsUrl,
     }));
     setSelectedVenue(venue);
   };
@@ -294,6 +345,9 @@ function CreateSessionForm() {
       cancelPolicyHours: session.cancelPolicyHours ?? 12,
       notes: session.notes ?? "",
       coverImage: session.coverImage ?? session.imageUrl ?? session.image ?? "",
+      latitude: session.latitude ?? session.venue?.latitude,
+      longitude: session.longitude ?? session.venue?.longitude,
+      googleMapsUrl: session.googleMapsUrl ?? session.venue?.googleMapsUrl ?? "",
     });
 
     if (session.notes || session.coverImage) {
@@ -325,8 +379,24 @@ function CreateSessionForm() {
       }
 
       const resolvedCover = resolveCoverImage(form.coverImage);
+      const [fallbackLat, fallbackLng] = resolveLocationCoords(
+        form.district,
+        form.city,
+        form.venueName,
+      );
+      const finalLat =
+        typeof form.latitude === "number" && !Number.isNaN(form.latitude)
+          ? form.latitude
+          : fallbackLat;
+      const finalLng =
+        typeof form.longitude === "number" && !Number.isNaN(form.longitude)
+          ? form.longitude
+          : fallbackLng;
+
       const payload = {
         ...form,
+        latitude: finalLat,
+        longitude: finalLng,
         coverImage: resolvedCover,
         datetime: form.datetime
           ? new Date(form.datetime).toISOString()
@@ -761,6 +831,117 @@ function CreateSessionForm() {
                       </datalist>
                     </div>
                   </div>
+
+                  {/* Interactive Map Preview & Pin Picker for Venue Location */}
+                  {(() => {
+                    const [defaultLat, defaultLng] = resolveLocationCoords(
+                      form.district,
+                      form.city,
+                      form.venueName,
+                    );
+                    const currentLat =
+                      typeof form.latitude === "number" &&
+                      !Number.isNaN(form.latitude)
+                        ? form.latitude
+                        : defaultLat;
+                    const currentLng =
+                      typeof form.longitude === "number" &&
+                      !Number.isNaN(form.longitude)
+                        ? form.longitude
+                        : defaultLng;
+
+                    return (
+                      <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                              Định vị sân trên bản đồ
+                            </span>
+                            {form.latitude && form.longitude ? (
+                              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                                ✓ Đã ghim tọa độ ({form.latitude.toFixed(4)},{" "}
+                                {form.longitude.toFixed(4)})
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                                Tự động theo khu vực
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            {form.latitude && form.longitude && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setForm((prev) => ({
+                                    ...prev,
+                                    latitude: undefined,
+                                    longitude: undefined,
+                                  }))
+                                }
+                                className="text-[10.5px] font-semibold text-slate-500 hover:text-rose-600"
+                              >
+                                Đặt lại tọa độ
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setShowMapPicker((prev) => !prev)}
+                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[10.5px] font-bold text-emerald-700 hover:bg-emerald-50 transition"
+                            >
+                              {showMapPicker ? "Thu gọn bản đồ" : "Mở bản đồ ghim sân"}
+                            </button>
+                          </div>
+                        </div>
+
+                        {showMapPicker && (
+                          <div className="mt-2.5 space-y-2">
+                            <MapWrapper
+                              venues={[]}
+                              center={[currentLat, currentLng]}
+                              zoom={14}
+                              pickerMode={true}
+                              pickedCoords={[currentLat, currentLng]}
+                              onPickLocation={(lat, lng) => {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  latitude: lat,
+                                  longitude: lng,
+                                }));
+                                toast.info(
+                                  "Đã cập nhật vị trí ghim sân!",
+                                  `Tọa độ: ${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+                                );
+                              }}
+                              showPreviewCard={false}
+                              showFitBoundsBtn={false}
+                              className="h-[220px] w-full rounded-xl"
+                            />
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500">
+                              <span>
+                                💡 Mẹo: Chạm vào bản đồ hoặc kéo ghim đỏ{" "}
+                                <strong>📍 Vị trí sân</strong> tới đúng cổng sân.
+                              </span>
+                              <input
+                                type="url"
+                                value={form.googleMapsUrl || ""}
+                                onChange={(e) =>
+                                  setForm((prev) => ({
+                                    ...prev,
+                                    googleMapsUrl: e.target.value,
+                                  }))
+                                }
+                                placeholder="Link Google Maps chỉ đường (không bắt buộc)..."
+                                className="sm:w-64 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-emerald-500"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* DateTime & Quick Preset Chips */}
                   <div>
