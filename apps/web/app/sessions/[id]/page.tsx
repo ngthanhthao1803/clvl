@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -123,6 +123,7 @@ export default function SessionDetailsPage() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
   const [locatingDistance, setLocatingDistance] = useState(false);
+  const [isUpdatingCover, setIsUpdatingCover] = useState(false);
 
   // Modals state
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -143,8 +144,14 @@ export default function SessionDetailsPage() {
   const session = sessionQuery.data;
   const sessionId = params.id || session?.id || session?._id || "";
 
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Saved Session store hook
-  const isSaved = useSavedSessionsStore((s) => s.isSaved(sessionId));
+  const rawIsSaved = useSavedSessionsStore((s) => s.isSaved(sessionId));
+  const isSaved = mounted ? rawIsSaved : false;
   const toggleSave = useSavedSessionsStore((s) => s.toggleSave);
 
   const handleToggleSave = () => {
@@ -437,8 +444,6 @@ export default function SessionDetailsPage() {
       toast.info("Vui lòng tham gia buổi chơi trước khi vào phòng chat!");
     }
   };
-
-  const [isUpdatingCover, setIsUpdatingCover] = useState(false);
 
   const handleQuickCoverChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -900,10 +905,11 @@ export default function SessionDetailsPage() {
 
             {/* Players List */}
             <div className="divide-y divide-slate-100 mt-1">
-              {activePlayers.map((p: any) => {
+              {activePlayers.map((p: any, idx: number) => {
                 const isHost = p.status === "host";
-                const isMe = (p.user?._id ?? p.user?.id ?? p.user) === user?.id;
-                const playerId = p.user?._id ?? p.user?.id ?? p.user;
+                const rawPlayerId = p.user?._id ?? p.user?.id ?? p.user;
+                const isMe = Boolean(user?.id && rawPlayerId && rawPlayerId === user.id);
+                const playerId = String(rawPlayerId ?? `player-${idx}`);
 
                 return (
                   <div
@@ -1251,7 +1257,7 @@ export default function SessionDetailsPage() {
                       <span>♂</span> Tiền Nam
                     </div>
                     <div className="text-base font-black text-blue-900 mt-0.5">
-                      {session.price > 0 ? `${session.price.toLocaleString("vi-VN")}đ` : "Miễn phí"}
+                      {(session.price || 0) > 0 ? `${(session.price || 0).toLocaleString("vi-VN")}đ` : "Miễn phí"}
                     </div>
                   </div>
 
@@ -1260,7 +1266,7 @@ export default function SessionDetailsPage() {
                       <span>♀</span> Tiền Nữ
                     </div>
                     <div className="text-base font-black text-rose-900 mt-0.5">
-                      {session.priceFemale > 0 ? `${session.priceFemale.toLocaleString("vi-VN")}đ` : "Miễn phí (Free)"}
+                      {(session.priceFemale || 0) > 0 ? `${(session.priceFemale || 0).toLocaleString("vi-VN")}đ` : "Miễn phí (Free)"}
                     </div>
                   </div>
                 </div>
@@ -1271,8 +1277,8 @@ export default function SessionDetailsPage() {
                     <span>Mức phí áp dụng cho bạn:</span>
                     <span className="font-bold text-emerald-700">
                       {user.gender === "female"
-                        ? (session.priceFemale > 0 ? `${session.priceFemale.toLocaleString("vi-VN")}đ (Nữ)` : "Miễn phí (Nữ)")
-                        : `${session.price.toLocaleString("vi-VN")}đ (Nam)`}
+                        ? ((session.priceFemale || 0) > 0 ? `${(session.priceFemale || 0).toLocaleString("vi-VN")}đ (Nữ)` : "Miễn phí (Nữ)")
+                        : `${(session.price || 0).toLocaleString("vi-VN")}đ (Nam)`}
                     </span>
                   </div>
                 )}
@@ -1281,7 +1287,7 @@ export default function SessionDetailsPage() {
               <div className="flex items-baseline justify-between pb-3 border-b border-slate-100">
                 <div>
                   <span className="text-2xl font-black text-emerald-600">
-                    {session.price > 0 ? `${session.price.toLocaleString("vi-VN")} đ` : "Miễn phí"}
+                    {(session.price || 0) > 0 ? `${(session.price || 0).toLocaleString("vi-VN")} đ` : "Chia sân"}
                   </span>
                   <span className="text-xs text-slate-500 font-medium ml-1">/ người</span>
                 </div>
@@ -1586,22 +1592,22 @@ export default function SessionDetailsPage() {
       <div className="fixed bottom-0 inset-x-0 z-50 bg-white/95 border-t border-slate-200 px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-md flex items-center justify-between gap-3 lg:hidden">
         <div className="min-w-0">
           {session.hasGenderPricing && session.priceFemale !== undefined ? (
-            <div className="flex items-center gap-1.5 text-xs font-black">
-              <span className="text-blue-700">
-                ♂ {session.price > 0 ? `${Math.round(session.price / 1000)}k` : "Free"}
+            <div className="flex items-center gap-1.5 text-xs font-bold tabular-nums">
+              <span className="text-slate-800">
+                Nam {(session.price || 0) > 0 ? `${Math.round((session.price || 0) / 1000)}k` : "0k"}
               </span>
               <span className="text-slate-300">|</span>
-              <span className="text-rose-600">
-                ♀ {session.priceFemale > 0 ? `${Math.round(session.priceFemale / 1000)}k` : "Free"}
+              <span className="text-rose-700">
+                Nữ {(session.priceFemale || 0) > 0 ? `${Math.round((session.priceFemale || 0) / 1000)}k` : "0k"}
               </span>
             </div>
           ) : (
-            <span className="text-lg font-black text-emerald-600 leading-none">
-              {session.price > 0 ? `${session.price.toLocaleString("vi-VN")}đ` : "Chia sân"}
+            <span className="text-base font-bold text-emerald-700 leading-none tabular-nums">
+              {(session.price || 0) > 0 ? `${(session.price || 0).toLocaleString("vi-VN")}đ` : "Chia sân"}
             </span>
           )}
-          <p className="text-[10.5px] text-slate-500 font-semibold mt-0.5">
-            {slotsLeft > 0 ? `🟢 Còn ${slotsLeft} chỗ trống` : "🔴 Đã hết chỗ"}
+          <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+            {slotsLeft > 0 ? `Còn ${slotsLeft} chỗ trống` : "Đã hết chỗ"}
           </p>
         </div>
 
