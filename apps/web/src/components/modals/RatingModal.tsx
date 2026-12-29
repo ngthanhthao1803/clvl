@@ -98,7 +98,7 @@ export function RatingModal({ isOpen, onClose, onSubmit }: RatingModalProps) {
               value={comment}
               onChange={(event) => setComment(event.target.value)}
               rows={4}
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none"
+              className="rounded-sm border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none"
             />
           </label>
         </div>

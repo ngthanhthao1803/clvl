@@ -35,7 +35,7 @@ export function SkillBadge({ level, className }: SkillBadgeProps) {
     return (
       <span
         className={clsx(
-          "inline-flex items-center rounded-[4px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-700",
+          "inline-flex items-center rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-700",
           className,
         )}
       >
@@ -50,7 +50,7 @@ export function SkillBadge({ level, className }: SkillBadgeProps) {
     return (
       <span
         className={clsx(
-          "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[11px] font-semibold",
+          "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] font-semibold",
           resolveTone(last),
           className,
         )}
@@ -65,7 +65,7 @@ export function SkillBadge({ level, className }: SkillBadgeProps) {
   return (
     <span
       className={clsx(
-        "inline-flex items-center rounded-[4px] border px-1.5 py-0.5 text-[11px] font-semibold",
+        "inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[11px] font-semibold",
         resolveTone(levels[0]),
         className,
       )}

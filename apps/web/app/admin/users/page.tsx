@@ -16,7 +16,6 @@ import {
   Crown,
   KeyRound,
   X,
-  Sparkles,
   RefreshCw,
 } from "lucide-react";
 import { adminApi } from "@/lib/api";
@@ -117,7 +116,7 @@ export default function AdminUsersPage() {
 
     if (
       confirm(
-        `⚠️ CẢNH BÁO XÓA TÀI KHOẢN:\n\nBạn có chắc chắn muốn XÓA VĨNH VIỄN người dùng "${user.name}" (${user.email || user.phone || "Không có email"}) khỏi hệ thống không?\n\nTài khoản sẽ bị gỡ bỏ hoàn toàn khỏi cơ sở dữ liệu và không thể hoàn tác!`
+        `CẢNH BÁO XÓA TÀI KHOẢN:\n\nBạn có chắc chắn muốn XÓA VĨNH VIỄN người dùng "${user.name}" (${user.email || user.phone || "Không có email"}) khỏi hệ thống không?\n\nTài khoản sẽ bị gỡ bỏ hoàn toàn khỏi cơ sở dữ liệu và không thể hoàn tác!`
       )
     ) {
       deleteMutation.mutate(uid);

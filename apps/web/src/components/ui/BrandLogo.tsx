@@ -25,7 +25,7 @@ export function BrandEmblem({ className = "h-8 w-8" }: { className?: string }) {
           <stop offset="1" stopColor="#065f46" />
         </linearGradient>
       </defs>
-      <rect width="512" height="512" rx="84" fill={`url(#${gradId})`} />
+      <rect width="512" height="512" rx="36" fill={`url(#${gradId})`} />
       <g transform="rotate(225 256 256) translate(256 256) scale(0.9) translate(-256 -250)">
         <path d="M150 118 Q256 96 362 118 L310 318 L202 318 Z" fill="#ffffff" />
         <g stroke="#047857" strokeWidth="9" strokeLinecap="round" fill="none">
@@ -72,7 +72,7 @@ export function BrandLogo({
     <div
       className={`group inline-flex items-center ${config.gap} ${className} select-none cursor-pointer`}
     >
-      <div className={`relative ${config.emblemBox} shrink-0 rounded-md overflow-hidden`}>
+      <div className={`relative ${config.emblemBox} shrink-0 rounded-sm overflow-hidden`}>
         <BrandEmblem className="h-full w-full" />
       </div>
 

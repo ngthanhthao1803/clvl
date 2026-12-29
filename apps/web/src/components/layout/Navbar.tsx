@@ -55,7 +55,7 @@ export function Navbar() {
           <nav className="hidden lg:flex items-center gap-1 border-l border-slate-200 pl-5">
             <Link
               href="/"
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-[13px] font-medium transition-colors ${
                 isHome
                   ? "bg-slate-100 text-slate-900 font-semibold"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
@@ -66,7 +66,7 @@ export function Navbar() {
 
             <Link
               href="/my-sessions"
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-[13px] font-medium transition-colors ${
                 isMySessions
                   ? "bg-slate-100 text-slate-900 font-semibold"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
@@ -78,7 +78,7 @@ export function Navbar() {
 
             <Link
               href="/?tab=map"
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-[13px] font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
             >
               <MapPin className="h-3.5 w-3.5 text-slate-500" />
               <span>Bản đồ sân</span>
@@ -90,7 +90,7 @@ export function Navbar() {
         <div className="hidden items-center gap-2 md:flex">
           <Link
             href="/sessions/create"
-            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-sm px-3.5 py-2 text-xs font-semibold transition-colors ${
               isCreate
                 ? "bg-emerald-800 text-white"
                 : "bg-emerald-700 text-white hover:bg-emerald-800"
@@ -103,7 +103,7 @@ export function Navbar() {
           <Link
             href="/?chip=saved"
             suppressHydrationWarning
-            className="relative flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+            className="relative flex h-8 w-8 items-center justify-center rounded-sm border border-slate-300 bg-white text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
             title="Kèo đã lưu"
           >
             <Bookmark
@@ -124,7 +124,7 @@ export function Navbar() {
           <Link
             href="/notifications"
             suppressHydrationWarning
-            className="relative flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+            className="relative flex h-8 w-8 items-center justify-center rounded-sm border border-slate-300 bg-white text-slate-600 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
             title="Thông báo"
           >
             <Bell className="h-4 w-4" />
@@ -144,7 +144,7 @@ export function Navbar() {
                 currentUser.role === "superadmin") && (
                 <Link
                   href={"/admin" as any}
-                  className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors"
+                  className="inline-flex items-center gap-1 rounded-sm border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors"
                   title="Trang quản trị"
                 >
                   <Crown className="h-3.5 w-3.5 text-amber-600" />
@@ -154,7 +154,7 @@ export function Navbar() {
 
               <Link
                 href={`/profile/${currentUser.id}`}
-                className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-slate-300 hover:bg-slate-50 transition-colors"
+                className="flex items-center gap-2 rounded-sm border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400 hover:bg-slate-50 transition-colors"
               >
                 {currentUser.avatar ||
                 (currentUser.gender === "female"
@@ -184,7 +184,7 @@ export function Navbar() {
             <Link
               href="/login"
               suppressHydrationWarning
-              className="ml-1 inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+              className="ml-1 inline-flex items-center gap-1.5 rounded-sm bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
             >
               <UserRound className="h-3.5 w-3.5" />
               <span>Đăng nhập</span>
@@ -199,7 +199,7 @@ export function Navbar() {
               currentUser.role === "superadmin") && (
               <Link
                 href={"/admin" as any}
-                className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900"
+                className="inline-flex items-center gap-1 rounded-sm border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900"
                 title="Trang quản trị"
               >
                 <Crown className="h-3 w-3 text-amber-600" />
@@ -210,7 +210,7 @@ export function Navbar() {
           <Link
             href="/?chip=saved"
             suppressHydrationWarning
-            className="relative flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600"
+            className="relative flex h-8 w-8 items-center justify-center rounded-sm border border-slate-300 bg-white text-slate-600"
             title="Kèo đã lưu"
           >
             <Bookmark
@@ -230,7 +230,7 @@ export function Navbar() {
 
           <Link
             href="/?tab=map"
-            className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 hover:bg-slate-50"
             title="Xem bản đồ sân cầu lông"
           >
             <MapPin className="h-3.5 w-3.5 text-emerald-700" />

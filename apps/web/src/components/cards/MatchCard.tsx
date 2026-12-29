@@ -396,25 +396,25 @@ export function MatchCard({
         ? "bg-amber-500"
         : "bg-emerald-500";
 
-  // Mini badge on image — clean, no emojis or flashing animations
+  // Mini badge on image — sharp corners, minimal
   const thumbnailStatusBadge = isCancelled ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center rounded-[4px] bg-rose-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
+      className="inline-flex items-center rounded-sm bg-rose-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
       Đã hủy
     </span>
   ) : isPastSession ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center rounded-[4px] bg-slate-900/85 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-200"
+      className="inline-flex items-center rounded-sm bg-slate-900/90 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-200"
     >
       Đã diễn ra
     </span>
   ) : timeInfo.isLive ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center gap-1 rounded-[4px] bg-rose-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
+      className="inline-flex items-center gap-1 rounded-sm bg-rose-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
       <span className="h-1.5 w-1.5 rounded-full bg-white" />
       Đang diễn ra
@@ -422,35 +422,35 @@ export function MatchCard({
   ) : timeInfo.isStartingSoon ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center rounded-[4px] bg-amber-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
+      className="inline-flex items-center rounded-sm bg-amber-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
       Sắp bắt đầu
     </span>
   ) : isFull ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center rounded-[4px] bg-slate-900/85 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-200"
+      className="inline-flex items-center rounded-sm bg-slate-900/90 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-200"
     >
       Đã đủ
     </span>
   ) : isAlmostFull ? (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center rounded-[4px] bg-amber-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
+      className="inline-flex items-center rounded-sm bg-amber-600 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
       Còn {slotsLeft} chỗ
     </span>
   ) : (
     <span
       suppressHydrationWarning
-      className="inline-flex items-center rounded-[4px] bg-emerald-700 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
+      className="inline-flex items-center rounded-sm bg-emerald-700 px-1.5 py-0.5 text-[9.5px] font-semibold text-white"
     >
       Còn {slotsLeft} chỗ
     </span>
   );
 
   const renderAvatarStack = (sizeClass = "h-5 w-5 text-[9px]") => (
-    <div className="flex items-center -space-x-1.5 overflow-hidden">
+    <div className="flex items-center -space-x-1 overflow-hidden">
       {avatarItems.map((item, idx) =>
         item.avatar ? (
           <img
@@ -459,7 +459,7 @@ export function MatchCard({
             alt={item.name}
             title={item.name}
             className={clsx(
-              "inline-block rounded-full object-cover ring-2 ring-white shrink-0",
+              "inline-block rounded-sm object-cover ring-1 ring-white shrink-0",
               sizeClass,
             )}
           />
@@ -468,7 +468,7 @@ export function MatchCard({
             key={idx}
             title={item.name}
             className={clsx(
-              "inline-flex items-center justify-center rounded-full font-black ring-2 ring-white shrink-0",
+              "inline-flex items-center justify-center rounded-sm font-bold ring-1 ring-white shrink-0",
               sizeClass,
               item.tone,
             )}
@@ -480,7 +480,7 @@ export function MatchCard({
       {extraPlayersCount > 0 && (
         <span
           className={clsx(
-            "inline-flex items-center justify-center rounded-full bg-slate-100 text-slate-700 font-extrabold ring-2 ring-white shrink-0",
+            "inline-flex items-center justify-center rounded-sm bg-slate-100 text-slate-700 font-bold ring-1 ring-white shrink-0",
             sizeClass,
           )}
         >
@@ -491,20 +491,20 @@ export function MatchCard({
   );
 
   /* -------------------------------------------------------------
-   * RENDER: 1. Horizontal Compact Card (Structured & Crisp)
+   * RENDER: 1. Horizontal Compact Card (Sharp, Decluttered)
    * ------------------------------------------------------------- */
   const renderHorizontal = () => (
     <Link
       href={`/sessions/${sessionId}`}
       suppressHydrationWarning
       className={clsx(
-        "group flex items-stretch gap-3 rounded-lg border border-slate-200 bg-white p-2.5 transition-colors hover:border-slate-400",
+        "group flex items-stretch gap-3 rounded-sm border border-slate-300/90 bg-white p-2.5 transition-colors hover:border-slate-500",
         isPastSession && "opacity-75 hover:opacity-100 bg-slate-50/70",
         className,
       )}
     >
-      {/* Left Thumbnail */}
-      <div className="relative w-24 sm:w-28 shrink-0 overflow-hidden rounded-md bg-slate-900 self-stretch min-h-[100px]">
+      {/* Left Thumbnail — Clean, Sharp, Zero Redundant Progress Bar */}
+      <div className="relative w-24 sm:w-28 shrink-0 overflow-hidden rounded-sm bg-slate-900 self-stretch min-h-[96px]">
         <img
           src={imageSrc}
           alt={session.title}
@@ -515,23 +515,16 @@ export function MatchCard({
             isPastSession && "grayscale-[35%]",
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 pointer-events-none" />
 
         <div className="absolute top-1.5 left-1.5 pointer-events-none">
-          <span className="rounded-[4px] bg-slate-950/75 px-1.5 py-0.5 text-[9.5px] font-semibold text-white leading-none">
+          <span className="rounded-sm bg-slate-950/80 px-1.5 py-0.5 text-[9.5px] font-semibold text-white leading-none">
             {matchType}
           </span>
         </div>
 
-        <div className="absolute bottom-2 inset-x-1.5 pointer-events-none text-center">
+        <div className="absolute bottom-1.5 left-1.5 pointer-events-none">
           {thumbnailStatusBadge}
-        </div>
-
-        <div className="absolute bottom-0 inset-x-0 h-[3px] bg-black/40 pointer-events-none">
-          <div
-            className={clsx("h-full transition-all", progressBarColor)}
-            style={{ width: `${fillPercent}%` }}
-          />
         </div>
       </div>
 
@@ -542,7 +535,7 @@ export function MatchCard({
           <div
             suppressHydrationWarning
             className={clsx(
-              "inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border leading-tight tabular-nums",
+              "inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-sm border leading-tight tabular-nums",
               timeInfo.badgeStyle.bg,
               timeInfo.badgeStyle.text,
               timeInfo.badgeStyle.border,
@@ -557,7 +550,7 @@ export function MatchCard({
           <div className="flex items-center gap-1 shrink-0">
             {session.depositRequired && (
               <span
-                className="inline-flex items-center gap-1 rounded-[4px] bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 border border-slate-200 leading-none"
+                className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 border border-slate-200 leading-none"
                 title="Chuyển khoản cọc VietQR trực tiếp tới Chủ kèo"
               >
                 <ShieldCheck className="h-3 w-3 text-emerald-700" />
@@ -570,7 +563,7 @@ export function MatchCard({
               suppressHydrationWarning
               onClick={handleShare}
               title="Chia sẻ kèo"
-              className="p-1 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+              className="p-1 rounded-sm text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
             >
               <Share2 className="h-3.5 w-3.5" />
             </button>
@@ -581,10 +574,10 @@ export function MatchCard({
               onClick={handleToggleSave}
               title={isSaved ? "Bỏ lưu kèo" : "Lưu kèo"}
               className={clsx(
-                "p-1 rounded transition-colors",
+                "p-1 rounded-sm transition-colors",
                 isSaved
                   ? "text-amber-600 bg-amber-50 hover:bg-amber-100"
-                  : "text-slate-400 hover:text-slate-800 hover:bg-slate-100",
+                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100",
               )}
             >
               <Bookmark
@@ -596,7 +589,7 @@ export function MatchCard({
 
         {/* Row 2: Venue Name + District */}
         <div className="mt-1">
-          <h3 className="text-[13px] sm:text-[14px] font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors line-clamp-1 leading-snug">
+          <h3 className="text-[13.5px] font-semibold text-slate-900 group-hover:text-emerald-800 transition-colors line-clamp-1 leading-snug">
             {session.venueName}
             {session.courtNumber ? (
               <span className="font-medium text-slate-500 text-xs ml-1">
@@ -636,14 +629,14 @@ export function MatchCard({
           )}
         </div>
 
-        {/* Row 4: Price + Avatar Stack + Slots */}
-        <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-xs gap-2">
+        {/* Row 4: Price + Avatar Stack + Slots (No redundant mini bar) */}
+        <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 pt-2 text-xs gap-2">
           {session.hasGenderPricing && session.priceFemale !== undefined ? (
             <div className="flex items-center gap-1.5 text-[11px] font-semibold tabular-nums shrink-0">
-              <span className="text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-[4px] border border-slate-200 leading-none">
+              <span className="text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded-sm border border-slate-200 leading-none">
                 Nam {session.price.toLocaleString("vi-VN")}đ
               </span>
-              <span className="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-[4px] border border-rose-200 leading-none">
+              <span className="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-sm border border-rose-200 leading-none">
                 Nữ{" "}
                 {session.priceFemale > 0
                   ? `${session.priceFemale.toLocaleString("vi-VN")}đ`
@@ -652,7 +645,7 @@ export function MatchCard({
             </div>
           ) : (
             <div className="flex items-baseline gap-1 shrink-0 tabular-nums">
-              <span className="text-[13px] sm:text-sm font-bold text-emerald-700 leading-none">
+              <span className="text-[13.5px] font-bold text-emerald-700 leading-none">
                 {session.price > 0
                   ? `${session.price.toLocaleString("vi-VN")}đ`
                   : "Chia sân"}
@@ -665,33 +658,25 @@ export function MatchCard({
             </div>
           )}
 
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             {renderAvatarStack("h-5 w-5 text-[9px]")}
 
-            <div className="flex flex-col items-end">
-              <div className="flex items-center gap-1 text-[11px] text-slate-500 leading-none tabular-nums">
-                <span className="font-semibold text-slate-900">
-                  {currentCount}/{maxCount}
-                </span>
-                <span
-                  className={clsx(
-                    "hidden sm:inline text-[10px] font-medium",
-                    isFull
-                      ? "text-slate-400"
-                      : isAlmostFull
-                        ? "text-amber-700"
-                        : "text-emerald-700",
-                  )}
-                >
-                  {isFull ? "Đủ" : `Còn ${slotsLeft}`}
-                </span>
-              </div>
-              <div className="mt-1 w-14 sm:w-16 h-1 rounded-sm bg-slate-100 overflow-hidden">
-                <div
-                  className={clsx("h-full", progressBarColor)}
-                  style={{ width: `${fillPercent}%` }}
-                />
-              </div>
+            <div className="flex items-center gap-1 text-[11px] text-slate-500 leading-none tabular-nums">
+              <span className="font-semibold text-slate-900">
+                {currentCount}/{maxCount}
+              </span>
+              <span
+                className={clsx(
+                  "hidden sm:inline text-[10.5px] font-medium",
+                  isFull
+                    ? "text-slate-400"
+                    : isAlmostFull
+                      ? "text-amber-700"
+                      : "text-emerald-700",
+                )}
+              >
+                · {isFull ? "Đủ" : `Còn ${slotsLeft}`}
+              </span>
             </div>
 
             <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-900 transition-colors" />
@@ -702,19 +687,18 @@ export function MatchCard({
   );
 
   /* -------------------------------------------------------------
-   * RENDER: 2. Grid Compact Card (Structured Vertical)
+   * RENDER: 2. Grid Compact Card (Sharp Vertical)
    * ------------------------------------------------------------- */
   const renderGrid = () => (
     <Link
       href={`/sessions/${sessionId}`}
       suppressHydrationWarning
       className={clsx(
-        "group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors hover:border-slate-400",
+        "group flex flex-col overflow-hidden rounded-sm border border-slate-300/90 bg-white transition-colors hover:border-slate-500",
         isPastSession && "opacity-75 hover:opacity-100 bg-slate-50/70",
         className,
       )}
     >
-      {/* Compact Image Header */}
       <div className="relative h-24 sm:h-28 w-full overflow-hidden bg-slate-900 shrink-0">
         <img
           src={imageSrc}
@@ -726,16 +710,16 @@ export function MatchCard({
             isPastSession && "grayscale-[35%]",
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/30 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30 pointer-events-none" />
 
         <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1 pointer-events-none">
           <div className="flex flex-wrap items-center gap-1">
-            <span className="rounded-[4px] bg-slate-950/75 px-1.5 py-0.5 text-[9.5px] font-semibold text-white leading-none">
+            <span className="rounded-sm bg-slate-950/80 px-1.5 py-0.5 text-[9.5px] font-semibold text-white leading-none">
               {matchType}
             </span>
             {session.depositRequired && (
               <span
-                className="rounded-[4px] bg-emerald-700 p-0.5 text-white"
+                className="rounded-sm bg-emerald-700 p-0.5 text-white"
                 title="Cọc VietQR trực tiếp cho Host"
               >
                 <ShieldCheck className="h-2.5 w-2.5" />
@@ -750,7 +734,7 @@ export function MatchCard({
               suppressHydrationWarning
               onClick={handleShare}
               title="Chia sẻ kèo"
-              className="p-1 rounded-[4px] bg-black/55 text-white/85 hover:text-white hover:bg-black/75 transition-colors"
+              className="p-1 rounded-sm bg-black/60 text-white/85 hover:text-white hover:bg-black/80 transition-colors"
             >
               <Share2 className="h-3 w-3" />
             </button>
@@ -761,10 +745,10 @@ export function MatchCard({
               onClick={handleToggleSave}
               title={isSaved ? "Bỏ lưu kèo" : "Lưu kèo"}
               className={clsx(
-                "p-1 rounded-[4px] transition-colors",
+                "p-1 rounded-sm transition-colors",
                 isSaved
                   ? "bg-amber-500 text-white"
-                  : "bg-black/55 text-white/85 hover:text-white hover:bg-black/75",
+                  : "bg-black/60 text-white/85 hover:text-white hover:bg-black/80",
               )}
             >
               <Bookmark
@@ -774,7 +758,7 @@ export function MatchCard({
           </div>
         </div>
 
-        <div className="absolute bottom-2 right-2 rounded-[4px] bg-slate-950/85 px-1.5 py-0.5 text-right pointer-events-none tabular-nums">
+        <div className="absolute bottom-2 right-2 rounded-sm bg-slate-950/85 px-1.5 py-0.5 text-right pointer-events-none tabular-nums">
           {session.hasGenderPricing && session.priceFemale !== undefined ? (
             <div className="flex items-center gap-1 text-[10px] font-semibold leading-none text-white">
               <span>
@@ -793,22 +777,14 @@ export function MatchCard({
             </span>
           )}
         </div>
-
-        <div className="absolute bottom-0 inset-x-0 h-[3px] bg-black/40 pointer-events-none">
-          <div
-            className={clsx("h-full", progressBarColor)}
-            style={{ width: `${fillPercent}%` }}
-          />
-        </div>
       </div>
 
-      {/* Content Body */}
       <div className="p-2.5 flex-1 flex flex-col justify-between">
         <div>
           <div
             suppressHydrationWarning
             className={clsx(
-              "inline-flex items-center gap-1 text-[10.5px] font-semibold px-1.5 py-0.5 rounded-[4px] border leading-tight mb-1 tabular-nums",
+              "inline-flex items-center gap-1 text-[10.5px] font-semibold px-1.5 py-0.5 rounded-sm border leading-tight mb-1 tabular-nums",
               timeInfo.badgeStyle.bg,
               timeInfo.badgeStyle.text,
               timeInfo.badgeStyle.border,
@@ -845,7 +821,7 @@ export function MatchCard({
           </div>
         </div>
 
-        <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[10.5px] tabular-nums">
+        <div className="mt-2 flex items-center justify-between border-t border-slate-200/80 pt-1.5 text-[10.5px] tabular-nums">
           <div className="flex items-center gap-1.5">
             {renderAvatarStack("h-4 w-4 text-[8px]")}
             <span className="font-semibold text-slate-800">
@@ -861,7 +837,7 @@ export function MatchCard({
                     : "text-emerald-700",
               )}
             >
-              {slotsLeft > 0 ? `Còn ${slotsLeft}` : "Đủ"}
+              · {slotsLeft > 0 ? `Còn ${slotsLeft}` : "Đủ"}
             </span>
           </div>
           <ArrowRight className="h-3 w-3 text-slate-400 group-hover:text-slate-900 transition-colors" />

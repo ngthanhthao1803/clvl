@@ -62,10 +62,10 @@ export async function generateMetadata({ params }: MetadataProps): Promise<Metad
           ? session.skillRequirements.join(", ")
           : session.skillRequirement || "Mọi trình độ";
 
-        const ogTitle = `🏸 [${slotStatus}] ${session.title} | ${session.venueName}`;
-        const ogDescription = `⏰ ${timeStr} · 📍 ${session.venueName} (${
+        const ogTitle = `[${slotStatus}] ${session.title} | ${session.venueName}`;
+        const ogDescription = `${timeStr} · ${session.venueName} (${
           session.district || session.city || "Việt Nam"
-        }) · 💰 ${priceStr} · Trình: ${skills}. Tham gia giữ chỗ ngay trên danhcaulong.com!`;
+        }) · ${priceStr} · Trình: ${skills}. Tham gia tại danhcaulong.com`;
 
         const rawCover =
           typeof session.coverImage === "string" ? session.coverImage.trim() : "";

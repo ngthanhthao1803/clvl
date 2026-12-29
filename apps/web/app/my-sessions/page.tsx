@@ -136,11 +136,11 @@ export default function MySessionsPage() {
   if (!mounted) {
     return (
       <div className="mx-auto max-w-4xl space-y-4 py-4 animate-pulse">
-        <div className="h-16 rounded-2xl bg-slate-200/70" />
-        <div className="h-11 rounded-2xl bg-slate-200/60" />
+        <div className="h-16 rounded-sm bg-slate-200/70" />
+        <div className="h-11 rounded-sm bg-slate-200/60" />
         <div className="space-y-3">
-          <div className="h-28 rounded-2xl bg-slate-100" />
-          <div className="h-28 rounded-2xl bg-slate-100" />
+          <div className="h-28 rounded-sm bg-slate-100" />
+          <div className="h-28 rounded-sm bg-slate-100" />
         </div>
       </div>
     );
@@ -150,8 +150,8 @@ export default function MySessionsPage() {
   if (!user && isReady) {
     return (
       <div className="mx-auto max-w-md py-10 text-center">
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+        <div className="rounded-sm border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-sm bg-emerald-50 text-emerald-600">
             <CalendarCheck2 className="h-7 w-7 stroke-[2.2]" />
           </div>
           <h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
@@ -166,7 +166,7 @@ export default function MySessionsPage() {
             <GoogleLoginButton />
             <Link
               href="/login"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+              className="flex w-full items-center justify-center gap-2 rounded-sm border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
             >
               <span>Đăng nhập / Tạo tài khoản nhanh</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -213,10 +213,10 @@ export default function MySessionsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 pb-20">
       {/* 1. Compact Professional Header */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-3xl sm:p-4 shadow-xs">
+      <div className="flex flex-col gap-3 rounded-sm border border-slate-200/90 bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-sm sm:p-4 shadow-xs">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-emerald-600 text-white shadow-xs">
               <CalendarCheck2 className="h-5 w-5" />
             </div>
             <div>
@@ -224,8 +224,8 @@ export default function MySessionsPage() {
                 <h1 className="text-base font-black tracking-tight text-slate-900 sm:text-xl">
                   Kèo Của Tôi
                 </h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-bold text-amber-800 border border-amber-200/80">
-                  ⭐ {user?.reputation ?? 100} uy tín
+                <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-[10.5px] font-semibold text-slate-700 border border-slate-200 tabular-nums">
+                  Uy tín {user?.reputation ?? 100}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 sm:text-xs">
@@ -236,7 +236,7 @@ export default function MySessionsPage() {
 
           <Link
             href="/sessions/create"
-            className="inline-flex sm:hidden items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95 shrink-0"
+            className="inline-flex sm:hidden items-center gap-1 rounded-sm bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95 shrink-0"
           >
             <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
             <span>Tạo kèo</span>
@@ -246,7 +246,7 @@ export default function MySessionsPage() {
         <div className="hidden sm:flex items-center gap-2">
           <Link
             href="/sessions/create"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-sm bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95"
           >
             <Plus className="h-4 w-4 stroke-[2.5]" />
             <span>Tạo kèo mới</span>
@@ -255,7 +255,7 @@ export default function MySessionsPage() {
       </div>
 
       {/* 2. Clean 4-Column Segmented Tab Bar (Fits 100% on Mobile without Horizontal Scroll) */}
-      <div className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/90 p-1">
+      <div className="grid grid-cols-4 gap-1 rounded-sm border border-slate-200/80 bg-slate-100/90 p-1">
         {(
           [
             {
@@ -291,7 +291,7 @@ export default function MySessionsPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-xl py-2 px-1.5 text-center transition-all ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-sm py-2 px-1.5 text-center transition-all ${
                 isActive
                   ? "bg-white text-emerald-950 shadow-xs ring-1 ring-slate-200/80 font-bold"
                   : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
@@ -327,7 +327,7 @@ export default function MySessionsPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-28 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs animate-pulse"
+              className="h-28 rounded-sm border border-slate-200 bg-white p-4 shadow-xs animate-pulse"
             />
           ))}
         </div>
@@ -337,8 +337,8 @@ export default function MySessionsPage() {
           {activeTab === "upcoming" && (
             <div className="space-y-3">
               {upcomingSessions.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center shadow-xs">
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <div className="rounded-sm border border-dashed border-slate-200 bg-white p-8 text-center shadow-xs">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-sm bg-emerald-50 text-emerald-600">
                     <CalendarCheck2 className="h-6 w-6" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 sm:text-base">
@@ -351,7 +351,7 @@ export default function MySessionsPage() {
                   <div className="mt-4 flex items-center justify-center gap-2">
                     <Link
                       href="/"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
+                      className="inline-flex items-center gap-1.5 rounded-sm bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
                     >
                       <span>Tìm kèo ngay</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -399,14 +399,14 @@ export default function MySessionsPage() {
                   return (
                     <div
                       key={sessId}
-                      className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition hover:border-emerald-300 hover:shadow-sm"
+                      className="overflow-hidden rounded-sm border border-slate-200/90 bg-white shadow-xs transition hover:border-emerald-300 hover:shadow-sm"
                     >
                       {/* Main Row */}
                       <div className="flex gap-3 p-3 sm:p-3.5">
                         {/* Left Thumbnail */}
                         <Link
                           href={`/sessions/${sessId}`}
-                          className="relative h-20 w-20 sm:h-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-900"
+                          className="relative h-20 w-20 sm:h-24 sm:w-28 shrink-0 overflow-hidden rounded-sm bg-slate-900"
                         >
                           <img
                             src={coverSrc}
@@ -429,7 +429,7 @@ export default function MySessionsPage() {
                           <div>
                             {/* Top Row: Time + Status Badges */}
                             <div className="flex flex-wrap items-center justify-between gap-1.5">
-                              <div className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[11px] font-bold text-emerald-900">
+                              <div className="inline-flex items-center gap-1 rounded-sm bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[11px] font-bold text-emerald-900">
                                 <Clock className="h-3 w-3 text-emerald-600 shrink-0" />
                                 <span>{time}</span>
                                 <span className="opacity-40">·</span>
@@ -444,27 +444,27 @@ export default function MySessionsPage() {
 
                               <div className="flex items-center gap-1">
                                 {isHost ? (
-                                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                                  <span className="inline-flex items-center gap-1 rounded-sm bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
                                     <Crown className="h-2.5 w-2.5" />
                                     <span>Host</span>
                                   </span>
                                 ) : attendanceStatus === "attended" ? (
-                                  <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+                                  <span className="inline-flex items-center gap-1 rounded-sm bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
                                     <CheckCircle2 className="h-2.5 w-2.5" />
                                     <span>Đã check-in</span>
                                   </span>
                                 ) : paymentStatus === "escrow_held" ||
                                   paymentStatus === "paid" ? (
-                                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                  <span className="inline-flex items-center gap-1 rounded-sm bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                                     <ShieldCheck className="h-2.5 w-2.5" />
                                     <span>Đã giữ chỗ</span>
                                   </span>
                                 ) : playerStatus === "pending" ? (
-                                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-                                    <span>⏳ Chờ cọc</span>
+                                  <span className="inline-flex items-center gap-1 rounded-sm bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                                    <span>Chờ cọc</span>
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                                  <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
                                     <span>Đã đăng ký</span>
                                   </span>
                                 )}
@@ -515,7 +515,7 @@ export default function MySessionsPage() {
                               onClick={() =>
                                 handleCopyCode(sessId, session.checkInCode)
                               }
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 transition hover:bg-amber-100 active:scale-95"
+                              className="inline-flex items-center gap-1.5 rounded-sm border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 transition hover:bg-amber-100 active:scale-95"
                               title="Sao chép mã điểm danh"
                             >
                               <KeyRound className="h-3 w-3 text-amber-600" />
@@ -538,7 +538,7 @@ export default function MySessionsPage() {
                                   player: playerEntry,
                                 })
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition"
+                              className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition"
                             >
                               <Receipt className="h-3 w-3 text-emerald-600" />
                               <span>Biên lai cọc</span>
@@ -558,7 +558,7 @@ export default function MySessionsPage() {
                               onClick={() =>
                                 setSelectedSessionForCheckIn(session)
                               }
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:bg-emerald-700 active:scale-95"
+                              className="inline-flex items-center gap-1 rounded-sm bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:bg-emerald-700 active:scale-95"
                             >
                               <KeyRound className="h-3 w-3" />
                               <span>Check-in</span>
@@ -567,7 +567,7 @@ export default function MySessionsPage() {
 
                           <Link
                             href={`/chat/${sessId}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50"
+                            className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50"
                           >
                             <MessageSquare className="h-3 w-3 text-teal-600" />
                             <span>Chat</span>
@@ -575,7 +575,7 @@ export default function MySessionsPage() {
 
                           <Link
                             href={`/sessions/${sessId}`}
-                            className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-800 transition hover:bg-slate-100"
+                            className="inline-flex items-center gap-0.5 rounded-sm border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-800 transition hover:bg-slate-100"
                           >
                             <span>Chi tiết</span>
                             <ChevronRight className="h-3 w-3 text-slate-400" />
@@ -593,8 +593,8 @@ export default function MySessionsPage() {
           {activeTab === "hosted" && (
             <div className="space-y-3">
               {hostedSessions.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center shadow-xs">
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+                <div className="rounded-sm border border-dashed border-slate-200 bg-white p-8 text-center shadow-xs">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-sm bg-amber-50 text-amber-600">
                     <Crown className="h-6 w-6" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 sm:text-base">
@@ -607,7 +607,7 @@ export default function MySessionsPage() {
                   <div className="mt-4">
                     <Link
                       href="/sessions/create"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
+                      className="inline-flex items-center gap-1.5 rounded-sm bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
                     >
                       <Plus className="h-4 w-4" />
                       <span>Tạo kèo đầu tiên</span>
@@ -639,13 +639,13 @@ export default function MySessionsPage() {
                   return (
                     <div
                       key={sessId}
-                      className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition hover:border-emerald-300"
+                      className="overflow-hidden rounded-sm border border-slate-200/90 bg-white shadow-xs transition hover:border-emerald-300"
                     >
                       <div className="flex gap-3 p-3 sm:p-3.5">
                         {/* Left Thumbnail */}
                         <Link
                           href={`/sessions/${sessId}`}
-                          className="relative h-20 w-20 sm:h-24 sm:w-28 shrink-0 overflow-hidden rounded-xl bg-slate-900"
+                          className="relative h-20 w-20 sm:h-24 sm:w-28 shrink-0 overflow-hidden rounded-sm bg-slate-900"
                         >
                           <img
                             src={coverSrc}
@@ -668,7 +668,7 @@ export default function MySessionsPage() {
                         <div className="flex flex-1 flex-col justify-between min-w-0">
                           <div>
                             <div className="flex items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                              <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
                                 <Clock className="h-3 w-3 text-slate-500" />
                                 <span>
                                   {time} · {dateBadge}
@@ -676,7 +676,7 @@ export default function MySessionsPage() {
                               </span>
 
                               <span
-                                className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                                className={`rounded-sm px-2 py-0.5 text-[10px] font-bold ${
                                   session.status === "cancelled"
                                     ? "bg-rose-50 text-rose-700 border border-rose-200"
                                     : sessionPast
@@ -738,7 +738,7 @@ export default function MySessionsPage() {
                             onClick={() =>
                               handleCopyCode(sessId, session.checkInCode)
                             }
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 transition hover:bg-amber-100 active:scale-95"
+                            className="inline-flex items-center gap-1.5 rounded-sm border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 transition hover:bg-amber-100 active:scale-95"
                           >
                             <KeyRound className="h-3 w-3 text-amber-600" />
                             <span>Mã check-in:</span>
@@ -761,7 +761,7 @@ export default function MySessionsPage() {
                           {!sessionPast && session.status !== "cancelled" && (
                             <Link
                               href={`/sessions/create?edit=${sessId}`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100"
+                              className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-100"
                             >
                               <Edit3 className="h-3 w-3 text-slate-500" />
                               <span>Sửa</span>
@@ -770,7 +770,7 @@ export default function MySessionsPage() {
 
                           <Link
                             href={`/chat/${sessId}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50"
+                            className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50"
                           >
                             <MessageSquare className="h-3 w-3 text-teal-600" />
                             <span>Chat</span>
@@ -778,7 +778,7 @@ export default function MySessionsPage() {
 
                           <Link
                             href={`/sessions/${sessId}`}
-                            className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-emerald-600"
+                            className="inline-flex items-center gap-1 rounded-sm bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-emerald-600"
                           >
                             <span>Quản lý</span>
                             <ArrowRight className="h-3 w-3" />
@@ -796,8 +796,8 @@ export default function MySessionsPage() {
           {activeTab === "history" && (
             <div className="space-y-2.5">
               {historySessions.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center shadow-xs">
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                <div className="rounded-sm border border-dashed border-slate-200 bg-white p-8 text-center shadow-xs">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-sm bg-slate-100 text-slate-500">
                     <History className="h-6 w-6" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 sm:text-base">
@@ -817,7 +817,7 @@ export default function MySessionsPage() {
                     <Link
                       key={sessId}
                       href={`/sessions/${sessId}`}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs transition hover:border-emerald-300"
+                      className="flex items-center justify-between gap-3 rounded-sm border border-slate-200/90 bg-white p-3 shadow-xs transition hover:border-emerald-300"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <img
@@ -826,7 +826,7 @@ export default function MySessionsPage() {
                           onError={(e) => {
                             e.currentTarget.src = DEFAULT_BADMINTON_COVER;
                           }}
-                          className="h-14 w-14 shrink-0 rounded-xl object-cover grayscale-[25%]"
+                          className="h-14 w-14 shrink-0 rounded-sm object-cover grayscale-[25%]"
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
@@ -858,7 +858,7 @@ export default function MySessionsPage() {
                         </div>
                       </div>
 
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700">
                         <span>Xem</span>
                         <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
                       </span>
@@ -872,7 +872,7 @@ export default function MySessionsPage() {
           {/* TAB 4: P2P PAYMENTS HISTORY */}
           {activeTab === "escrow" && (
             <div className="space-y-3">
-              <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-3 text-xs text-slate-700">
+              <div className="flex items-start gap-2.5 rounded-sm border border-emerald-200/80 bg-emerald-50/60 p-3 text-xs text-slate-700">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
                 <p className="leading-relaxed">
                   <strong className="text-emerald-950">
@@ -883,8 +883,8 @@ export default function MySessionsPage() {
               </div>
 
               {payments.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center shadow-xs">
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                <div className="rounded-sm border border-dashed border-slate-200 bg-white p-8 text-center shadow-xs">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-sm bg-slate-100 text-slate-500">
                     <Wallet className="h-6 w-6" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 sm:text-base">
@@ -904,7 +904,7 @@ export default function MySessionsPage() {
                   return (
                     <div
                       key={p._id || p.orderCode}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs"
+                      className="flex items-center justify-between gap-3 rounded-sm border border-slate-200/90 bg-white p-3.5 shadow-xs"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -912,7 +912,7 @@ export default function MySessionsPage() {
                             #{p.orderCode}
                           </span>
                           <span
-                            className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                            className={`rounded-sm px-2 py-0.5 text-[10px] font-bold ${
                               p.status === "escrow_held" ||
                               p.status === "completed" ||
                               p.status === "released"

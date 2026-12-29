@@ -19,12 +19,12 @@ export default function TermsPage() {
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Trang chủ</span>
         </Link>
-        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+        <span className="rounded-sm bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
           Phiên bản cộng đồng (Beta)
         </span>
       </div>
 
-      <article className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+      <article className="rounded-sm border border-slate-300/90 bg-white p-6 sm:p-8 space-y-6">
         <header className="border-b border-slate-100 pb-5 space-y-2">
           <div className="inline-flex items-center gap-2 text-emerald-700">
             <FileText className="h-5 w-5" />
@@ -41,7 +41,7 @@ export default function TermsPage() {
         </header>
 
         {/* Highlight Disclaimer */}
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-950 flex items-start gap-3">
+        <div className="rounded-sm border border-amber-300 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950 flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
           <div className="space-y-1">
             <p className="font-bold">

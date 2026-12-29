@@ -127,7 +127,7 @@ export function PaymentQRModal({
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fadeUp overflow-y-auto">
-      <div className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl">
+      <div className="relative my-auto w-full max-w-md overflow-hidden rounded-sm border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl">
         <button
           onClick={onClose}
           className="absolute right-4 top-4 rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
@@ -147,7 +147,7 @@ export function PaymentQRModal({
         </h3>
 
         {/* P2P Transparency Banner */}
-        <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 text-[11.5px] leading-relaxed text-amber-900 flex items-start gap-2">
+        <div className="mt-3 rounded-sm border border-amber-200 bg-amber-50/80 p-3 text-[11.5px] leading-relaxed text-amber-900 flex items-start gap-2">
           <Info className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
           <div>
             <p className="font-bold">Giao dịch trực tiếp Người chơi ↔ Host:</p>
@@ -161,12 +161,12 @@ export function PaymentQRModal({
 
         {/* QR Code */}
         <div className="my-4 flex flex-col items-center justify-center">
-          <div className="rounded-2xl border-2 border-slate-200 bg-white p-2.5 shadow-sm">
+          <div className="rounded-sm border-2 border-slate-200 bg-white p-2.5 shadow-sm">
             {orderData.qrCodeUrl ? (
               <img
                 src={orderData.qrCodeUrl}
                 alt="VietQR P2P code"
-                className="h-48 w-48 rounded-lg object-contain"
+                className="h-48 w-48 rounded-sm object-contain"
               />
             ) : (
               <div className="flex h-48 w-48 items-center justify-center text-slate-400 text-xs">
@@ -180,7 +180,7 @@ export function PaymentQRModal({
         </div>
 
         {/* Transfer details */}
-        <div className="space-y-2 rounded-2xl bg-slate-50 p-3.5 text-xs">
+        <div className="space-y-2 rounded-sm bg-slate-50 p-3.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-slate-500">Số tiền cọc:</span>
             <span className="text-base font-bold text-emerald-600">
@@ -265,7 +265,7 @@ export function PaymentQRModal({
         )}
 
         {showManualRef && !reportedSuccess && !hostConfirmed && (
-          <div className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-2.5">
+          <div className="mt-2 rounded-sm border border-slate-200 bg-slate-50 p-2.5">
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">
               Mã tham chiếu / Mã giao dịch từ app ngân hàng (giúp Host đối chiếu nhanh):
             </label>
@@ -274,33 +274,33 @@ export function PaymentQRModal({
               value={transactionRef}
               onChange={(e) => setTransactionRef(e.target.value)}
               placeholder="Ví dụ: FT260918123456 hoặc 982736"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-emerald-500"
+              className="w-full rounded-sm border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-emerald-500"
             />
           </div>
         )}
 
         {/* Quy ước hủy slot */}
-        <div className="mt-3 rounded-xl bg-slate-50 p-2.5 text-[11px] text-slate-600 border border-slate-200/80 leading-relaxed">
-          💡 <strong>Quy ước cộng đồng:</strong> Sau khi chuyển khoản thành công, hãy bấm nút{" "}
+        <div className="mt-3 rounded-sm bg-slate-50 p-2.5 text-[11px] text-slate-600 border border-slate-200 leading-relaxed">
+          <strong>Quy ước cộng đồng:</strong> Sau khi chuyển khoản thành công, hãy bấm nút{" "}
           <strong>&ldquo;Tôi đã chuyển khoản cho Host&rdquo;</strong> bên dưới để hệ thống báo Host kiểm tra tài khoản ngân hàng và duyệt slot cho bạn. Nếu cần hủy trước{" "}
           <strong>{orderData.cancelPolicyHours || 12} tiếng</strong>, vui lòng nhắn trực tiếp cho Host trong phòng chat để nhận hoàn cọc.
         </div>
 
         {errorMsg && (
-          <div className="mt-3 rounded-xl bg-rose-50 p-3 border border-rose-200 text-xs text-rose-700 flex items-start gap-2">
+          <div className="mt-3 rounded-sm bg-rose-50 p-3 border border-rose-200 text-xs text-rose-700 flex items-start gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
             <p className="text-[11px] leading-relaxed">{errorMsg}</p>
           </div>
         )}
 
         {hostConfirmed ? (
-          <div className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-sm font-semibold text-white shadow-md animate-fadeUp">
+          <div className="mt-4 flex items-center justify-center gap-2 rounded-sm bg-emerald-500 py-3 text-sm font-semibold text-white shadow-md animate-fadeUp">
             <CheckCircle2 className="h-5 w-5" />
             <span>Host đã xác nhận tiền cọc & chốt slot cho bạn!</span>
           </div>
         ) : reportedSuccess ? (
           <div className="mt-4 space-y-2.5 animate-fadeUp">
-            <div className="flex items-start gap-2 rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">
+            <div className="flex items-start gap-2 rounded-sm bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
               <div>
                 <p className="font-bold">Đã gửi thông báo tới Chủ kèo (Host)!</p>
@@ -312,7 +312,7 @@ export function PaymentQRModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-2xl bg-slate-900 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition"
+              className="w-full rounded-sm bg-slate-900 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition"
             >
               Đóng cửa sổ
             </button>
@@ -322,7 +322,7 @@ export function PaymentQRModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition"
+              className="flex-1 rounded-sm border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition"
             >
               Để sau
             </button>
@@ -330,7 +330,7 @@ export function PaymentQRModal({
               type="button"
               disabled={isSubmitting}
               onClick={handleReportTransferred}
-              className="flex-[2] inline-flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50 transition"
+              className="flex-[2] inline-flex items-center justify-center gap-1.5 rounded-sm bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50 transition"
             >
               {isSubmitting ? (
                 <>

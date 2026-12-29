@@ -25,10 +25,10 @@ type ChatUIProps = {
 };
 
 const QUICK_CHAT_CHIPS = [
-  "👋 Chào anh em, mình vừa vào kèo!",
-  "🛵 Mình đang trên đường ra sân nhé",
-  "🏸 Hôm nay đánh sân số mấy vậy Host ơi?",
-  "⏰ Mình tới trễ khoảng 5-10p nhé!",
+  "Chào mọi người, mình vừa vào kèo.",
+  "Mình đang trên đường ra sân.",
+  "Hôm nay đánh sân số mấy vậy Host?",
+  "Mình tới trễ khoảng 5-10 phút nhé.",
 ];
 
 export function ChatUI({
@@ -57,14 +57,14 @@ export function ChatUI({
   }
 
   return (
-    <section className="mx-auto flex h-[calc(100vh-5.5rem)] max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
+    <section className="mx-auto flex h-[calc(100vh-5.5rem)] max-w-3xl flex-col overflow-hidden rounded-sm border border-slate-200/90 bg-white shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
         <div className="flex items-center gap-3 min-w-0">
           {backHref && (
             <Link
               href={backHref as any}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition"
               title="Quay lại kèo đấu"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -95,7 +95,7 @@ export function ChatUI({
       <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/40 px-4 py-4 sm:px-5">
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center p-6 text-slate-400">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-sm bg-emerald-50 text-emerald-600">
               <MessageSquare className="h-6 w-6" />
             </div>
             <p className="text-xs font-bold text-slate-700">
@@ -127,7 +127,7 @@ export function ChatUI({
                   </span>
                 </div>
                 <div
-                  className={`max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-2xs ${
+                  className={`max-w-[82%] sm:max-w-[70%] rounded-sm px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-2xs ${
                     isMe
                       ? "bg-emerald-600 text-white rounded-br-xs"
                       : "bg-white border border-slate-200/90 text-slate-800 rounded-bl-xs"
@@ -169,12 +169,12 @@ export function ChatUI({
           value={content}
           onChange={(event) => setContent(event.target.value)}
           placeholder="Nhập tin nhắn trao đổi với nhóm..."
-          className="h-10 flex-1 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 text-xs sm:text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white transition"
+          className="h-10 flex-1 rounded-sm border border-slate-200 bg-slate-50/70 px-4 text-xs sm:text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white transition"
         />
         <button
           type="submit"
           disabled={!content.trim()}
-          className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-emerald-600 px-4 text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-95 disabled:opacity-40"
+          className="inline-flex h-10 items-center gap-1.5 rounded-sm bg-emerald-600 px-4 text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-95 disabled:opacity-40"
         >
           <Send className="h-3.5 w-3.5" />
           <span>Gửi</span>

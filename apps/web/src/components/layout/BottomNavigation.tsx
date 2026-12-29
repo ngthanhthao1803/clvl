@@ -76,7 +76,7 @@ export function BottomNavigation() {
           title="Tạo buổi chơi mới"
         >
           <div
-            className={`flex h-9 w-11 items-center justify-center rounded-md text-white transition-colors ${
+            className={`flex h-9 w-11 items-center justify-center rounded-sm text-white transition-colors ${
               isCreate
                 ? "bg-emerald-800"
                 : "bg-emerald-700 hover:bg-emerald-800"

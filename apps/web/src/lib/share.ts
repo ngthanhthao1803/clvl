@@ -22,7 +22,7 @@ export async function shareSession(session: {
 
   const title = session.title || "Kèo cầu lông giao lưu CLVL";
   const venue = session.venueName || "Sân cầu lông";
-  const text = `🏸 Kèo cầu lông: "${title}" tại ${venue}. Bấm link để xem chi tiết và tham gia cùng anh em!`;
+  const text = `Kèo cầu lông: "${title}" tại ${venue}. Xem chi tiết và tham gia tại:`;
 
   // 1. Web Share API (mobile native share sheet)
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {

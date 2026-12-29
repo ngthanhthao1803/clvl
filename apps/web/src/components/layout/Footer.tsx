@@ -40,9 +40,9 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-3 pt-6 sm:px-6 lg:px-8">
         {/* Compact PWA Install Strip */}
         {!isStandalone && (
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-sm border border-slate-300/90 bg-slate-50 px-4 py-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-900 text-white">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-slate-900 text-white">
                 <Smartphone className="h-4 w-4" />
               </div>
               <div>
@@ -58,7 +58,7 @@ export function Footer() {
             <button
               type="button"
               onClick={handleInstallClick}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-900 transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white hover:bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-900 transition-colors shrink-0"
             >
               <Download className="h-3.5 w-3.5 text-slate-600" />
               <span>Thêm vào màn hình chính</span>
@@ -73,7 +73,7 @@ export function Footer() {
             onClick={() => setShowIosGuide(false)}
           >
             <div
-              className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-5 shadow-xl"
+              className="w-full max-w-sm rounded-sm border border-slate-300 bg-white p-5 shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -90,7 +90,7 @@ export function Footer() {
               </div>
 
               <div className="mt-3 space-y-2.5 text-xs text-slate-600 leading-relaxed">
-                <div className="rounded-md bg-slate-50 p-3 space-y-2 border border-slate-200">
+                <div className="rounded-sm bg-slate-50 p-3 space-y-2 border border-slate-200">
                   <p>
                     <strong className="text-slate-900">iPhone (Safari):</strong> Chọn nút{" "}
                     <span className="font-semibold text-slate-900">Chia sẻ</span> ở thanh dưới cùng →{" "}
@@ -107,7 +107,7 @@ export function Footer() {
               <button
                 type="button"
                 onClick={() => setShowIosGuide(false)}
-                className="mt-4 w-full rounded-md bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="mt-4 w-full rounded-sm bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800"
               >
                 Đóng
               </button>
@@ -162,13 +162,13 @@ export function Footer() {
               Nguyên tắc hoạt động
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-600 leading-relaxed">
-              <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
+              <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-3">
                 <p className="font-semibold text-slate-900">Giao dịch trực tiếp (P2P)</p>
                 <p className="mt-0.5 text-[11.5px] text-slate-500">
                   Mã VietQR chuyển thẳng tới tài khoản Chủ kèo. Nền tảng không thu hộ và không giữ tiền của người dùng.
                 </p>
               </div>
-              <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
+              <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-3">
                 <p className="font-semibold text-slate-900">Điểm uy tín cộng đồng</p>
                 <p className="mt-0.5 text-[11.5px] text-slate-500">
                   Phân loại trình độ rõ ràng (Yếu, TB-, TB, TB+, Khá) cùng lịch sử tham gia minh bạch.

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import {
+  Building2,
   Clock3,
   MapPin,
   Ruler,
   Star,
   Navigation,
-  PlusCircle,
+  Plus,
   Phone,
 } from "lucide-react";
 import { resolveLocationCoords } from "@/lib/vietnam-locations";
@@ -41,54 +42,55 @@ export function VenueCard({ venue }: VenueCardProps) {
     `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
   return (
-    <article className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs hover:border-teal-300 transition">
+    <article className="rounded-sm border border-slate-300/90 bg-white p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 border border-teal-200/80 px-2 py-0.5 text-[10.5px] font-bold text-teal-800 mb-1">
-            🏟️ Sân Cầu Lông
+          <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-slate-700 mb-1.5">
+            <Building2 className="h-3 w-3 text-slate-500" />
+            <span>Sân cầu lông</span>
           </span>
-          <h3 className="text-lg font-extrabold text-slate-900">{venue.name}</h3>
+          <h3 className="text-lg font-bold text-slate-900">{venue.name}</h3>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-            <MapPin className="h-3.5 w-3.5 text-teal-600 shrink-0" />
+            <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
             <span>{venue.address || `${venue.district}, ${venue.city}`}</span>
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200/80 shrink-0">
+        <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-800 shrink-0 tabular-nums">
           <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
           {venue.rating?.toFixed(1) ?? "4.6"}
         </span>
       </div>
 
-      <div className="mt-4 grid gap-2.5 text-xs text-slate-600 sm:grid-cols-3">
-        <div className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2 font-medium">
-          <MapPin className="h-4 w-4 text-teal-700 shrink-0" />
+      <div className="mt-4 grid gap-2 text-xs text-slate-700 sm:grid-cols-3">
+        <div className="flex items-center gap-2 rounded-sm border border-slate-200 bg-slate-50 px-3 py-2 font-medium">
+          <MapPin className="h-3.5 w-3.5 text-slate-500 shrink-0" />
           <span className="truncate">
             {venue.district}, {venue.city}
           </span>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2 font-medium">
-          <Ruler className="h-4 w-4 text-teal-700 shrink-0" />
+        <div className="flex items-center gap-2 rounded-sm border border-slate-200 bg-slate-50 px-3 py-2 font-medium">
+          <Ruler className="h-3.5 w-3.5 text-slate-500 shrink-0" />
           <span>{venue.courtCount || 4} sân thảm</span>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2 font-medium">
-          <Clock3 className="h-4 w-4 text-teal-700 shrink-0" />
+        <div className="flex items-center gap-2 rounded-sm border border-slate-200 bg-slate-50 px-3 py-2 font-medium tabular-nums">
+          <Clock3 className="h-3.5 w-3.5 text-slate-500 shrink-0" />
           <span>
-            {venue.openingHours?.open || "06:00"} -{" "}
+            {venue.openingHours?.open || "06:00"} –{" "}
             {venue.openingHours?.close || "22:30"}
           </span>
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-slate-600">
-          <span className="text-slate-400">Giá thuê tham khảo: </span>
-          <span className="font-bold text-teal-700">
-            {venue.priceRange?.min?.toLocaleString("vi-VN") ?? "70.000"} -{" "}
+      <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs text-slate-600 tabular-nums">
+          <span className="text-slate-500">Giá tham khảo: </span>
+          <span className="font-bold text-emerald-700">
+            {venue.priceRange?.min?.toLocaleString("vi-VN") ?? "70.000"} –{" "}
             {venue.priceRange?.max?.toLocaleString("vi-VN") ?? "130.000"}đ/giờ
           </span>
           {venue.phone && (
-            <span className="ml-3 inline-flex items-center gap-1 text-slate-500">
-              <Phone className="h-3 w-3" />
+            <span className="ml-3 inline-flex items-center gap-1 text-slate-600">
+              <Phone className="h-3 w-3 text-slate-400" />
               {venue.phone}
             </span>
           )}
@@ -105,9 +107,9 @@ export function VenueCard({ venue }: VenueCardProps) {
             )}&city=${encodeURIComponent(
               venue.city || "Hồ Chí Minh",
             )}&lat=${lat}&lng=${lng}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 px-3 py-1.5 text-xs font-bold text-white transition active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-sm bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
           >
-            <PlusCircle className="h-3.5 w-3.5" />
+            <Plus className="h-3.5 w-3.5" />
             <span>Tạo kèo tại sân</span>
           </Link>
 
@@ -115,9 +117,9 @@ export function VenueCard({ venue }: VenueCardProps) {
             href={navUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-bold text-white transition active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-sm bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
           >
-            <Navigation className="h-3.5 w-3.5 text-emerald-400" />
+            <Navigation className="h-3.5 w-3.5" />
             <span>Chỉ đường</span>
           </a>
         </div>

@@ -20,7 +20,7 @@ export function ToastContainer() {
         return (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-start gap-3 rounded-2xl p-3.5 shadow-xl border backdrop-blur-xl transition-all duration-300 animate-slideInRight ${
+            className={`pointer-events-auto flex items-start gap-3 rounded-sm p-3.5 shadow-xl border backdrop-blur-xl transition-all duration-300 animate-slideInRight ${
               isSuccess
                 ? "bg-slate-900/95 text-white border-emerald-500/40 shadow-emerald-500/10"
                 : isInfo

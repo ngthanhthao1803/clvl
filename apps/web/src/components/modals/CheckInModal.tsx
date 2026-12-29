@@ -52,7 +52,7 @@ export function CheckInModal({
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fadeUp">
-      <div className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div className="relative w-full max-w-sm overflow-hidden rounded-sm border border-slate-200 bg-white p-6 shadow-2xl">
         <button
           onClick={onClose}
           className="absolute right-4 top-4 rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
@@ -85,7 +85,7 @@ export function CheckInModal({
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
               placeholder="Ví dụ: 123456"
-              className="mt-1.5 w-full rounded-2xl border border-slate-300 px-4 py-3 text-center text-2xl font-bold tracking-widest text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-sm border border-slate-300 px-4 py-3 text-center text-2xl font-bold tracking-widest text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
             <span className="mt-1.5 block text-[11px] text-slate-400">
               * Hỏi Host của buổi chơi khi bạn đến sân để lấy mã xác nhận này.
@@ -100,7 +100,7 @@ export function CheckInModal({
           )}
 
           {success ? (
-            <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-sm font-semibold text-white">
+            <div className="flex items-center justify-center gap-2 rounded-sm bg-emerald-500 py-3 text-sm font-semibold text-white">
               <CheckCircle2 className="h-5 w-5" />
               <span>Check-in thành công!</span>
             </div>
@@ -109,14 +109,14 @@ export function CheckInModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                className="flex-1 rounded-sm border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
               >
                 Hủy
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || code.length < 4}
-                className="flex-[2] rounded-2xl bg-emerald-500 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-600 disabled:opacity-50"
+                className="flex-[2] rounded-sm bg-emerald-500 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-600 disabled:opacity-50"
               >
                 {isSubmitting ? "Đang kiểm tra..." : "Xác nhận có mặt"}
               </button>

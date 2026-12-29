@@ -58,7 +58,7 @@ export function DisputeModal({
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fadeUp">
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-slate-200 bg-white p-6 shadow-2xl">
         <button
           onClick={onClose}
           className="absolute right-4 top-4 rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
@@ -80,7 +80,7 @@ export function DisputeModal({
           Buổi chơi: <strong>{sessionTitle}</strong>
         </p>
 
-        <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+        <div className="mt-3 rounded-sm border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
           <strong>Cơ chế xử lý uy tín:</strong> Báo cáo của bạn giúp quản trị viên
           xác minh, trừ điểm uy tín hoặc khóa các tài khoản đăng kèo ảo/vi phạm.
           Lưu ý: Mọi giao dịch chuyển khoản cọc là trực tiếp (P2P) giữa người chơi
@@ -95,7 +95,7 @@ export function DisputeModal({
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="mt-1.5 w-full rounded-2xl border border-slate-300 px-3.5 py-2.5 text-xs text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+              className="mt-1.5 w-full rounded-sm border border-slate-300 px-3.5 py-2.5 text-xs text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             >
               <option value="fake_session">
                 Kèo ảo / Sân không tồn tại / Đến sân không có đặt chỗ
@@ -120,7 +120,7 @@ export function DisputeModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Vui lòng mô tả rõ những gì xảy ra tại sân..."
-              className="mt-1.5 w-full rounded-2xl border border-slate-300 p-3 text-xs text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+              className="mt-1.5 w-full rounded-sm border border-slate-300 p-3 text-xs text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
             />
           </div>
 
@@ -132,7 +132,7 @@ export function DisputeModal({
           )}
 
           {success ? (
-            <div className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-sm font-semibold text-white">
+            <div className="flex items-center justify-center gap-2 rounded-sm bg-emerald-500 py-3 text-sm font-semibold text-white">
               <CheckCircle2 className="h-5 w-5" />
               <span>Đã tiếp nhận báo cáo vi phạm!</span>
             </div>
@@ -141,14 +141,14 @@ export function DisputeModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="flex-1 rounded-sm border border-slate-200 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
               >
                 Hủy bỏ
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || !reason.trim()}
-                className="flex-[2] rounded-2xl bg-rose-600 py-2.5 text-xs font-semibold text-white shadow-md shadow-rose-600/20 hover:bg-rose-700 disabled:opacity-50"
+                className="flex-[2] rounded-sm bg-rose-600 py-2.5 text-xs font-semibold text-white shadow-md shadow-rose-600/20 hover:bg-rose-700 disabled:opacity-50"
               >
                 {isSubmitting ? "Đang gửi báo cáo..." : "Gửi báo cáo vi phạm"}
               </button>

@@ -301,9 +301,9 @@ export default function NotificationsPage() {
     <RequireAuth>
       <div className="mx-auto max-w-3xl space-y-3 pb-16 animate-fadeUp">
         {/* 1. Compact Header Bar */}
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xs">
+        <div className="flex items-center justify-between gap-3 rounded-sm border border-slate-200/90 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xs">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-emerald-50 text-emerald-600 border border-emerald-200/60">
               <Bell className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -327,7 +327,7 @@ export default function NotificationsPage() {
             type="button"
             disabled={unreadCount === 0 || markAllReadMutation.isPending}
             onClick={() => markAllReadMutation.mutate()}
-            className="shrink-0 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 disabled:cursor-not-allowed disabled:opacity-45"
+            className="shrink-0 inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <CheckCheck className="h-3.5 w-3.5 text-emerald-600" />
             <span>Đọc tất cả</span>
@@ -335,7 +335,7 @@ export default function NotificationsPage() {
         </div>
 
         {/* 2. 4-Column Segmented Control (Matching /my-sessions) */}
-        <div className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/90 p-1">
+        <div className="grid grid-cols-4 gap-1 rounded-sm border border-slate-200/80 bg-slate-100/90 p-1">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
             return (
@@ -343,7 +343,7 @@ export default function NotificationsPage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center justify-center gap-1 rounded-xl py-2 px-1.5 text-xs font-bold transition-all ${
+                className={`flex items-center justify-center gap-1 rounded-sm py-2 px-1.5 text-xs font-bold transition-all ${
                   isActive
                     ? "bg-white text-emerald-700 shadow-xs ring-1 ring-slate-200/70"
                     : "text-slate-600 hover:text-slate-900"
@@ -375,9 +375,9 @@ export default function NotificationsPage() {
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs animate-pulse"
+                  className="flex items-start gap-3 rounded-sm border border-slate-200/80 bg-white p-3.5 shadow-xs animate-pulse"
                 >
-                  <div className="h-10 w-10 shrink-0 rounded-xl bg-slate-200" />
+                  <div className="h-10 w-10 shrink-0 rounded-sm bg-slate-200" />
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="h-3.5 w-28 rounded bg-slate-200" />
@@ -389,8 +389,8 @@ export default function NotificationsPage() {
               ))}
             </div>
           ) : filteredNotifications.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-xs">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+            <div className="rounded-sm border border-slate-200/80 bg-white p-8 text-center shadow-xs">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-sm bg-emerald-50 text-emerald-600">
                 {activeTab === "unread" ? (
                   <CheckCircle2 className="h-6 w-6 text-emerald-500" />
                 ) : (
@@ -411,7 +411,7 @@ export default function NotificationsPage() {
                 <div className="mt-4">
                   <Link
                     href="/explore"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95"
+                    className="inline-flex items-center gap-1.5 rounded-sm bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95"
                   >
                     <Compass className="h-3.5 w-3.5" />
                     <span>Tìm kèo cầu lông ngay</span>
@@ -435,7 +435,7 @@ export default function NotificationsPage() {
                 <article
                   key={notification._id}
                   onClick={() => handleNotificationClick(notification)}
-                  className={`group relative flex items-start gap-3 rounded-2xl border p-3 transition-all cursor-pointer sm:p-3.5 ${
+                  className={`group relative flex items-start gap-3 rounded-sm border p-3 transition-all cursor-pointer sm:p-3.5 ${
                     isUnread
                       ? "border-emerald-300/90 bg-emerald-50/25 shadow-xs"
                       : "border-slate-200/80 bg-white hover:border-emerald-300 hover:bg-slate-50/40"
@@ -452,17 +452,17 @@ export default function NotificationsPage() {
                         <img
                           src={notification.actor.avatar}
                           alt={notification.actor.name || "User"}
-                          className="h-full w-full rounded-xl object-cover ring-1 ring-slate-200"
+                          className="h-full w-full rounded-sm object-cover ring-1 ring-slate-200"
                         />
                         <div
-                          className={`absolute -bottom-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-md border border-white ${config.bgColor} ${config.textColor}`}
+                          className={`absolute -bottom-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-sm border border-white ${config.bgColor} ${config.textColor}`}
                         >
                           <Icon className="h-2.5 w-2.5" />
                         </div>
                       </div>
                     ) : (
                       <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${config.bgColor} ${config.textColor}`}
+                        className={`flex h-10 w-10 items-center justify-center rounded-sm ${config.bgColor} ${config.textColor}`}
                       >
                         <Icon className="h-4.5 w-4.5" />
                       </div>
@@ -474,12 +474,12 @@ export default function NotificationsPage() {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span
-                          className={`inline-flex items-center rounded-md border px-1.5 py-0.2 text-[9.5px] font-bold ${config.badgeColor}`}
+                          className={`inline-flex items-center rounded-sm border px-1.5 py-0.2 text-[9.5px] font-bold ${config.badgeColor}`}
                         >
                           {config.label}
                         </span>
                         {sessionObj && (
-                          <span className="inline-flex items-center gap-1 truncate rounded-md bg-slate-100 px-1.5 py-0.2 text-[10px] font-semibold text-slate-600 max-w-[150px] sm:max-w-[240px]">
+                          <span className="inline-flex items-center gap-1 truncate rounded-sm bg-slate-100 px-1.5 py-0.2 text-[10px] font-semibold text-slate-600 max-w-[150px] sm:max-w-[240px]">
                             <MapPin className="h-2.5 w-2.5 shrink-0 text-emerald-600" />
                             <span className="truncate">
                               {sessionObj.venueName ||
@@ -531,7 +531,7 @@ export default function NotificationsPage() {
                               e.stopPropagation();
                               markReadMutation.mutate(notification._id);
                             }}
-                            className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-600"
+                            className="flex h-6 w-6 items-center justify-center rounded-sm text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-600"
                           >
                             <Check className="h-3.5 w-3.5" />
                           </button>
@@ -543,7 +543,7 @@ export default function NotificationsPage() {
                             e.stopPropagation();
                             deleteMutation.mutate(notification._id);
                           }}
-                          className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                          className="flex h-6 w-6 items-center justify-center rounded-sm text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

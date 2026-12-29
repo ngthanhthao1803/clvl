@@ -44,7 +44,7 @@ export function DepositReceiptModal({
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fadeUp">
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-slate-200 bg-white p-6 shadow-2xl">
         <button
           onClick={onClose}
           className="absolute right-4 top-4 rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
@@ -68,7 +68,7 @@ export function DepositReceiptModal({
         </p>
 
         {/* Big Amount Card */}
-        <div className="my-4 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-50/30 p-4 text-center">
+        <div className="my-4 rounded-sm border border-emerald-200 bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-50/30 p-4 text-center">
           <span className="text-xs font-semibold text-emerald-800">
             Số tiền cọc Host đã xác nhận
           </span>
@@ -82,7 +82,7 @@ export function DepositReceiptModal({
         </div>
 
         {/* Details Grid */}
-        <div className="space-y-2.5 rounded-2xl bg-slate-50 p-3.5 text-xs text-slate-700">
+        <div className="space-y-2.5 rounded-sm bg-slate-50 p-3.5 text-xs text-slate-700">
           <div className="flex items-start justify-between">
             <span className="text-slate-500">Buổi chơi:</span>
             <span className="max-w-[220px] text-right font-bold text-slate-900 line-clamp-1">
@@ -132,14 +132,14 @@ export function DepositReceiptModal({
             <span className="text-slate-500">Trạng thái điểm danh:</span>
             <span className="font-bold text-emerald-600">
               {player.attendanceStatus === "attended"
-                ? "✓ Đã có mặt tại sân"
+                ? "Đã có mặt tại sân"
                 : "Đã chốt slot (Chờ đến sân)"}
             </span>
           </div>
         </div>
 
         {/* Cancellation Community Rule */}
-        <div className="mt-3.5 rounded-2xl border border-slate-200 bg-white p-3 text-[11px] leading-relaxed text-slate-600 shadow-xs">
+        <div className="mt-3.5 rounded-sm border border-slate-200 bg-white p-3 text-[11px] leading-relaxed text-slate-600 shadow-xs">
           <div className="flex items-center gap-1.5 font-bold text-slate-900 mb-1">
             <Clock className="h-3.5 w-3.5 text-emerald-600" />
             <span>Quy ước hủy slot & lưu ý P2P:</span>
@@ -158,7 +158,7 @@ export function DepositReceiptModal({
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 w-full rounded-2xl bg-slate-900 py-3 text-xs font-bold text-white hover:bg-slate-800 transition"
+          className="mt-4 w-full rounded-sm bg-slate-900 py-3 text-xs font-bold text-white hover:bg-slate-800 transition"
         >
           Đóng thông tin
         </button>

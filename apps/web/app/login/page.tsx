@@ -4,7 +4,6 @@ import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
-  Sparkles,
   Lock,
   Mail,
   User,
@@ -82,8 +81,8 @@ function AuthFormContent() {
   // If already logged in
   if (user) {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-5 rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+      <div className="mx-auto flex max-w-md flex-col items-center gap-5 rounded-sm border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="flex h-12 w-12 items-center justify-center rounded-sm bg-emerald-100 text-emerald-700">
           <CheckCircle2 className="h-6 w-6" />
         </div>
         <h2 className="text-xl font-bold text-slate-900">
@@ -97,13 +96,13 @@ function AuthFormContent() {
           <button
             type="button"
             onClick={() => router.push(redirectPath as any)}
-            className="w-full rounded-2xl bg-emerald-500 py-3 text-xs font-bold text-white hover:bg-emerald-600 transition"
+            className="w-full rounded-sm bg-emerald-500 py-3 text-xs font-bold text-white hover:bg-emerald-600 transition"
           >
             Tiếp tục đến trang yêu cầu
           </button>
           <Link
             href="/explore"
-            className="w-full rounded-2xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="w-full rounded-sm border border-slate-200 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
           >
             Khám phá sân đấu
           </Link>
@@ -205,30 +204,26 @@ function AuthFormContent() {
   return (
     <div className="mx-auto max-w-md animate-fadeUp">
       {/* Brand Logo & Header Info */}
-      <div className="text-center mb-6">
-        <div className="flex justify-center mb-4">
+      <div className="text-center mb-5">
+        <div className="flex justify-center mb-3">
           <BrandLogo size="lg" />
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700">
-          <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-          <span>Cộng Đồng Cầu Lông CLVL</span>
-        </div>
-        <h1 className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-          {tab === "login" ? "Chào Mừng Trở Lại" : "Tạo Tài Khoản Người Chơi"}
+        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
+          {tab === "login" ? "Đăng nhập tài khoản" : "Tạo tài khoản mới"}
         </h1>
         <p className="mt-1 text-xs text-slate-500">
           {tab === "login"
-            ? "Đăng nhập để đặt sân, tham gia ghép kèo và tích lũy uy tín"
-            : "Chỉ mất 30 giây để tạo hồ sơ và sẵn sàng lên sân thi đấu"}
+            ? "Đăng nhập để tìm sân, tham gia ghép kèo và theo dõi lịch chơi"
+            : "Tạo hồ sơ cầu lông nhanh để tham gia hoặc đăng kèo"}
         </p>
       </div>
 
       {/* Main Form Box */}
-      <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
-        {/* In-App Browser Helper Notice (Zalo / Facebook / TikTok Ads) */}
+      <div className="rounded-sm border border-slate-300/90 bg-white p-6 sm:p-7">
+        {/* In-App Browser Helper Notice */}
         {isInAppBrowser && (
-          <div className="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs text-emerald-900 leading-relaxed">
-            <span className="font-bold">⚡ Đăng ký nhanh 10 giây:</span> Bạn đang mở từ trình duyệt Zalo/Facebook. Hãy điền nhanh Tên + Mật khẩu bên dưới để vào kèo ngay (không cần xác minh phức tạp)!
+          <div className="mb-4 rounded-sm border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 leading-relaxed">
+            <span className="font-semibold">Đăng ký nhanh:</span> Bạn đang mở từ trình duyệt Zalo/Facebook. Hãy điền Tên và Mật khẩu bên dưới để tham gia ngay.
           </div>
         )}
 
@@ -251,14 +246,14 @@ function AuthFormContent() {
         )}
 
         {/* Tab switcher */}
-        <div className="flex rounded-2xl bg-slate-100 p-1 mb-5">
+        <div className="flex rounded-sm bg-slate-100 p-1 mb-5">
           <button
             type="button"
             onClick={() => {
               setTab("login");
               setErrorMsg(null);
             }}
-            className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${tab === "login"
+            className={`flex-1 rounded-sm py-2 text-xs font-bold transition ${tab === "login"
               ? "bg-white text-slate-900 shadow-sm"
               : "text-slate-500 hover:text-slate-900"
               }`}
@@ -271,7 +266,7 @@ function AuthFormContent() {
               setTab("register");
               setErrorMsg(null);
             }}
-            className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${tab === "register"
+            className={`flex-1 rounded-sm py-2 text-xs font-bold transition ${tab === "register"
               ? "bg-white text-emerald-700 shadow-sm"
               : "text-slate-500 hover:text-slate-900"
               }`}
@@ -282,14 +277,14 @@ function AuthFormContent() {
 
         {/* Notifications */}
         {errorMsg && (
-          <div className="mb-4 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
+          <div className="mb-4 flex items-center gap-2 rounded-sm border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+          <div className="mb-4 flex items-center gap-2 rounded-sm border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>{successMsg}</span>
           </div>
@@ -310,7 +305,7 @@ function AuthFormContent() {
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
                 />
               </div>
             </div>
@@ -327,7 +322,7 @@ function AuthFormContent() {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
                 />
                 <button
                   type="button"
@@ -346,7 +341,7 @@ function AuthFormContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-xs font-bold text-white shadow-md shadow-emerald-500/10 hover:bg-emerald-600 transition disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 rounded-sm bg-emerald-500 py-3 text-xs font-bold text-white shadow-md shadow-emerald-500/10 hover:bg-emerald-600 transition disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -374,7 +369,7 @@ function AuthFormContent() {
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Nguyễn Văn A"
-                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
                   />
                 </div>
               </div>
@@ -390,7 +385,7 @@ function AuthFormContent() {
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
                     placeholder="0901234567"
-                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
                   />
                 </div>
               </div>
@@ -407,7 +402,7 @@ function AuthFormContent() {
                   <select
                     value={regCity}
                     onChange={(e) => handleCityChange(e.target.value)}
-                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
+                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
                   >
                     <optgroup label="">
                       {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
@@ -440,13 +435,13 @@ function AuthFormContent() {
                         value={regCustomDistrict}
                         onChange={(e) => setRegCustomDistrict(e.target.value)}
                         placeholder="Nhập tên quận/huyện..."
-                        className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                        className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
                         autoFocus
                       />
                       <button
                         type="button"
                         onClick={() => setIsCustomDistrict(false)}
-                        className="rounded-2xl border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap"
+                        className="rounded-sm border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap"
                         title="Chọn lại từ danh sách"
                       >
                         Chọn lại
@@ -463,14 +458,14 @@ function AuthFormContent() {
                           setRegDistrict(e.target.value);
                         }
                       }}
-                      className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
+                      className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
                     >
                       {currentDistricts.map((d) => (
                         <option key={d} value={d}>
                           {d}
                         </option>
                       ))}
-                      <option value="__custom__">➕ Khác (Nhập tay...)</option>
+                      <option value="__custom__">Khác (Nhập tay...)</option>
                     </select>
                   )}
                 </div>
@@ -483,28 +478,28 @@ function AuthFormContent() {
                 <label className="block text-xs font-bold text-slate-700">
                   Giới tính <span className="text-rose-500">*</span>
                 </label>
-                <div className="mt-1 flex items-center rounded-2xl border border-slate-200 bg-slate-50/50 p-1">
+                <div className="mt-1 flex items-center rounded-sm border border-slate-300 bg-slate-50 p-0.5">
                   <button
                     type="button"
                     onClick={() => setRegGender("male")}
-                    className={`flex-1 rounded-xl py-2 text-xs font-bold transition flex items-center justify-center gap-1 ${
+                    className={`flex-1 rounded-sm py-1.5 text-xs font-semibold transition flex items-center justify-center ${
                       regGender === "male"
-                        ? "bg-white text-blue-700 shadow-xs ring-1 ring-slate-200"
-                        : "text-slate-500 hover:text-slate-900"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    <span>♂</span> Nam
+                    Nam
                   </button>
                   <button
                     type="button"
                     onClick={() => setRegGender("female")}
-                    className={`flex-1 rounded-xl py-2 text-xs font-bold transition flex items-center justify-center gap-1 ${
+                    className={`flex-1 rounded-sm py-1.5 text-xs font-semibold transition flex items-center justify-center ${
                       regGender === "female"
-                        ? "bg-white text-rose-600 shadow-xs ring-1 ring-slate-200"
-                        : "text-slate-500 hover:text-slate-900"
+                        ? "bg-rose-600 text-white"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    <span>♀</span> Nữ
+                    Nữ
                   </button>
                 </div>
               </div>
@@ -523,7 +518,7 @@ function AuthFormContent() {
                   <select
                     value={regSkillLevel}
                     onChange={(e) => setRegSkillLevel(e.target.value)}
-                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
+                    className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-semibold text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition cursor-pointer"
                   >
                     {Array.from(new Set(SKILL_OPTIONS.map((s) => s.group))).map((group) => (
                       <optgroup key={group} label={group}>
@@ -551,7 +546,7 @@ function AuthFormContent() {
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
                 />
               </div>
             </div>
@@ -569,7 +564,7 @@ function AuthFormContent() {
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
+                  className="w-full rounded-sm border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-10 text-xs font-medium text-slate-900 outline-none focus:border-emerald-400 focus:bg-white transition"
                 />
                 <button
                   type="button"
@@ -585,7 +580,7 @@ function AuthFormContent() {
               </div>
             </div>
 
-            <label className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 text-[11px] text-slate-600 cursor-pointer">
+            <label className="flex items-start gap-2 rounded-sm border border-slate-200/80 bg-slate-50/70 p-2.5 text-[11px] text-slate-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={agreedPolicies}
@@ -616,7 +611,7 @@ function AuthFormContent() {
             <button
               type="submit"
               disabled={loading || !agreedPolicies}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-xs font-bold text-white shadow-md shadow-emerald-500/10 hover:bg-emerald-600 transition disabled:opacity-50 mt-1"
+              className="w-full flex items-center justify-center gap-2 rounded-sm bg-emerald-500 py-3 text-xs font-bold text-white shadow-md shadow-emerald-500/10 hover:bg-emerald-600 transition disabled:opacity-50 mt-1"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

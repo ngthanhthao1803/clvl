@@ -383,7 +383,7 @@ export default function AdminVenuesPage() {
                       </p>
                       {v.latitude && v.longitude && (
                         <span className="text-[10px] text-emerald-400">
-                          📍 {Number(v.latitude).toFixed(4)},{" "}
+                          {Number(v.latitude).toFixed(4)},{" "}
                           {Number(v.longitude).toFixed(4)}
                         </span>
                       )}

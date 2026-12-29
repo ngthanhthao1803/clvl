@@ -19,12 +19,12 @@ export default function PrivacyPage() {
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Trang chủ</span>
         </Link>
-        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+        <span className="rounded-sm bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
           Bảo vệ dữ liệu cá nhân
         </span>
       </div>
 
-      <article className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+      <article className="rounded-sm border border-slate-300/90 bg-white p-6 sm:p-8 space-y-6">
         <header className="border-b border-slate-100 pb-5 space-y-2">
           <div className="inline-flex items-center gap-2 text-emerald-700">
             <Lock className="h-5 w-5" />
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
           <p>
             Bạn có toàn quyền xem, chỉnh sửa, rút lại sự đồng ý hoặc yêu cầu xóa dữ liệu cá nhân của mình bất cứ lúc nào:
           </p>
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs leading-relaxed text-emerald-950 flex items-start gap-3">
+          <div className="rounded-sm border border-slate-300 bg-slate-50 p-4 text-xs leading-relaxed text-slate-800 flex items-start gap-3">
             <Trash2 className="h-5 w-5 shrink-0 text-emerald-700 mt-0.5" />
             <div className="space-y-1">
               <p className="font-bold">Tự xóa tài khoản &amp; ẩn danh hóa dữ liệu ngay lập tức:</p>

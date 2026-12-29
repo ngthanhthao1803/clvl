@@ -55,7 +55,7 @@ export function GoogleLoginButton({ onSuccess, className }: GoogleLoginButtonPro
         disabled={loading}
         className={
           className ||
-          "inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-slate-200 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 transition hover:border-emerald-400 hover:bg-emerald-50/50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 shadow-xs"
+          "inline-flex w-full items-center justify-center gap-2.5 rounded-sm border-2 border-slate-200 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 transition hover:border-emerald-400 hover:bg-emerald-50/50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 shadow-xs"
         }
       >
         {loading ? (
@@ -83,7 +83,7 @@ export function GoogleLoginButton({ onSuccess, className }: GoogleLoginButtonPro
         <span>Tiếp tục với Google</span>
       </button>
       {error ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] font-medium text-amber-900 leading-relaxed">
+        <div className="rounded-sm border border-amber-200 bg-amber-50 p-2.5 text-[11px] font-medium text-amber-900 leading-relaxed">
           {error}
         </div>
       ) : null}
