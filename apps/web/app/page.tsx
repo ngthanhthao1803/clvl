@@ -27,11 +27,12 @@ import {
   CalendarDays,
   Compass,
   Building2,
-  Maximize2,
-  Minimize2,
   Navigation,
   Star,
   Phone,
+  ArrowUpDown,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { useSavedSessionsStore } from "@/stores/saved-sessions-store";
 import {
@@ -330,9 +331,12 @@ function HomePageContent() {
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
 
-  // Map-specific states
+  // Map-specific & list states
   const [mapMode, setMapMode] = useState<"sessions" | "venues">("sessions");
-  const [desktopMapExpanded, setDesktopMapExpanded] = useState(false);
+  const [sortBy, setSortBy] = useState<
+    "soonest" | "nearest" | "cheapest" | "most_slots"
+  >("soonest");
+  const [showPastSessions, setShowPastSessions] = useState(false);
   const [filterByMapBounds, setFilterByMapBounds] = useState(false);
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
@@ -358,10 +362,10 @@ function HomePageContent() {
     const tab = searchParams.get("tab");
     if (tab === "map") {
       setMobileView("map");
-      setDesktopMapExpanded(true);
+      setMapMode("venues");
     } else if (tab === "list") {
       setMobileView("list");
-      setDesktopMapExpanded(false);
+      setMapMode("sessions");
     }
     const search = searchParams.get("search");
     if (search !== null) {
@@ -438,10 +442,12 @@ function HomePageContent() {
     if (activeChip === "nearby") {
       setActiveChip("all");
       setRadiusKm(null);
+      if (sortBy === "nearest") setSortBy("soonest");
       return;
     }
     if (userCoords) {
       setActiveChip("nearby");
+      setSortBy("nearest");
       if (!radiusKm) setRadiusKm(10);
       return;
     }
@@ -459,6 +465,7 @@ function HomePageContent() {
         ];
         setUserCoords(coords);
         setActiveChip("nearby");
+        setSortBy("nearest");
         setRadiusKm(10);
         toast.success(
           "Đã bật lọc kèo gần bạn!",
@@ -469,11 +476,30 @@ function HomePageContent() {
         setLocatingGps(false);
         toast.info(
           "Không thể lấy vị trí GPS",
-          "Vui lòng cấp quyền vị trí hoặc chọn Quận/Huyện trong bộ lọc.",
+          "Vui lòng cấp quyền vị trí hoặc chọn Tỉnh/Thành phố, Quận/Huyện.",
         );
       },
       { enableHighAccuracy: true, timeout: 7000 },
     );
+  };
+
+  const handleSortChange = (
+    nextSort: "soonest" | "nearest" | "cheapest" | "most_slots",
+  ) => {
+    setSortBy(nextSort);
+    if (nextSort === "nearest" && !userCoords) {
+      handleNearMeClick();
+    }
+  };
+
+  const handleCityChange = (nextCity: string) => {
+    setUiFilters((curr) => ({ ...curr, city: nextCity, district: "" }));
+    setAppliedFilters((curr) => ({ ...curr, city: nextCity, district: "" }));
+  };
+
+  const handleDistrictChange = (nextDistrict: string) => {
+    setUiFilters((curr) => ({ ...curr, district: nextDistrict }));
+    setAppliedFilters((curr) => ({ ...curr, district: nextDistrict }));
   };
 
   // Resolve coordinates for any session consistently
@@ -491,6 +517,13 @@ function HomePageContent() {
   };
 
   // Client-side filtering logic
+  const isPastSessionCheck = (s: any) => {
+    const matchStart = new Date(s.datetime).getTime();
+    if (Number.isNaN(matchStart)) return false;
+    const matchEnd = matchStart + (s.duration || 120) * 60 * 1000;
+    return Date.now() > matchEnd || s.status === "completed";
+  };
+
   const filteredSessions = useMemo(() => {
     let list = (sessionsQuery.data ?? []) as any[];
     const now = Date.now();
@@ -513,24 +546,30 @@ function HomePageContent() {
       );
     };
 
-    const isTomorrowSession = (s: any) => {
-      const d = new Date(s.datetime);
-      if (Number.isNaN(d.getTime())) return false;
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      return (
-        d.getDate() === tomorrow.getDate() &&
-        d.getMonth() === tomorrow.getMonth() &&
-        d.getFullYear() === tomorrow.getFullYear()
-      );
-    };
-
     const toLocalDateKey = (dateObj: Date) => {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
     };
+
+    // City & District client-side guard (for fallback data consistency)
+    if (appliedFilters.city) {
+      const targetCity = appliedFilters.city.toLowerCase().trim();
+      list = list.filter((s) =>
+        String(s.city || "")
+          .toLowerCase()
+          .includes(targetCity),
+      );
+    }
+    if (appliedFilters.district) {
+      const targetDist = appliedFilters.district.toLowerCase().trim();
+      list = list.filter((s) =>
+        String(s.district || "")
+          .toLowerCase()
+          .includes(targetDist),
+      );
+    }
 
     // Keyword search
     if (searchKeyword.trim()) {
@@ -541,6 +580,7 @@ function HomePageContent() {
           (s.venueName || "").toLowerCase().includes(q) ||
           (s.district || "").toLowerCase().includes(q) ||
           (s.host?.name || "").toLowerCase().includes(q) ||
+          (s.shuttlecock || "").toLowerCase().includes(q) ||
           String(s.courtNumber || "").includes(q),
       );
     }
@@ -557,13 +597,7 @@ function HomePageContent() {
     }
 
     // Quick Chip filters
-    if (activeChip === "upcoming") {
-      list = list.filter((s) => !isPastSession(s));
-    } else if (activeChip === "today") {
-      list = list.filter((s) => isTodaySession(s));
-    } else if (activeChip === "tomorrow") {
-      list = list.filter((s) => isTomorrowSession(s));
-    } else if (activeChip === "tonight") {
+    if (activeChip === "tonight") {
       list = list.filter((s) => {
         const d = new Date(s.datetime);
         if (!Number.isNaN(d.getTime())) {
@@ -572,10 +606,8 @@ function HomePageContent() {
         const str = String(s.datetime || "").toLowerCase();
         return str.includes("tối");
       });
-    } else if (activeChip === "past") {
-      list = list.filter((s) => isPastSession(s));
     } else if (activeChip === "escrow") {
-      list = list.filter((s) => s.depositRequired || s.price > 0);
+      list = list.filter((s) => s.depositRequired);
     } else if (activeChip === "tb") {
       list = list.filter((s) => {
         const reqs = s.skillRequirements ?? s.skillRequirement ?? [];
@@ -631,13 +663,29 @@ function HomePageContent() {
       });
     }
 
-    // Smart Sorting: Nếu có tọa độ GPS và chọn "Gần tôi" thì xếp theo khoảng cách, ngược lại xếp kèo sắp diễn ra trước
+    // Smart Sorting
     return list.slice().sort((a, b) => {
       const pastA = isPastSession(a);
       const pastB = isPastSession(b);
       if (pastA !== pastB) return pastA ? 1 : -1;
 
-      if ((activeChip === "nearby" || radiusKm) && userCoords) {
+      if (sortBy === "cheapest") {
+        return (a.price ?? 0) - (b.price ?? 0);
+      }
+
+      if (sortBy === "most_slots") {
+        const slotsA = Math.max(
+          0,
+          (a.maxPlayers || 8) - (a.currentPlayers ?? a.currentPlayersCount ?? 0),
+        );
+        const slotsB = Math.max(
+          0,
+          (b.maxPlayers || 8) - (b.currentPlayers ?? b.currentPlayersCount ?? 0),
+        );
+        return slotsB - slotsA;
+      }
+
+      if ((sortBy === "nearest" || activeChip === "nearby" || radiusKm) && userCoords) {
         const [latA, lngA] = getSessionCoords(a);
         const [latB, lngB] = getSessionCoords(b);
         const distA = getDistanceKm(userCoords[0], userCoords[1], latA, lngA);
@@ -647,10 +695,12 @@ function HomePageContent() {
 
       const timeA = new Date(a.datetime).getTime() || 0;
       const timeB = new Date(b.datetime).getTime() || 0;
-      return timeA - timeB;
+      return pastA ? timeB - timeA : timeA - timeB;
     });
   }, [
     sessionsQuery.data,
+    appliedFilters.city,
+    appliedFilters.district,
     searchKeyword,
     activeChip,
     selectedDateKey,
@@ -660,7 +710,33 @@ function HomePageContent() {
     radiusKm,
     filterByMapBounds,
     mapBounds,
+    sortBy,
   ]);
+
+  const { activeSessions, pastSessions } = useMemo(() => {
+    const active: any[] = [];
+    const past: any[] = [];
+    filteredSessions.forEach((s) => {
+      if (isPastSessionCheck(s)) {
+        past.push(s);
+      } else {
+        active.push(s);
+      }
+    });
+    return { activeSessions: active, pastSessions: past };
+  }, [filteredSessions]);
+
+  const displayedSessions = useMemo(() => {
+    if (activeChip === "saved" || selectedDateKey !== "") {
+      return filteredSessions;
+    }
+    return activeSessions;
+  }, [activeChip, selectedDateKey, filteredSessions, activeSessions]);
+
+  const mapSessionsSource = useMemo(() => {
+    if (displayedSessions.length > 0) return displayedSessions;
+    return showPastSessions ? pastSessions : [];
+  }, [displayedSessions, showPastSessions, pastSessions]);
 
   // Filtered Venues Directory when in "venues" map mode
   const filteredDirectoryVenues = useMemo(() => {
@@ -795,7 +871,7 @@ function HomePageContent() {
       });
     }
 
-    return filteredSessions.map((s) => {
+    return mapSessionsSource.map((s) => {
       const id = String(s.id ?? s._id ?? s.slug ?? "");
       const [lat, lng] = getSessionCoords(s);
       const current = s.currentPlayers ?? s.currentPlayersCount ?? 0;
@@ -826,7 +902,7 @@ function HomePageContent() {
         itemType: "session",
       };
     });
-  }, [mapMode, filteredSessions, filteredDirectoryVenues]);
+  }, [mapMode, mapSessionsSource, filteredDirectoryVenues]);
 
   const updateUiFilter = (key: string, value: any) => {
     setUiFilters((curr) => ({ ...curr, [key]: value }));
@@ -847,6 +923,7 @@ function HomePageContent() {
     setSearchKeyword("");
     setActiveChip("all");
     setSelectedDateKey("");
+    setSortBy("soonest");
     setRadiusKm(null);
     setFilterByMapBounds(false);
     setUiFilters({
@@ -875,16 +952,16 @@ function HomePageContent() {
         suppressHydrationWarning
         className="rounded-sm border border-slate-300/90 bg-white p-3 space-y-2.5"
       >
-        {/* Row 1: Wide Search Input + Primary Utility Actions */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+        {/* Row 1: Search + Area Selectors + Primary Utility Actions */}
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+          <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               suppressHydrationWarning
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              placeholder="Tìm tên sân, quận/huyện, khu vực hoặc tên chủ kèo..."
+              placeholder="Tìm tên sân, loại cầu, khu vực hoặc tên chủ kèo..."
               className="w-full rounded-sm border border-slate-300 bg-white py-2 pl-9 pr-8 text-xs sm:text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none transition-colors"
             />
             {searchKeyword && (
@@ -899,7 +976,48 @@ function HomePageContent() {
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {/* Inline City selector */}
+            <select
+              aria-label="Chọn Tỉnh / Thành phố"
+              value={appliedFilters.city}
+              onChange={(e) => handleCityChange(e.target.value)}
+              className="rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-slate-900 cursor-pointer max-w-[155px]"
+            >
+              <option value="">Toàn quốc</option>
+              <optgroup label="Thành phố lớn">
+                {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.name}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Tỉnh thành khác">
+                {VIETNAM_PROVINCES.filter((p) => !p.isHot).map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+
+            {/* Inline District selector (visible once a city is chosen) */}
+            {appliedFilters.city && (
+              <select
+                aria-label="Chọn Quận / Huyện"
+                value={appliedFilters.district}
+                onChange={(e) => handleDistrictChange(e.target.value)}
+                className="rounded-sm border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800 outline-none focus:border-slate-900 cursor-pointer max-w-[145px]"
+              >
+                <option value="">Tất cả quận/huyện</option>
+                {getDistricts(appliedFilters.city).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            )}
+
             <button
               type="button"
               suppressHydrationWarning
@@ -916,13 +1034,14 @@ function HomePageContent() {
               <span>{locatingGps ? "Đang định vị..." : "Gần tôi"}</span>
             </button>
 
+            {/* Mobile-only Saved button (Desktop Navbar already has Bookmark) */}
             <button
               type="button"
               suppressHydrationWarning
               onClick={() =>
                 setActiveChip(activeChip === "saved" ? "all" : "saved")
               }
-              className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`md:hidden inline-flex items-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
                 activeChip === "saved"
                   ? "border-slate-900 bg-slate-900 text-white"
                   : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
@@ -957,7 +1076,9 @@ function HomePageContent() {
               suppressHydrationWarning
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
               className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold transition-colors ${
-                showAdvancedFilters
+                showAdvancedFilters ||
+                appliedFilters.skillLevel ||
+                appliedFilters.matchType
                   ? "border-slate-900 bg-slate-100 text-slate-900"
                   : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
               }`}
@@ -968,44 +1089,60 @@ function HomePageContent() {
           </div>
         </div>
 
-        {/* Row 2: Crisp Quick Filters */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
-          {[
-            { id: "all", label: "Tất cả" },
-            { id: "available", label: "Còn chỗ" },
-            { id: "upcoming", label: "Sắp tới" },
-            { id: "today", label: "Hôm nay" },
-            { id: "tonight", label: "Tối nay" },
-            { id: "tomorrow", label: "Ngày mai" },
-            { id: "escrow", label: "Cọc VietQR" },
-            { id: "tb", label: "Trình TB / TB+" },
-            { id: "mixed", label: "Đôi Nam Nữ" },
-          ].map((chip) => {
-            const active = activeChip === chip.id;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                suppressHydrationWarning
-                onClick={() =>
-                  setActiveChip(
-                    chip.id === "all"
-                      ? "all"
-                      : active
+        {/* Row 2: Crisp Quick Filters + Sort Selector */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+            {[
+              { id: "all", label: "Tất cả" },
+              { id: "available", label: "Còn chỗ" },
+              { id: "tonight", label: "Tối nay" },
+              { id: "escrow", label: "Cọc VietQR" },
+              { id: "tb", label: "Trình TB / TB+" },
+              { id: "mixed", label: "Đôi Nam Nữ" },
+            ].map((chip) => {
+              const active = activeChip === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  suppressHydrationWarning
+                  onClick={() =>
+                    setActiveChip(
+                      chip.id === "all"
                         ? "all"
-                        : (chip.id as any),
-                  )
-                }
-                className={`shrink-0 rounded-sm border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
-                  active
-                    ? "border-slate-900 bg-slate-900 text-white font-semibold"
-                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400 hover:bg-white hover:text-slate-900"
-                }`}
+                        : active
+                          ? "all"
+                          : (chip.id as any),
+                    )
+                  }
+                  className={`shrink-0 rounded-sm border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                    active
+                      ? "border-slate-900 bg-slate-900 text-white font-semibold"
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400 hover:bg-white hover:text-slate-900"
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {mapMode === "sessions" && (
+            <div className="inline-flex items-center gap-1.5 shrink-0">
+              <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
+              <select
+                aria-label="Sắp xếp kèo"
+                value={sortBy}
+                onChange={(e) => handleSortChange(e.target.value as any)}
+                className="rounded-sm border border-slate-200 bg-slate-50 px-2 py-1 text-[11.5px] font-medium text-slate-700 outline-none hover:border-slate-400 focus:border-slate-900 cursor-pointer"
               >
-                {chip.label}
-              </button>
-            );
-          })}
+                <option value="soonest">Sắp diễn ra</option>
+                <option value="nearest">Gần tôi nhất</option>
+                <option value="cheapest">Giá thấp nhất</option>
+                <option value="most_slots">Còn nhiều chỗ</option>
+              </select>
+            </div>
+          )}
         </div>
 
         {/* GPS Radius Filter Strip */}
@@ -1054,51 +1191,10 @@ function HomePageContent() {
           </div>
         )}
 
-        {/* Expandable Advanced Filters */}
+        {/* Expandable Advanced Filters (Skill + Match Type) */}
         {showAdvancedFilters && (
           <div className="border-t border-slate-200 pt-3">
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-              <label className="text-[11px] text-slate-600 font-semibold">
-                Tỉnh / Thành phố
-                <select
-                  value={uiFilters.city}
-                  onChange={(e) => updateUiFilter("city", e.target.value)}
-                  className="mt-1 w-full rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-slate-900 cursor-pointer"
-                >
-                  <option value="">Tất cả tỉnh thành</option>
-                  <optgroup label="Tỉnh thành tiêu biểu">
-                    {VIETNAM_PROVINCES.filter((p) => p.isHot).map((p) => (
-                      <option key={p.name} value={p.name}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Tỉnh thành khác">
-                    {VIETNAM_PROVINCES.filter((p) => !p.isHot).map((p) => (
-                      <option key={p.name} value={p.name}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-              </label>
-
-              <label className="text-[11px] text-slate-600 font-semibold">
-                Quận / Huyện
-                <input
-                  list="home-district-options"
-                  value={uiFilters.district}
-                  onChange={(e) => updateUiFilter("district", e.target.value)}
-                  placeholder="Quận 10, Tân Bình, Cầu Giấy..."
-                  className="mt-1 w-full rounded-sm border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-slate-900"
-                />
-                <datalist id="home-district-options">
-                  {getDistricts(uiFilters.city).map((d) => (
-                    <option key={d} value={d} />
-                  ))}
-                </datalist>
-              </label>
-
+            <div className="grid gap-2.5 sm:grid-cols-3">
               <label className="text-[11px] text-slate-600 font-semibold">
                 Trình độ
                 <select
@@ -1257,7 +1353,7 @@ function HomePageContent() {
           >
             {mapMode === "venues"
               ? `${filteredDirectoryVenues.length} sân`
-              : `${filteredSessions.length} kèo`}
+              : `${displayedSessions.length} kèo`}
           </span>
         </div>
 
@@ -1359,9 +1455,9 @@ function HomePageContent() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Column */}
         <div
-          className={`space-y-2.5 ${
-            desktopMapExpanded ? "lg:col-span-5" : "lg:col-span-7"
-          } ${mobileView === "map" ? "hidden lg:block" : "block"}`}
+          className={`space-y-2.5 lg:col-span-7 ${
+            mobileView === "map" ? "hidden lg:block" : "block"
+          }`}
         >
           {mapMode === "venues" ? (
             <div className="space-y-2.5">
@@ -1517,47 +1613,115 @@ function HomePageContent() {
                 </div>
               ))}
             </div>
-          ) : filteredSessions.length === 0 ? (
-            activeChip === "saved" ? (
-              <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-slate-300 bg-white p-10 text-center">
-                <Bookmark className="h-7 w-7 text-slate-400" />
-                <h3 className="mt-2.5 text-sm font-semibold text-slate-900">
-                  Chưa có kèo nào được lưu
-                </h3>
-                <p className="mt-1 max-w-xs text-xs text-slate-500 leading-relaxed">
-                  Nhấn biểu tượng dấu trang trên mỗi thẻ kèo để lưu lại và xem nhanh tại đây.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveChip("all")}
-                  className="mt-3.5 rounded-sm bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
-                >
-                  Xem tất cả kèo
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-slate-300 bg-white p-10 text-center">
-                <Search className="h-7 w-7 text-slate-400" />
-                <h3 className="mt-2.5 text-sm font-semibold text-slate-900">
-                  Không tìm thấy buổi chơi phù hợp
-                </h3>
-                <p className="mt-1 max-w-xs text-xs text-slate-500">
-                  {filterByMapBounds
-                    ? "Không có kèo nào trong khung bản đồ hiện tại. Hãy kéo bản đồ hoặc tắt lọc khung hình."
-                    : "Thử chọn quận khác, xóa từ khóa tìm kiếm hoặc đặt lại bộ lọc."}
-                </p>
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="mt-3.5 rounded-sm bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
-                >
-                  Đặt lại bộ lọc
-                </button>
-              </div>
-            )
+          ) : displayedSessions.length === 0 ? (
+            <div className="space-y-3">
+              {activeChip === "saved" ? (
+                <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-slate-300 bg-white p-10 text-center">
+                  <Bookmark className="h-7 w-7 text-slate-400" />
+                  <h3 className="mt-2.5 text-sm font-semibold text-slate-900">
+                    Chưa có kèo nào được lưu
+                  </h3>
+                  <p className="mt-1 max-w-xs text-xs text-slate-500 leading-relaxed">
+                    Nhấn biểu tượng dấu trang trên mỗi thẻ kèo để lưu lại và xem nhanh tại đây.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveChip("all")}
+                    className="mt-3.5 rounded-sm bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+                  >
+                    Xem tất cả kèo
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-slate-300 bg-white p-8 text-center">
+                  <Search className="h-7 w-7 text-slate-400" />
+                  <h3 className="mt-2.5 text-sm font-semibold text-slate-900">
+                    Hiện chưa có kèo sắp diễn ra phù hợp
+                  </h3>
+                  <p className="mt-1 max-w-sm text-xs text-slate-500">
+                    {filterByMapBounds
+                      ? "Không có kèo nào trong khung bản đồ hiện tại. Hãy kéo bản đồ hoặc tắt lọc khung hình."
+                      : "Bạn có thể đổi khu vực, đặt lại bộ lọc hoặc tự tạo một kèo mới để rủ thêm người chơi."}
+                  </p>
+                  <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                    <Link
+                      href="/sessions/create"
+                      className="inline-flex items-center gap-1.5 rounded-sm bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors"
+                    >
+                      <PlusCircle className="h-3.5 w-3.5" />
+                      <span>Tạo kèo mới</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={clearAllFilters}
+                      className="rounded-sm border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    >
+                      Đặt lại bộ lọc
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeChip !== "saved" &&
+                selectedDateKey === "" &&
+                pastSessions.length > 0 && (
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowPastSessions((v) => !v)}
+                      className="w-full flex items-center justify-between rounded-sm border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    >
+                      <span>
+                        Kèo gần đây đã kết thúc ({pastSessions.length})
+                      </span>
+                      {showPastSessions ? (
+                        <ChevronUp className="h-4 w-4 text-slate-500" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-slate-500" />
+                      )}
+                    </button>
+
+                    {showPastSessions && (
+                      <div
+                        className={
+                          viewMode === "grid"
+                            ? "grid grid-cols-2 gap-2.5"
+                            : "flex flex-col gap-2.5"
+                        }
+                      >
+                        {pastSessions.map((session: any, idx: number) => {
+                          const sId = String(
+                            session.id ??
+                              session._id ??
+                              session.slug ??
+                              `past-${idx}`,
+                          );
+                          const isSelected = selectedSessionId === sId;
+                          return (
+                            <div
+                              key={sId}
+                              onMouseEnter={() => setSelectedSessionId(sId)}
+                              className={`rounded-sm transition-shadow ${
+                                isSelected ? "ring-1 ring-slate-900" : ""
+                              }`}
+                            >
+                              <MatchCard
+                                session={session}
+                                layout={
+                                  viewMode === "grid" ? "grid" : "horizontal"
+                                }
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+            </div>
           ) : viewMode === "list" ? (
             <div className="flex flex-col gap-2.5">
-              {filteredSessions.map((session: any, idx: number) => {
+              {displayedSessions.map((session: any, idx: number) => {
                 const sId = String(
                   session.id ?? session._id ?? session.slug ?? `session-${idx}`,
                 );
@@ -1588,36 +1752,123 @@ function HomePageContent() {
                   </div>
                 );
               })}
+
+              {activeChip !== "saved" &&
+                selectedDateKey === "" &&
+                pastSessions.length > 0 && (
+                  <div className="pt-2 space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowPastSessions((v) => !v)}
+                      className="w-full flex items-center justify-between rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+                    >
+                      <span>
+                        Kèo gần đây đã kết thúc ({pastSessions.length})
+                      </span>
+                      {showPastSessions ? (
+                        <ChevronUp className="h-4 w-4 text-slate-500" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-slate-500" />
+                      )}
+                    </button>
+
+                    {showPastSessions && (
+                      <div className="flex flex-col gap-2.5">
+                        {pastSessions.map((session: any, idx: number) => {
+                          const sId = String(
+                            session.id ??
+                              session._id ??
+                              session.slug ??
+                              `past-list-${idx}`,
+                          );
+                          return (
+                            <MatchCard
+                              key={sId}
+                              session={session}
+                              layout="horizontal"
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5">
-              {filteredSessions.map((session: any, idx: number) => {
-                const sId = String(
-                  session.id ?? session._id ?? session.slug ?? `session-${idx}`,
-                );
-                const isSelected = selectedSessionId === sId;
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2.5">
+                {displayedSessions.map((session: any, idx: number) => {
+                  const sId = String(
+                    session.id ??
+                      session._id ??
+                      session.slug ??
+                      `session-${idx}`,
+                  );
+                  const isSelected = selectedSessionId === sId;
 
-                return (
-                  <div
-                    key={sId}
-                    onMouseEnter={() => setSelectedSessionId(sId)}
-                    className={`rounded-sm transition-shadow ${
-                      isSelected ? "ring-1 ring-slate-900" : ""
-                    }`}
-                  >
-                    <MatchCard session={session} layout="grid" />
+                  return (
+                    <div
+                      key={sId}
+                      onMouseEnter={() => setSelectedSessionId(sId)}
+                      className={`rounded-sm transition-shadow ${
+                        isSelected ? "ring-1 ring-slate-900" : ""
+                      }`}
+                    >
+                      <MatchCard session={session} layout="grid" />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {activeChip !== "saved" &&
+                selectedDateKey === "" &&
+                pastSessions.length > 0 && (
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowPastSessions((v) => !v)}
+                      className="w-full flex items-center justify-between rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+                    >
+                      <span>
+                        Kèo gần đây đã kết thúc ({pastSessions.length})
+                      </span>
+                      {showPastSessions ? (
+                        <ChevronUp className="h-4 w-4 text-slate-500" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-slate-500" />
+                      )}
+                    </button>
+
+                    {showPastSessions && (
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {pastSessions.map((session: any, idx: number) => {
+                          const sId = String(
+                            session.id ??
+                              session._id ??
+                              session.slug ??
+                              `past-grid-${idx}`,
+                          );
+                          return (
+                            <MatchCard
+                              key={sId}
+                              session={session}
+                              layout="grid"
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                );
-              })}
+                )}
             </div>
           )}
         </div>
 
         {/* Right Column: Sticky Interactive Map */}
         <div
-          className={`${
-            desktopMapExpanded ? "lg:col-span-7" : "lg:col-span-5"
-          } ${mobileView === "list" ? "hidden lg:block" : "block"}`}
+          className={`lg:col-span-5 ${
+            mobileView === "list" ? "hidden lg:block" : "block"
+          }`}
         >
           <div className="sticky top-[4.25rem] space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-slate-300/90 bg-white px-3 py-2 text-xs">
@@ -1630,44 +1881,19 @@ function HomePageContent() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setFilterByMapBounds((prev) => !prev)}
-                  title="Tự động lọc danh sách theo vùng bản đồ đang xem"
-                  className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 text-[11px] font-semibold transition-colors ${
-                    filterByMapBounds
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  <Compass className="h-3 w-3" />
-                  <span>Lọc theo khung hình</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setDesktopMapExpanded((prev) => !prev)}
-                  title={
-                    desktopMapExpanded
-                      ? "Thu gọn cột bản đồ"
-                      : "Mở rộng cột bản đồ"
-                  }
-                  className="hidden lg:inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 transition-colors"
-                >
-                  {desktopMapExpanded ? (
-                    <>
-                      <Minimize2 className="h-3 w-3 text-slate-500" />
-                      <span>Thu gọn</span>
-                    </>
-                  ) : (
-                    <>
-                      <Maximize2 className="h-3 w-3 text-slate-600" />
-                      <span>Mở rộng</span>
-                    </>
-                  )}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setFilterByMapBounds((prev) => !prev)}
+                title="Tự động lọc danh sách theo vùng bản đồ đang xem"
+                className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                  filterByMapBounds
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                <Compass className="h-3 w-3" />
+                <span>Lọc theo khung hình</span>
+              </button>
             </div>
 
             <MapWrapper

@@ -49,7 +49,9 @@ export const authApi = {
 export const sessionsApi = {
   updateSession: (id: string, payload: any) =>
     api.patch(`/sessions/${id}`, payload),
-  joinSession: (id: string) => api.post(`/sessions/${id}/join`),
+  joinSession: (id: string, guestCount = 0) =>
+    api.post(`/sessions/${id}/join`, { guestCount }),
+  toggleWaitlist: (id: string) => api.post(`/sessions/${id}/waitlist`),
   respondJoinRequest: (sessionId: string, userId: string, approve: boolean) =>
     api.post(`/sessions/${sessionId}/requests/${userId}`, { approve }),
   cancelSession: (id: string) => api.delete(`/sessions/${id}`),
@@ -63,6 +65,16 @@ export const messagesApi = {
 };
 
 export const ratingsApi = {
+  createRating: (
+    sessionId: string,
+    payload: {
+      rateeId: string;
+      overall: number;
+      criteria: { skill: number; attitude: number; punctuality: number };
+      comment?: string;
+    },
+  ) => api.post(`/sessions/${sessionId}/ratings`, payload),
+  getUserRatings: (userId: string) => api.get(`/users/${userId}/ratings`),
   updateRating: (sessionId: string, ratingId: string, payload: any) =>
     api.patch(`/sessions/${sessionId}/ratings/${ratingId}`, payload),
   deleteRating: (sessionId: string, ratingId: string) =>

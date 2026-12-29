@@ -32,8 +32,13 @@ import {
   Ticket,
   Locate,
   X,
+  Bell,
+  Phone,
+  Star,
+  Repeat,
+  ClipboardList,
 } from "lucide-react";
-import { api, paymentsApi, sessionsApi } from "@/lib/api";
+import { api, paymentsApi, ratingsApi, sessionsApi } from "@/lib/api";
 import { MapWrapper } from "@/components/map/MapWrapper";
 import {
   resolveLocationCoords,
@@ -56,6 +61,7 @@ import { CheckInModal } from "@/components/modals/CheckInModal";
 import { DisputeModal } from "@/components/modals/DisputeModal";
 import { DepositReceiptModal } from "@/components/modals/DepositReceiptModal";
 import { PayoutConfirmModal } from "@/components/modals/PayoutConfirmModal";
+import { RatingModal } from "@/components/modals/RatingModal";
 
 function formatMatchType(type?: string): string {
   if (!type) return "Giao lưu";
@@ -121,6 +127,8 @@ export default function SessionDetailsPage() {
     text: string;
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedRecruit, setCopiedRecruit] = useState(false);
+  const [guestCount, setGuestCount] = useState(0);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
   const [locatingDistance, setLocatingDistance] = useState(false);
   const [isUpdatingCover, setIsUpdatingCover] = useState(false);
@@ -132,6 +140,8 @@ export default function SessionDetailsPage() {
   const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
+  const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
+  const [hasRatedHost, setHasRatedHost] = useState(false);
 
   const sessionQuery = useQuery({
     queryKey: ["session", params.id],
@@ -187,8 +197,9 @@ export default function SessionDetailsPage() {
 
   // Mutations
   const joinMutation = useMutation({
-    mutationFn: async () => sessionsApi.joinSession(params.id ?? ""),
+    mutationFn: async () => sessionsApi.joinSession(params.id ?? "", guestCount),
     onSuccess: async () => {
+      setGuestCount(0);
       await sessionQuery.refetch();
       if (session?.depositRequired && !canEdit) {
         setNotice({
@@ -209,6 +220,55 @@ export default function SessionDetailsPage() {
         type: "error",
         text: err.response?.data?.message || "Không thể tham gia buổi chơi",
       });
+    },
+  });
+
+  const waitlistMutation = useMutation({
+    mutationFn: async () => sessionsApi.toggleWaitlist(params.id ?? ""),
+    onSuccess: (res) => {
+      const onWaitlist = res.data?.data?.onWaitlist;
+      sessionQuery.refetch();
+      if (onWaitlist) {
+        toast.success(
+          "Đã đăng ký danh sách chờ",
+          "Hệ thống sẽ thông báo ngay khi có thành viên hủy chỗ.",
+        );
+      } else {
+        toast.info("Đã rời khỏi danh sách chờ");
+      }
+    },
+    onError: (err: any) => {
+      toast.error(
+        "Không thể cập nhật danh sách chờ",
+        err?.response?.data?.message || "Vui lòng thử lại sau.",
+      );
+    },
+  });
+
+  const ratingMutation = useMutation({
+    mutationFn: async (payload: {
+      overall: number;
+      skill: number;
+      attitude: number;
+      punctuality: number;
+      comment: string;
+    }) => {
+      if (!hostId) throw new Error("Không xác định được chủ kèo");
+      return ratingsApi.createRating(params.id ?? "", {
+        rateeId: String(hostId),
+        overall: payload.overall,
+        criteria: {
+          skill: payload.skill,
+          attitude: payload.attitude,
+          punctuality: payload.punctuality,
+        },
+        comment: payload.comment.trim() || undefined,
+      });
+    },
+    onSuccess: () => {
+      setHasRatedHost(true);
+      toast.success("Cảm ơn bạn đã đánh giá buổi chơi!");
+      sessionQuery.refetch();
     },
   });
 
@@ -437,6 +497,53 @@ export default function SessionDetailsPage() {
     }
   };
 
+  const durationHours = (session.duration || 120) / 60;
+  const durationLabel = Number.isInteger(durationHours)
+    ? `${durationHours} giờ`
+    : `${durationHours.toFixed(1)} giờ`;
+
+  const handleCopyRecruitText = () => {
+    const skillArr = Array.isArray(skillLevel) ? skillLevel : [skillLevel];
+    const skillText =
+      skillArr.length > 1
+        ? `${skillArr[0]} - ${skillArr[skillArr.length - 1]}`
+        : skillArr[0] || "TB";
+    const priceText =
+      session.hasGenderPricing && session.priceFemale !== undefined
+        ? `Nam ${(session.price || 0).toLocaleString("vi-VN")}đ / Nữ ${
+            (session.priceFemale || 0) > 0
+              ? `${(session.priceFemale || 0).toLocaleString("vi-VN")}đ`
+              : "0đ"
+          }`
+        : (session.price || 0) > 0
+          ? `${(session.price || 0).toLocaleString("vi-VN")}đ / người`
+          : "Chia đều tiền sân & cầu";
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://danhcaulong.com";
+    const shareUrl = `${origin}/sessions/${sessionId}`;
+
+    const lines = [
+      `[TUYỂN VÃNG LAI CẦU LÔNG] ${session.title}`,
+      `- Thời gian: ${timeFormatted} (${durationLabel}) · ${dateFormatted}`,
+      `- Sân: ${session.venueName}${session.courtNumber ? ` (Sân ${session.courtNumber})` : ""} - ${[session.district, session.city].filter(Boolean).join(", ")}`,
+      `- Hình thức: ${formatMatchType(session.matchType)} | Trình độ: ${skillText}`,
+      ...(session.shuttlecock ? [`- Loại cầu: ${session.shuttlecock}`] : []),
+      `- Chi phí: ${priceText}${session.depositRequired ? ` (Cọc ${(session.depositAmount || 50000).toLocaleString("vi-VN")}đ)` : ""}`,
+      `- Số lượng: ${currentCount}/${maxCount} (còn ${slotsLeft} chỗ trống)`,
+      `- Đăng ký giữ chỗ tại: ${shareUrl}`,
+    ];
+
+    navigator.clipboard.writeText(lines.join("\n"));
+    setCopiedRecruit(true);
+    toast.success(
+      "Đã sao chép tin tuyển vãng lai!",
+      "Dán trực tiếp lên nhóm Zalo hoặc Facebook để rủ thêm người chơi.",
+    );
+    setTimeout(() => setCopiedRecruit(false), 2500);
+  };
+
   const handleChatClick = () => {
     if (myPlayer) {
       router.push(`/chat/${params.id}`);
@@ -492,6 +599,22 @@ export default function SessionDetailsPage() {
         </Link>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleCopyRecruitText}
+            className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            title="Sao chép tin tuyển vãng lai chuẩn Zalo / Facebook"
+          >
+            {copiedRecruit ? (
+              <Check className="h-3.5 w-3.5 text-emerald-700" />
+            ) : (
+              <ClipboardList className="h-3.5 w-3.5 text-slate-500" />
+            )}
+            <span className="hidden sm:inline">
+              {copiedRecruit ? "Đã chép tin" : "Copy tin Zalo/FB"}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={handleShare}
@@ -592,6 +715,11 @@ export default function SessionDetailsPage() {
                 {formatMatchType(session.matchType)}
               </span>
               <SkillBadge level={skillLevel} className="text-[11px] px-2 py-0.5" />
+              {session.shuttlecock && (
+                <span className="rounded-sm bg-slate-950/80 px-2 py-1 text-[11px] font-medium text-slate-100">
+                  Cầu {session.shuttlecock}
+                </span>
+              )}
               {session.depositRequired ? (
                 <span className="inline-flex items-center gap-1 rounded-sm bg-emerald-700 px-2 py-1 text-[11px] font-semibold text-white">
                   <ShieldCheck className="h-3.5 w-3.5" />
@@ -680,11 +808,31 @@ export default function SessionDetailsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-slate-700 bg-white px-3 py-1.5 rounded-sm border border-slate-300 tabular-nums">
-            <Clock className="h-3.5 w-3.5 text-slate-500 shrink-0" />
-            <span className="font-bold text-slate-900">{timeFormatted}</span>
-            <span className="text-slate-300">|</span>
-            <span className="capitalize">{dateFormatted}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {session.contactPhone ? (
+              <a
+                href={`tel:${session.contactPhone.replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 transition-colors tabular-nums"
+                title="SĐT / Zalo liên hệ Chủ kèo"
+              >
+                <Phone className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                <span>Zalo/SĐT: {session.contactPhone}</span>
+              </a>
+            ) : session.hasContactPhone ? (
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-500">
+                <Phone className="h-3 w-3 text-slate-400" />
+                <span>SĐT Host hiện sau khi tham gia</span>
+              </span>
+            ) : null}
+
+            <div className="flex items-center gap-2 text-slate-700 bg-white px-3 py-1.5 rounded-sm border border-slate-300 tabular-nums">
+              <Clock className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+              <span className="font-bold text-slate-900">
+                {timeFormatted} ({durationLabel})
+              </span>
+              <span className="text-slate-300">|</span>
+              <span className="capitalize">{dateFormatted}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -931,6 +1079,11 @@ export default function SessionDetailsPage() {
                           {isMe && (
                             <span className="rounded-sm bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800 leading-none">
                               BẠN
+                            </span>
+                          )}
+                          {p.guestCount > 0 && (
+                            <span className="rounded-sm bg-slate-100 border border-slate-300 px-1.5 py-0.5 text-[9.5px] font-bold text-slate-800 leading-none tabular-nums">
+                              +{p.guestCount} bạn
                             </span>
                           )}
                         </div>
@@ -1286,37 +1439,110 @@ export default function SessionDetailsPage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="space-y-2 pt-1">
+            <div className="space-y-2.5 pt-1">
               {!myPlayer ? (
                 isPastSession ? (
                   <button disabled className="w-full rounded-sm bg-slate-100 border border-slate-200 py-2.5 text-xs font-semibold text-slate-400 cursor-not-allowed">
                     Buổi chơi đã kết thúc
                   </button>
                 ) : isFull ? (
-                  <button disabled className="w-full rounded-sm bg-slate-100 border border-slate-200 py-2.5 text-xs font-semibold text-slate-400 cursor-not-allowed">
-                    Đã đủ số lượng người
-                  </button>
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!user) {
+                          router.push(`/login?redirect=/sessions/${params.id}`);
+                          return;
+                        }
+                        waitlistMutation.mutate();
+                      }}
+                      disabled={waitlistMutation.isPending}
+                      className={`w-full rounded-sm py-2.5 px-3 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 ${
+                        session.isOnWaitlist
+                          ? "border border-slate-900 bg-slate-900 text-white hover:bg-slate-800"
+                          : "border border-emerald-700 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                      }`}
+                    >
+                      <Bell className="h-3.5 w-3.5" />
+                      <span>
+                        {waitlistMutation.isPending
+                          ? "Đang cập nhật..."
+                          : !user
+                            ? "Đăng nhập để vào danh sách chờ"
+                            : session.isOnWaitlist
+                              ? "Đang trong danh sách chờ (Hủy)"
+                              : "Nhận thông báo khi có chỗ trống"}
+                      </span>
+                    </button>
+                    {session.waitlistCount > 0 && (
+                      <p className="text-center text-[11px] text-slate-500 tabular-nums">
+                        Hiện có {session.waitlistCount} người đang chờ chỗ trống
+                      </p>
+                    )}
+                  </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!user) {
-                        router.push(`/login?redirect=/sessions/${params.id}`);
-                        return;
-                      }
-                      joinMutation.mutate();
-                    }}
-                    disabled={joinMutation.isPending || createDepositMutation.isPending}
-                    className="w-full rounded-sm bg-emerald-700 hover:bg-emerald-800 py-2.5 text-xs font-semibold text-white transition-colors disabled:opacity-50"
-                  >
-                    {joinMutation.isPending || createDepositMutation.isPending
-                      ? "Đang xử lý..."
-                      : !user
-                        ? "Đăng nhập để tham gia"
-                        : session.depositRequired
-                          ? "Tham gia & Đặt cọc VietQR"
-                          : "Tham gia buổi chơi"}
-                  </button>
+                  <div className="space-y-2.5">
+                    {slotsLeft >= 2 && (
+                      <div className="rounded-sm border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold text-slate-700">
+                            Số người đi cùng
+                          </span>
+                          <span className="text-slate-500 tabular-nums">
+                            Đăng ký {1 + guestCount} chỗ
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-4 gap-1">
+                          {[0, 1, 2, 3].map((g) => {
+                            const disabled = 1 + g > slotsLeft;
+                            const active = guestCount === g;
+                            return (
+                              <button
+                                key={g}
+                                type="button"
+                                disabled={disabled}
+                                onClick={() => setGuestCount(g)}
+                                className={`rounded-sm border py-1 text-[11px] font-semibold transition-colors tabular-nums ${
+                                  active
+                                    ? "border-slate-900 bg-slate-900 text-white"
+                                    : disabled
+                                      ? "border-slate-200 bg-slate-100 text-slate-300 cursor-not-allowed"
+                                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+                                }`}
+                              >
+                                {g === 0 ? "1 mình" : `+${g} bạn`}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!user) {
+                          router.push(`/login?redirect=/sessions/${params.id}`);
+                          return;
+                        }
+                        joinMutation.mutate();
+                      }}
+                      disabled={joinMutation.isPending || createDepositMutation.isPending}
+                      className="w-full rounded-sm bg-emerald-700 hover:bg-emerald-800 py-2.5 text-xs font-semibold text-white transition-colors disabled:opacity-50"
+                    >
+                      {joinMutation.isPending || createDepositMutation.isPending
+                        ? "Đang xử lý..."
+                        : !user
+                          ? "Đăng nhập để tham gia"
+                          : session.depositRequired
+                            ? guestCount > 0
+                              ? `Tham gia (${1 + guestCount} người) & Đặt cọc`
+                              : "Tham gia & Đặt cọc VietQR"
+                            : guestCount > 0
+                              ? `Tham gia buổi chơi (${1 + guestCount} người)`
+                              : "Tham gia buổi chơi"}
+                    </button>
+                  </div>
                 )
               ) : (
                 <div className="space-y-2">
@@ -1406,7 +1632,23 @@ export default function SessionDetailsPage() {
                     </>
                   )}
 
-                  {!canEdit && (
+                  {!canEdit && (isPastSession || session.status === "completed") && (
+                    <button
+                      type="button"
+                      disabled={hasRatedHost}
+                      onClick={() => setIsRatingModalOpen(true)}
+                      className="w-full rounded-sm border border-amber-300 bg-amber-50 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60"
+                    >
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+                      <span>
+                        {hasRatedHost
+                          ? "Đã gửi đánh giá buổi chơi"
+                          : "Đánh giá buổi chơi & Host"}
+                      </span>
+                    </button>
+                  )}
+
+                  {!canEdit && !isPastSession && (
                     <button
                       type="button"
                       onClick={() => cancelBookingMutation.mutate()}
@@ -1448,6 +1690,14 @@ export default function SessionDetailsPage() {
                   CHỦ KÈO
                 </span>
               </div>
+
+              <Link
+                href={`/sessions/create?clone=${sessionId}`}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-sm border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 transition-colors"
+              >
+                <Repeat className="h-3.5 w-3.5 text-emerald-700" />
+                <span>Nhân bản kèo cho tuần sau</span>
+              </Link>
 
               <div className="rounded-sm border border-slate-200 bg-slate-50 p-3">
                 <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1">
@@ -1511,7 +1761,10 @@ export default function SessionDetailsPage() {
                           className="flex items-center justify-between rounded-sm border border-slate-200 bg-slate-50 p-2 text-xs"
                         >
                           <div>
-                            <p className="font-semibold text-slate-900">{p.user?.name ?? "Người chơi"}</p>
+                            <p className="font-semibold text-slate-900">
+                              {p.user?.name ?? "Người chơi"}
+                              {p.guestCount > 0 ? ` (+${p.guestCount} bạn)` : ""}
+                            </p>
                             <p className="text-[10px] text-slate-500">
                               Trình: {p.user?.skillLevel || "TB"}
                               {session.depositRequired ? " · Kiểm tra STK trước khi duyệt" : ""}
@@ -1588,7 +1841,21 @@ export default function SessionDetailsPage() {
             isPastSession ? (
               <span className="text-xs font-semibold text-slate-400 px-2">Đã kết thúc</span>
             ) : isFull ? (
-              <span className="text-xs font-semibold text-slate-400 px-2">Đã đủ người</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!user) {
+                    router.push(`/login?redirect=/sessions/${params.id}`);
+                    return;
+                  }
+                  waitlistMutation.mutate();
+                }}
+                disabled={waitlistMutation.isPending}
+                className="inline-flex items-center gap-1 rounded-sm border border-slate-900 bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              >
+                <Bell className="h-3.5 w-3.5" />
+                <span>{session.isOnWaitlist ? "Đang chờ chỗ" : "Báo khi có chỗ"}</span>
+              </button>
             ) : (
               <button
                 type="button"
@@ -1700,6 +1967,16 @@ export default function SessionDetailsPage() {
         }}
         onBankUpdated={() => {
           sessionQuery.refetch();
+        }}
+      />
+
+      <RatingModal
+        isOpen={isRatingModalOpen}
+        onClose={() => setIsRatingModalOpen(false)}
+        targetName={hostName}
+        sessionTitle={session.title}
+        onSubmit={async (payload) => {
+          await ratingMutation.mutateAsync(payload);
         }}
       />
     </div>

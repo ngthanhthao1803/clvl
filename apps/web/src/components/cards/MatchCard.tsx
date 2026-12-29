@@ -42,6 +42,8 @@ export type MatchCardProps = {
     priceFemale?: number;
     status?: string;
     courtNumber?: string | number;
+    duration?: number;
+    shuttlecock?: string;
     depositRequired?: boolean;
     depositAmount?: number;
     latitude?: number;
@@ -88,6 +90,12 @@ function formatMatchType(type?: string): string {
   if (lower.includes("doubles") || lower.includes("đôi")) return "Đôi";
   if (lower.includes("singles") || lower.includes("đơn")) return "Đơn";
   return type;
+}
+
+function formatDurationShort(mins?: number): string {
+  if (!mins || mins <= 0) return "";
+  const hours = mins / 60;
+  return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
 }
 
 export type TimeStatus = {
@@ -277,18 +285,15 @@ export function MatchCard({
 
   const timeInfo = parseDateTime(
     session.datetime,
-    (session as any).duration || 120,
+    session.duration || 120,
   );
+  const durationLabel = formatDurationShort(session.duration);
   const matchType = formatMatchType(session.matchType);
 
   const currentCount =
     session.currentPlayers ?? session.currentPlayersCount ?? 0;
   const maxCount = session.maxPlayers || 8;
   const slotsLeft = Math.max(0, maxCount - currentCount);
-  const fillPercent = Math.min(
-    100,
-    Math.max(8, Math.round((currentCount / maxCount) * 100)),
-  );
 
   // Cover Image resolution
   const rawImage = session.coverImage || session.imageUrl || session.image;
@@ -387,14 +392,6 @@ export function MatchCard({
   const isCancelled = session.status === "cancelled";
   const isFull = slotsLeft === 0 || session.status === "full";
   const isAlmostFull = slotsLeft > 0 && slotsLeft <= 2;
-
-  const progressBarColor = isPastSession
-    ? "bg-slate-300"
-    : isFull
-      ? "bg-rose-500"
-      : isAlmostFull
-        ? "bg-amber-500"
-        : "bg-emerald-500";
 
   // Mini badge on image — sharp corners, minimal
   const thumbnailStatusBadge = isCancelled ? (
@@ -543,6 +540,9 @@ export function MatchCard({
           >
             <Clock className="h-3 w-3 shrink-0 opacity-75" />
             <span suppressHydrationWarning>{timeInfo.time}</span>
+            {durationLabel && (
+              <span className="opacity-70">({durationLabel})</span>
+            )}
             <span className="opacity-45">·</span>
             <span suppressHydrationWarning>{timeInfo.date}</span>
           </div>
@@ -607,9 +607,15 @@ export function MatchCard({
           </p>
         </div>
 
-        {/* Row 3: Skill Badge + Host Info */}
+        {/* Row 3: Skill Badge + Shuttlecock + Host Info */}
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
           <SkillBadge level={skillLevel} className="text-[10px]" />
+
+          {session.shuttlecock && (
+            <span className="rounded-sm border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 leading-none">
+              Cầu {session.shuttlecock}
+            </span>
+          )}
 
           {hostName && (
             <div className="inline-flex items-center gap-1 text-slate-500 truncate max-w-[180px] sm:max-w-none">

@@ -7,6 +7,7 @@ import {
   joinSession,
   leaveSession,
   listSessions,
+  toggleWaitlist,
   updateSession,
   respondToJoinRequest,
   updateSessionStatus,
@@ -33,8 +34,15 @@ export const getSessionController = asyncHandler(async (req, res) => {
 });
 
 export const joinSessionController = asyncHandler(async (req, res) => {
-  const session = await joinSession(req.params.id, req.user.sub);
+  const session = await joinSession(req.params.id, req.user.sub, {
+    guestCount: req.body?.guestCount,
+  });
   res.json({ success: true, data: { session } });
+});
+
+export const toggleWaitlistController = asyncHandler(async (req, res) => {
+  const result = await toggleWaitlist(req.params.id, req.user.sub);
+  res.json({ success: true, data: result });
 });
 
 export const leaveSessionController = asyncHandler(async (req, res) => {

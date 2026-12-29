@@ -53,6 +53,10 @@ type SessionFormState = {
   district: string;
   city: string;
   datetime: string;
+  duration: number;
+  courtNumber: string;
+  shuttlecock: string;
+  contactPhone: string;
   skillRequirements: string[];
   maxPlayers: number;
   matchType: string;
@@ -110,8 +114,22 @@ const TITLE_SUGGESTIONS = [
   "Kèo vui vẻ chào đón Newbie & Yếu+",
 ];
 
+const DURATION_OPTIONS = [
+  { minutes: 90, label: "1.5 giờ" },
+  { minutes: 120, label: "2 giờ" },
+  { minutes: 150, label: "2.5 giờ" },
+  { minutes: 180, label: "3 giờ" },
+];
+
+const SHUTTLECOCK_PRESETS = [
+  "Thành Công",
+  "Hải Yến",
+  "VinaStar",
+  "Yonex",
+  "Cầu nhựa",
+];
+
 const NOTE_TAGS = [
-  "Cầu Thành Công / Hải Yến",
   "Đã có nước khoáng / trà đá",
   "Đến sớm 10p khởi động",
   "Giao lưu vui vẻ, hòa đồng",
@@ -175,12 +193,28 @@ function getPresetDateTime(
   return toDateTimeLocalValue(d);
 }
 
+function shiftDateTimeToNextWeek(value: string | Date | undefined) {
+  if (!value) return getPresetDateTime("tomorrow_1930");
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return getPresetDateTime("tomorrow_1930");
+  const now = Date.now();
+  d.setDate(d.getDate() + 7);
+  while (d.getTime() <= now) {
+    d.setDate(d.getDate() + 7);
+  }
+  return toDateTimeLocalValue(d);
+}
+
 const emptyForm: SessionFormState = {
   title: "",
   venueName: "",
   district: "",
   city: "Hồ Chí Minh",
   datetime: "",
+  duration: 120,
+  courtNumber: "",
+  shuttlecock: "",
+  contactPhone: "",
   skillRequirements: ["TBY", "TBY+", "TB-", "TB", "TB+"],
   maxPlayers: 8,
   matchType: "doubles",
@@ -200,6 +234,9 @@ function CreateSessionForm() {
   const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const editSessionId = searchParams.get("edit");
+  const cloneSessionId = searchParams.get("clone");
+  const sourceSessionId = editSessionId || cloneSessionId;
+  const isCloning = Boolean(cloneSessionId && !editSessionId);
   const submitLockRef = useRef(false);
   const coverFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -234,7 +271,7 @@ function CreateSessionForm() {
 
   // Hydrate venue from URL query parameters when arriving from "Tạo kèo tại sân này" on the Map
   useEffect(() => {
-    if (editSessionId || !searchParams) return;
+    if (sourceSessionId || !searchParams) return;
     const qVenueName = searchParams.get("venueName");
     const qVenueId = searchParams.get("venueId");
     const qDistrict = searchParams.get("district");
@@ -330,16 +367,16 @@ function CreateSessionForm() {
   };
 
   const editingSessionQuery = useQuery({
-    queryKey: ["session-edit", editSessionId],
+    queryKey: ["session-edit", sourceSessionId],
     queryFn: async () => {
-      const response = await api.get(`/sessions/${editSessionId}`);
+      const response = await api.get(`/sessions/${sourceSessionId}`);
       return response.data.data.session;
     },
-    enabled: Boolean(editSessionId),
+    enabled: Boolean(sourceSessionId),
   });
 
   useEffect(() => {
-    if (!editSessionId || formHydrated || !editingSessionQuery.data) {
+    if (!sourceSessionId || formHydrated || !editingSessionQuery.data) {
       return;
     }
 
@@ -347,9 +384,16 @@ function CreateSessionForm() {
     setForm({
       title: session.title ?? "",
       venueName: session.venueName ?? "",
+      venueId: session.venue?._id ?? session.venue?.id ?? undefined,
       district: session.district ?? "",
       city: session.city ?? "Hồ Chí Minh",
-      datetime: toDateTimeLocalValue(session.datetime),
+      datetime: isCloning
+        ? shiftDateTimeToNextWeek(session.datetime)
+        : toDateTimeLocalValue(session.datetime),
+      duration: Number(session.duration) || 120,
+      courtNumber: session.courtNumber ? String(session.courtNumber) : "",
+      shuttlecock: session.shuttlecock ?? "",
+      contactPhone: session.contactPhone ?? "",
       skillRequirements:
         session.skillRequirements ??
         (session.skillRequirement ? [session.skillRequirement] : ["TB"]),
@@ -359,7 +403,7 @@ function CreateSessionForm() {
       hasGenderPricing: Boolean(session.hasGenderPricing),
       priceFemale: session.priceFemale ?? 50000,
       priceSplit: (session.price ?? 0) === 0,
-      depositRequired: session.depositRequired ?? true,
+      depositRequired: Boolean(session.depositRequired),
       depositAmount: session.depositAmount ?? 50000,
       cancelPolicyHours: session.cancelPolicyHours ?? 12,
       notes: session.notes ?? "",
@@ -369,15 +413,16 @@ function CreateSessionForm() {
       googleMapsUrl: session.googleMapsUrl ?? session.venue?.googleMapsUrl ?? "",
     });
 
-    if (session.notes || session.coverImage) {
+    if (session.notes || session.coverImage || session.contactPhone) {
       setIsOptionsOpen(true);
     }
 
     setFormHydrated(true);
-  }, [editSessionId, editingSessionQuery.data, formHydrated]);
+  }, [sourceSessionId, isCloning, editingSessionQuery.data, formHydrated]);
 
   const isEditing = Boolean(editSessionId);
-  const isLoadingEditSession = isEditing && editingSessionQuery.isLoading;
+  const isLoadingEditSession =
+    Boolean(sourceSessionId) && editingSessionQuery.isLoading;
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -442,6 +487,10 @@ function CreateSessionForm() {
 
       const payload = {
         ...form,
+        duration: Number(form.duration) || 120,
+        courtNumber: form.courtNumber.trim(),
+        shuttlecock: form.shuttlecock.trim(),
+        contactPhone: form.contactPhone.trim(),
         latitude: finalLat,
         longitude: finalLng,
         coverImage: resolvedCover,
@@ -506,6 +555,9 @@ function CreateSessionForm() {
       district: form.district.trim() || "Hồ Chí Minh",
       city: form.city.trim() || "Hồ Chí Minh",
       datetime: form.datetime || new Date().toISOString(),
+      duration: form.duration || 120,
+      courtNumber: form.courtNumber.trim() || undefined,
+      shuttlecock: form.shuttlecock.trim() || undefined,
       currentPlayers: 1,
       currentPlayersCount: 1,
       maxPlayers: form.maxPlayers || 8,
@@ -549,7 +601,11 @@ function CreateSessionForm() {
           <div className="flex items-center gap-2 sm:gap-3">
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-2xl">
-                {isEditing ? "Chỉnh sửa buổi cầu lông" : "Tạo kèo cầu lông mới"}
+                {isEditing
+                  ? "Chỉnh sửa buổi cầu lông"
+                  : isCloning
+                    ? "Nhân bản kèo tuần sau"
+                    : "Tạo kèo cầu lông mới"}
               </h1>
             </div>
           </div>
@@ -574,12 +630,21 @@ function CreateSessionForm() {
               )}
             </button>
 
-            <span className="hidden items-center gap-1 rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700 sm:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5 text-sky-600" />
+            <span className="hidden items-center gap-1 rounded-sm border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 sm:inline-flex">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
               VietQR P2P trực tiếp
             </span>
           </div>
         </div>
+
+        {isCloning && (
+          <div className="flex items-center gap-2 rounded-sm border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+            <Clock className="h-4 w-4 shrink-0 text-emerald-700" />
+            <span>
+              Đã sao chép toàn bộ thông tin kèo cũ và tự động dời lịch sang tuần tới. Bạn có thể kiểm tra lại ngày giờ rồi bấm đăng ngay.
+            </span>
+          </div>
+        )}
 
         {formError && (
           <div className="flex items-center gap-2.5 rounded-sm border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 sm:p-3.5 sm:text-sm">
@@ -990,46 +1055,140 @@ function CreateSessionForm() {
                     );
                   })()}
 
-                  {/* DateTime & Quick Preset Chips */}
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                      Ngày & Giờ bắt đầu <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                      type="datetime-local"
-                      value={form.datetime}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          datetime: e.target.value,
-                        }))
-                      }
-                      className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
-                    />
+                  {/* DateTime & Duration & Court / Shuttlecock */}
+                  <div className="grid gap-3 sm:grid-cols-12">
+                    <div className="sm:col-span-7">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        Ngày & Giờ bắt đầu <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={form.datetime}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            datetime: e.target.value,
+                          }))
+                        }
+                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                      />
 
-                    {/* Quick Time Helper Chips */}
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                      <span className="text-[10px] text-slate-400">Chọn nhanh:</span>
-                      {[
-                        { key: "tonight_18", label: "Tối nay 18:00" },
-                        { key: "tonight_1930", label: "Tối nay 19:30" },
-                        { key: "tomorrow_1930", label: "Tối mai 19:30" },
-                        { key: "sun_08", label: "Sáng CN 08:00" },
-                      ].map((item) => (
-                        <button
-                          key={item.key}
-                          type="button"
-                          onClick={() =>
-                            setForm((prev) => ({
-                              ...prev,
-                              datetime: getPresetDateTime(item.key as any),
-                            }))
-                          }
-                          className="rounded-sm border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[10.5px] text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
-                        >
-                          {item.label}
-                        </button>
-                      ))}
+                      {/* Quick Time Helper Chips */}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                        <span className="text-[10px] text-slate-400">Chọn nhanh:</span>
+                        {[
+                          { key: "tonight_18", label: "Tối nay 18:00" },
+                          { key: "tonight_1930", label: "Tối nay 19:30" },
+                          { key: "tomorrow_1930", label: "Tối mai 19:30" },
+                          { key: "sun_08", label: "Sáng CN 08:00" },
+                        ].map((item) => (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                datetime: getPresetDateTime(item.key as any),
+                              }))
+                            }
+                            className="rounded-sm border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[10.5px] text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                          >
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="sm:col-span-5">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        Thời lượng chơi
+                      </label>
+                      <div className="mt-1 grid grid-cols-2 gap-1.5">
+                        {DURATION_OPTIONS.map((opt) => {
+                          const selected = form.duration === opt.minutes;
+                          return (
+                            <button
+                              key={opt.minutes}
+                              type="button"
+                              onClick={() =>
+                                setForm((prev) => ({
+                                  ...prev,
+                                  duration: opt.minutes,
+                                }))
+                              }
+                              className={`rounded-sm border py-2 text-xs font-semibold transition tabular-nums ${
+                                selected
+                                  ? "border-slate-900 bg-slate-900 text-white"
+                                  : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-white hover:border-slate-400"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Court Number & Shuttlecock */}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        Số sân (không bắt buộc)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={40}
+                        value={form.courtNumber}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            courtNumber: e.target.value,
+                          }))
+                        }
+                        placeholder="Ví dụ: 3, 4 hoặc Sân 5 khu B"
+                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        Loại cầu sử dụng (không bắt buộc)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={80}
+                        value={form.shuttlecock}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            shuttlecock: e.target.value,
+                          }))
+                        }
+                        placeholder="Ví dụ: Thành Công, Hải Yến, Yonex..."
+                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                      />
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {SHUTTLECOCK_PRESETS.map((brand) => (
+                          <button
+                            key={brand}
+                            type="button"
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                shuttlecock: brand,
+                              }))
+                            }
+                            className={`rounded-sm border px-2 py-0.5 text-[10.5px] font-medium transition ${
+                              form.shuttlecock === brand
+                                ? "border-slate-900 bg-slate-900 text-white"
+                                : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-400 hover:bg-white"
+                            }`}
+                          >
+                            {brand}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1248,7 +1407,7 @@ function CreateSessionForm() {
                                   Tiền Nữ
                                 </span>
                                 {form.priceFemale === 0 && (
-                                  <span className="text-[10px] bg-rose-100 text-rose-700 px-1.5 rounded-full font-bold">
+                                  <span className="text-[10px] bg-rose-100 text-rose-700 px-1.5 rounded-sm font-bold">
                                     Free Nữ
                                   </span>
                                 )}
@@ -1547,16 +1706,16 @@ function CreateSessionForm() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-slate-900 sm:text-base">
-                          Ghi chú & Ảnh bìa tùy chọn
+                          Liên hệ, Ghi chú & Ảnh bìa tùy chọn
                         </span>
                         <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
                           Không bắt buộc
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500">
-                        {form.notes || form.coverImage
-                          ? "Đã tùy chỉnh ghi chú / ảnh bìa"
-                          : "Dặn dò người chơi, chọn ảnh sân cầu lông..."}
+                        {form.notes || form.coverImage || form.contactPhone
+                          ? "Đã tùy chỉnh liên hệ / ghi chú / ảnh bìa"
+                          : "SĐT/Zalo riêng cho thành viên, dặn dò và ảnh sân..."}
                       </p>
                     </div>
                   </div>
@@ -1572,6 +1731,46 @@ function CreateSessionForm() {
 
                 {isOptionsOpen && (
                   <div className="border-t border-slate-100 p-4 pt-3.5 sm:p-5 sm:pt-4 space-y-4">
+                    {/* Optional Host Contact Phone / Zalo (Visible only to joined participants) */}
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                          SĐT / Zalo liên hệ chủ sân (Tùy chọn)
+                        </label>
+                        {currentUser?.phone &&
+                          form.contactPhone !== currentUser.phone && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setForm((prev) => ({
+                                  ...prev,
+                                  contactPhone: currentUser.phone || "",
+                                }))
+                              }
+                              className="text-[11px] font-semibold text-emerald-700 hover:underline"
+                            >
+                              Điền từ hồ sơ ({currentUser.phone})
+                            </button>
+                          )}
+                      </div>
+                      <input
+                        type="tel"
+                        maxLength={30}
+                        value={form.contactPhone}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            contactPhone: e.target.value,
+                          }))
+                        }
+                        placeholder="VD: 0901 234 567 (chỉ hiện với người đã đăng ký tham gia kèo)"
+                        className="mt-1 w-full rounded-sm border border-slate-200 bg-slate-50/50 px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                      />
+                      <p className="mt-1 text-[10.5px] text-slate-500">
+                        Bảo mật: Người lạ chưa đăng ký sẽ không nhìn thấy số điện thoại này.
+                      </p>
+                    </div>
+
                     {/* Notes Textarea */}
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
@@ -1791,9 +1990,9 @@ function CreateSessionForm() {
               <div className="rounded-sm border border-slate-200/90 bg-white p-4 shadow-xs">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="h-2 w-2 rounded-sm bg-emerald-600" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Xem trước thẻ Explore
+                      Xem trước thẻ kèo
                     </h3>
                   </div>
                   <span className="text-[10px] font-medium text-slate-400">

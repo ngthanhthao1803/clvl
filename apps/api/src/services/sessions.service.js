@@ -43,6 +43,23 @@ function sanitizeSessionForViewer(session, viewer = null) {
     session.host?.id ||
     session.host?.toString?.();
   const isHost = Boolean(viewerId && hostId && String(viewerId) === String(hostId));
+  const isParticipant = Boolean(
+    viewerId &&
+      Array.isArray(session.players) &&
+      session.players.some(
+        (p) =>
+          String(p.user?._id || p.user?.id || p.user) === String(viewerId) &&
+          p.status !== "left" &&
+          p.status !== "rejected",
+      ),
+  );
+  const waitlistArr = Array.isArray(session.waitlist) ? session.waitlist : [];
+  const isOnWaitlist = Boolean(
+    viewerId &&
+      waitlistArr.some(
+        (w) => String(w.user?._id || w.user?.id || w.user) === String(viewerId),
+      ),
+  );
 
   const resolvedCover = normalizeCoverImage(
     session.coverImage || session.imageUrl,
@@ -51,12 +68,44 @@ function sanitizeSessionForViewer(session, viewer = null) {
     ...session,
     coverImage: resolvedCover,
     imageUrl: resolvedCover,
+    waitlistCount: waitlistArr.length,
+    isOnWaitlist,
+    hasContactPhone: Boolean(session.contactPhone && String(session.contactPhone).trim()),
   };
 
   if (!isHost && !isAdmin) {
     delete copy.checkInCode;
+    delete copy.waitlist;
+  }
+  if (!isHost && !isAdmin && !isParticipant) {
+    delete copy.contactPhone;
   }
   return copy;
+}
+
+export async function notifyWaitlistOnSlotOpen(session, slotsFreed = 1) {
+  const waitlistArr = Array.isArray(session.waitlist) ? session.waitlist : [];
+  if (waitlistArr.length === 0) return;
+
+  const uniqueUserIds = Array.from(
+    new Set(
+      waitlistArr
+        .map((w) => String(w.user?._id || w.user || ""))
+        .filter(Boolean),
+    ),
+  );
+
+  await Promise.all(
+    uniqueUserIds.map((uid) =>
+      createNotification({
+        recipient: uid,
+        type: "system",
+        title: "Kèo trong danh sách chờ vừa có chỗ trống",
+        message: `Buổi chơi "${session.title}" tại ${session.venueName} vừa trống ${slotsFreed} chỗ (${session.currentPlayersCount}/${session.maxPlayers}). Đăng ký ngay trước khi hết chỗ!`,
+        session: session._id,
+      }).catch(() => {}),
+    ),
+  );
 }
 
 export async function handleSessionCancellationRefunds(session, cancelReason = "") {
@@ -165,7 +214,7 @@ export async function createSession(hostId, payload) {
   const checkInCode =
     payload.checkInCode ||
     Math.floor(100000 + Math.random() * 900000).toString();
-  const depositRequired = Boolean(payload.depositRequired ?? true);
+  const depositRequired = Boolean(payload.depositRequired ?? false);
   const depositAmount = !depositRequired
     ? 0
     : payload.depositAmount !== undefined
@@ -176,6 +225,13 @@ export async function createSession(hostId, payload) {
   const coverImage = normalizeCoverImage(
     payload.coverImage ?? payload.imageUrl ?? "",
   );
+  const courtNumber =
+    typeof payload.courtNumber === "string" ? payload.courtNumber.trim() : "";
+  const duration = payload.duration ? Number(payload.duration) || 120 : 120;
+  const shuttlecock =
+    typeof payload.shuttlecock === "string" ? payload.shuttlecock.trim() : "";
+  const contactPhone =
+    typeof payload.contactPhone === "string" ? payload.contactPhone.trim() : "";
 
   let geoFields = {};
   if (
@@ -261,6 +317,10 @@ export async function createSession(hostId, payload) {
     depositAmount,
     depositRequired,
     cancelPolicyHours: payload.cancelPolicyHours ?? 12,
+    courtNumber,
+    duration,
+    shuttlecock,
+    contactPhone,
     coverImage,
     imageUrl: coverImage,
     players: [
@@ -310,6 +370,10 @@ export async function updateSession(sessionId, hostId, updates) {
     "hasGenderPricing",
     "priceFemale",
     "notes",
+    "courtNumber",
+    "duration",
+    "shuttlecock",
+    "contactPhone",
     "isPrivate",
     "chatEnabled",
     "depositRequired",
@@ -425,7 +489,7 @@ export async function getSessionById(sessionId, viewer = null) {
   return sanitizeSessionForViewer(session, viewer);
 }
 
-export async function joinSession(sessionId, userId) {
+export async function joinSession(sessionId, userId, options = {}) {
   const session = await Session.findById(sessionId);
 
   if (!session) {
@@ -447,7 +511,30 @@ export async function joinSession(sessionId, userId) {
     throw new AppError("Bạn đã đăng ký tham gia buổi chơi này rồi", 409);
   }
 
-  // If the session does NOT require deposit and has slots, or if it requires deposit:
+  const rawGuest = Number(options?.guestCount ?? 0);
+  const guestCount = Number.isFinite(rawGuest)
+    ? Math.max(0, Math.min(4, Math.floor(rawGuest)))
+    : 0;
+  const slotsNeeded = 1 + guestCount;
+  const slotsRemaining = Math.max(
+    0,
+    (session.maxPlayers || 0) - (session.currentPlayersCount || 0),
+  );
+
+  if (slotsRemaining <= 0) {
+    throw new AppError(
+      "Buổi chơi đã đủ người. Bạn có thể đăng ký danh sách chờ để nhận thông báo khi có chỗ trống.",
+      400,
+    );
+  }
+
+  if (slotsNeeded > slotsRemaining) {
+    throw new AppError(
+      `Buổi chơi chỉ còn ${slotsRemaining} chỗ trống, không đủ cho ${slotsNeeded} người.`,
+      400,
+    );
+  }
+
   // If user previously left or was rejected, reuse their slot entry instead of duplicating
   const previousEntry = session.players.find(
     (entry) => entry.user.toString() === uidStr,
@@ -455,14 +542,14 @@ export async function joinSession(sessionId, userId) {
 
   // Auto-join immediately if session does not require deposit and has open slots;
   // otherwise set as pending (will auto-promote to joined when deposit is paid or host approves)
-  const canAutoJoinFree =
-    !session.depositRequired && session.currentPlayersCount < session.maxPlayers;
+  const canAutoJoinFree = !session.depositRequired && slotsRemaining >= slotsNeeded;
   const nextStatus = canAutoJoinFree ? "joined" : "pending";
 
   if (previousEntry) {
     previousEntry.status = nextStatus;
     previousEntry.paymentStatus = "unpaid";
     previousEntry.attendanceStatus = "registered";
+    previousEntry.guestCount = guestCount;
     previousEntry.joinedAt = new Date();
   } else {
     session.players.push({
@@ -470,11 +557,19 @@ export async function joinSession(sessionId, userId) {
       status: nextStatus,
       paymentStatus: "unpaid",
       attendanceStatus: "registered",
+      guestCount,
     });
   }
 
+  // Remove user from waitlist if they were waiting
+  if (Array.isArray(session.waitlist) && session.waitlist.length > 0) {
+    session.waitlist = session.waitlist.filter(
+      (w) => String(w.user) !== uidStr,
+    );
+  }
+
   if (canAutoJoinFree) {
-    session.currentPlayersCount = (session.currentPlayersCount || 1) + 1;
+    session.currentPlayersCount = (session.currentPlayersCount || 1) + slotsNeeded;
     syncSessionStatus(session);
   }
 
@@ -489,6 +584,7 @@ export async function joinSession(sessionId, userId) {
     const playerSkill = joiningUser?.skillLevel
       ? ` (Trình ${joiningUser.skillLevel})`
       : "";
+    const guestText = guestCount > 0 ? ` cùng +${guestCount} bạn` : "";
 
     await createNotification({
       recipient: session.host,
@@ -498,14 +594,73 @@ export async function joinSession(sessionId, userId) {
         ? "Thành viên mới tham gia buổi chơi"
         : "Yêu cầu tham gia buổi chơi",
       message: canAutoJoinFree
-        ? `${playerName}${playerSkill} đã tham gia "${session.title}".`
-        : `${playerName}${playerSkill} đã đăng ký tham gia "${session.title}".`,
+        ? `${playerName}${playerSkill} đã tham gia${guestText} tại "${session.title}".`
+        : `${playerName}${playerSkill} đã đăng ký tham gia${guestText} tại "${session.title}".`,
       session: session._id,
     });
   }
 
   const populated = await populateSession(Session.findById(sessionId));
   return sanitizeSessionForViewer(populated, { sub: userId });
+}
+
+export async function toggleWaitlist(sessionId, userId) {
+  let session = null;
+  if (mongoose.Types.ObjectId.isValid(sessionId)) {
+    session = await Session.findById(sessionId);
+  }
+  if (!session) {
+    session = await Session.findOne({ slug: sessionId });
+  }
+
+  if (!session) {
+    throw new AppError("Không tìm thấy buổi chơi", 404);
+  }
+
+  if (session.status === "cancelled" || session.status === "completed") {
+    throw new AppError("Buổi chơi này đã kết thúc hoặc bị hủy", 400);
+  }
+
+  const uidStr = String(userId);
+  if (session.host.toString() === uidStr) {
+    throw new AppError("Chủ kèo không cần đăng ký danh sách chờ", 400);
+  }
+
+  const activeEntry = session.players.find(
+    (entry) =>
+      entry.user.toString() === uidStr &&
+      entry.status !== "left" &&
+      entry.status !== "rejected",
+  );
+  if (activeEntry) {
+    throw new AppError("Bạn đã có trong danh sách của buổi chơi này", 400);
+  }
+
+  if (!Array.isArray(session.waitlist)) {
+    session.waitlist = [];
+  }
+
+  const existingIdx = session.waitlist.findIndex(
+    (w) => String(w.user) === uidStr,
+  );
+
+  let onWaitlist = false;
+  if (existingIdx >= 0) {
+    session.waitlist.splice(existingIdx, 1);
+    onWaitlist = false;
+  } else {
+    session.waitlist.push({ user: userId, joinedAt: new Date() });
+    onWaitlist = true;
+  }
+
+  await session.save();
+
+  const populated = await populateSession(Session.findById(session._id));
+  return {
+    onWaitlist,
+    waitlistCount: session.waitlist.length,
+    session: sanitizeSessionForViewer(populated, { sub: userId }),
+  };
 }
 
 export async function respondToJoinRequest(sessionId, hostId, userId, approve) {
@@ -527,11 +682,15 @@ export async function respondToJoinRequest(sessionId, hostId, userId, approve) {
   }
 
   if (approve) {
-    if (session.currentPlayersCount >= session.maxPlayers) {
-      throw new AppError("Session is full", 400);
+    const slotsNeeded = 1 + (participant.guestCount || 0);
+    if (session.currentPlayersCount + slotsNeeded > session.maxPlayers) {
+      throw new AppError(
+        `Không đủ chỗ trống để duyệt (cần ${slotsNeeded} chỗ, còn ${Math.max(0, session.maxPlayers - session.currentPlayersCount)} chỗ)`,
+        400,
+      );
     }
     participant.status = "joined";
-    session.currentPlayersCount = (session.currentPlayersCount || 0) + 1;
+    session.currentPlayersCount = (session.currentPlayersCount || 0) + slotsNeeded;
 
     // Nếu thành viên có giao dịch cọc P2P đang chờ Host xác nhận thì tự động đánh dấu đã nhận tiền
     const pendingP2pPayment = await Payment.findOne({
@@ -667,12 +826,20 @@ export async function leaveSession(sessionId, userId) {
   }
 
   const wasJoined = participant.status === "joined";
+  const slotsFreed = 1 + (participant.guestCount || 0);
   participant.status = "left";
   if (wasJoined) {
-    session.currentPlayersCount = Math.max(1, session.currentPlayersCount - 1);
+    session.currentPlayersCount = Math.max(
+      1,
+      session.currentPlayersCount - slotsFreed,
+    );
   }
   syncSessionStatus(session);
   await session.save();
+
+  if (wasJoined && session.status === "open" && session.waitlist?.length > 0) {
+    await notifyWaitlistOnSlotOpen(session, slotsFreed);
+  }
 
   const populated = await populateSession(Session.findById(sessionId));
   return sanitizeSessionForViewer(populated, { sub: userId });

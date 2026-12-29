@@ -17,6 +17,7 @@ import {
   joinSessionController,
   leaveSessionController,
   listSessionsController,
+  toggleWaitlistController,
   updateSessionController,
   updateSessionStatusController,
   respondJoinRequestController,
@@ -39,6 +40,7 @@ router.patch(
   updateSessionController,
 );
 router.post("/:id/join", authenticateJwt, joinSessionController);
+router.post("/:id/waitlist", authenticateJwt, toggleWaitlistController);
 router.post("/:id/leave", authenticateJwt, leaveSessionController);
 router.post(
   "/:id/invite",

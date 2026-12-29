@@ -1,11 +1,13 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useState } from "react";
+import { Star, X } from "lucide-react";
 
 type RatingModalProps = {
   isOpen: boolean;
   onClose: () => void;
+  targetName?: string;
+  sessionTitle?: string;
   onSubmit: (payload: {
     overall: number;
     skill: number;
@@ -15,12 +17,61 @@ type RatingModalProps = {
   }) => Promise<void> | void;
 };
 
-export function RatingModal({ isOpen, onClose, onSubmit }: RatingModalProps) {
+function StarSelector({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (next: number) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-1.5">
+      <span className="text-xs font-semibold text-slate-700">{label}</span>
+      <div className="flex items-center gap-1">
+        {[1, 2, 3, 4, 5].map((star) => {
+          const active = star <= value;
+          return (
+            <button
+              key={star}
+              type="button"
+              onClick={() => onChange(star)}
+              aria-label={`${label}: ${star} sao`}
+              className="p-0.5 transition-colors"
+            >
+              <Star
+                className={`h-5 w-5 ${
+                  active
+                    ? "fill-amber-400 text-amber-500"
+                    : "text-slate-300 hover:text-amber-300"
+                }`}
+              />
+            </button>
+          );
+        })}
+        <span className="ml-1.5 w-6 text-right text-xs font-bold text-slate-900 tabular-nums">
+          {value}/5
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function RatingModal({
+  isOpen,
+  onClose,
+  targetName,
+  sessionTitle,
+  onSubmit,
+}: RatingModalProps) {
   const [overall, setOverall] = useState(5);
   const [skill, setSkill] = useState(5);
   const [attitude, setAttitude] = useState(5);
   const [punctuality, setPunctuality] = useState(5);
   const [comment, setComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) {
     return null;
@@ -28,94 +79,107 @@ export function RatingModal({ isOpen, onClose, onSubmit }: RatingModalProps) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await onSubmit({ overall, skill, attitude, punctuality, comment });
-    onClose();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await onSubmit({ overall, skill, attitude, punctuality, comment });
+      setComment("");
+      onClose();
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Không thể gửi đánh giá. Có thể bạn đã đánh giá buổi chơi này rồi.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/20 px-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 px-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg rounded-[2rem] border border-slate-200 bg-white p-6 shadow-glow"
+        className="w-full max-w-md rounded-sm border border-slate-300 bg-white p-5 shadow-lg"
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-slate-900">
-            Đánh giá đối thủ
-          </h3>
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">
+              Đánh giá buổi chơi{targetName ? ` · ${targetName}` : ""}
+            </h3>
+            {sessionTitle && (
+              <p className="mt-0.5 text-xs text-slate-500 line-clamp-1">
+                {sessionTitle}
+              </p>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            className="rounded-sm p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-900"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-6 grid gap-4 text-sm">
-          <label className="grid gap-2 text-slate-600">
-            Tổng quan
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={overall}
-              onChange={(event) => setOverall(Number(event.target.value))}
-            />
-          </label>
-          <label className="grid gap-2 text-slate-600">
-            Trình độ
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={skill}
-              onChange={(event) => setSkill(Number(event.target.value))}
-            />
-          </label>
-          <label className="grid gap-2 text-slate-600">
-            Thái độ
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={attitude}
-              onChange={(event) => setAttitude(Number(event.target.value))}
-            />
-          </label>
-          <label className="grid gap-2 text-slate-600">
-            Đúng giờ
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={punctuality}
-              onChange={(event) => setPunctuality(Number(event.target.value))}
-            />
-          </label>
-          <label className="grid gap-2 text-slate-600">
-            Bình luận
-            <textarea
-              value={comment}
-              onChange={(event) => setComment(event.target.value)}
-              rows={4}
-              className="rounded-sm border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none"
-            />
-          </label>
+        {error && (
+          <div className="mt-3 rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+            {error}
+          </div>
+        )}
+
+        <div className="mt-3 divide-y divide-slate-100">
+          <StarSelector
+            label="Tổng quan buổi chơi"
+            value={overall}
+            onChange={setOverall}
+          />
+          <StarSelector
+            label="Đúng trình độ cam kết"
+            value={skill}
+            onChange={setSkill}
+          />
+          <StarSelector
+            label="Thái độ & hòa đồng"
+            value={attitude}
+            onChange={setAttitude}
+          />
+          <StarSelector
+            label="Đúng giờ & tổ chức"
+            value={punctuality}
+            onChange={setPunctuality}
+          />
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
+        <label className="mt-3 block">
+          <span className="text-xs font-semibold text-slate-700">
+            Nhận xét ngắn (không bắt buộc)
+          </span>
+          <textarea
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+            rows={3}
+            maxLength={500}
+            placeholder="Ví dụ: Sân đẹp, tổ chức đúng giờ, trình độ đồng đều..."
+            className="mt-1.5 w-full rounded-sm border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+          />
+        </label>
+
+        <div className="mt-4 flex justify-end gap-2 border-t border-slate-200 pt-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-slate-200 px-4 py-2 text-sm text-slate-700"
+            disabled={submitting}
+            className="rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             Hủy
           </button>
           <button
             type="submit"
-            className="rounded-full bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950"
+            disabled={submitting}
+            className="rounded-sm bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
           >
-            Gửi đánh giá
+            {submitting ? "Đang gửi..." : "Gửi đánh giá"}
           </button>
         </div>
       </form>

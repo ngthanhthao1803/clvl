@@ -5,6 +5,7 @@ import { Dispute } from "../models/Dispute.js";
 import { AppError } from "../utils/AppError.js";
 import { socketEvents } from "../utils/socketEvents.js";
 import { createNotification } from "./notifications.service.js";
+import { notifyWaitlistOnSlotOpen } from "./sessions.service.js";
 
 const POPULAR_BANKS = [
   { bin: "970426", shortName: "MSB", name: "Ngân hàng Hàng Hải (MSB)", code: "MSB" },
@@ -102,14 +103,16 @@ export async function createDepositOrder({ sessionId, userId }) {
         ? session.priceFemale
         : session.price || 0
       : session.price || 0;
+  const guestCount = participant.guestCount || 0;
+  const slotsCount = 1 + guestCount;
 
-  // Miễn phí nếu vé Nữ = 0đ
-  if (session.hasGenderPricing && isFemale && userPrice === 0) {
+  // Miễn phí nếu vé Nữ = 0đ và không dẫn thêm bạn
+  if (session.hasGenderPricing && isFemale && userPrice === 0 && guestCount === 0) {
     participant.paymentStatus = "paid";
     participant.paidAmount = 0;
     if (participant.status === "pending") {
       participant.status = "joined";
-      session.currentPlayersCount = (session.currentPlayersCount || 1) + 1;
+      session.currentPlayersCount = (session.currentPlayersCount || 1) + slotsCount;
       if (session.currentPlayersCount >= session.maxPlayers) {
         session.status = "full";
       }
@@ -156,16 +159,28 @@ export async function createDepositOrder({ sessionId, userId }) {
     );
   }
 
-  let amount =
+  let perPersonDeposit =
     session.depositAmount && session.depositAmount > 0
       ? session.depositAmount
       : userPrice > 0
         ? Math.min(userPrice, 50000)
         : 50000;
 
-  if (userPrice > 0 && amount > userPrice) {
-    amount = userPrice;
+  if (userPrice > 0 && perPersonDeposit > userPrice) {
+    perPersonDeposit = userPrice;
   }
+
+  const guestUnitDeposit =
+    session.depositAmount && session.depositAmount > 0
+      ? session.depositAmount
+      : session.price && session.price > 0
+        ? Math.min(session.price, 50000)
+        : 50000;
+  const selfDeposit =
+    session.hasGenderPricing && isFemale && userPrice === 0
+      ? 0
+      : perPersonDeposit;
+  const amount = selfDeposit + guestCount * guestUnitDeposit;
 
   // Tái sử dụng đơn pending chưa hoàn tất nếu có (tránh tạo rác nhiều mã trùng)
   const existingPending = await Payment.findOne({
@@ -360,8 +375,10 @@ export async function confirmEscrowPayment({
     participant.paymentStatus = "paid";
     participant.paidAmount = payment.amount;
     if (participant.status === "pending") {
+      const slotsNeeded = 1 + (participant.guestCount || 0);
       participant.status = "joined";
-      session.currentPlayersCount = (session.currentPlayersCount || 0) + 1;
+      session.currentPlayersCount =
+        (session.currentPlayersCount || 0) + slotsNeeded;
       if (session.currentPlayersCount >= session.maxPlayers) {
         session.status = "full";
       }
@@ -551,13 +568,21 @@ export async function cancelBookingWithRefund({ sessionId, userId, reason = "" }
     participant.attendanceStatus = "no_show";
   }
 
+  const slotsFreed = 1 + (participant.guestCount || 0);
   if (wasJoined) {
-    session.currentPlayersCount = Math.max(1, (session.currentPlayersCount || 1) - 1);
+    session.currentPlayersCount = Math.max(
+      1,
+      (session.currentPlayersCount || 1) - slotsFreed,
+    );
   }
   if (session.status === "full" && session.currentPlayersCount < session.maxPlayers) {
     session.status = "open";
   }
   await session.save();
+
+  if (wasJoined && session.status === "open" && session.waitlist?.length > 0) {
+    await notifyWaitlistOnSlotOpen(session, slotsFreed);
+  }
 
   return {
     success: true,

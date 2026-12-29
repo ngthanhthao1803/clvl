@@ -22,6 +22,7 @@ const sessionPlayerSchema = new mongoose.Schema(
       default: "unpaid",
     },
     paidAmount: { type: Number, default: 0, min: 0 },
+    guestCount: { type: Number, default: 0, min: 0, max: 4 },
     checkInAt: { type: Date, default: null },
     attendanceStatus: {
       type: String,
@@ -89,6 +90,20 @@ const sessionSchema = new mongoose.Schema(
     hasGenderPricing: { type: Boolean, default: false },
     priceFemale: { type: Number, default: 0, min: 0 },
     notes: { type: String, trim: true, maxlength: 1000, default: "" },
+    courtNumber: { type: String, trim: true, maxlength: 40, default: "" },
+    duration: { type: Number, default: 120, min: 30, max: 480 },
+    shuttlecock: { type: String, trim: true, maxlength: 80, default: "" },
+    contactPhone: { type: String, trim: true, maxlength: 30, default: "" },
+    waitlist: [
+      {
+        user: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+        joinedAt: { type: Date, default: Date.now },
+      },
+    ],
     coverImage: {
       type: String,
       trim: true,
@@ -114,7 +129,7 @@ const sessionSchema = new mongoose.Schema(
     cancelReason: { type: String, trim: true, maxlength: 300, default: "" },
     isPrivate: { type: Boolean, default: false },
     chatEnabled: { type: Boolean, default: true },
-    depositRequired: { type: Boolean, default: true },
+    depositRequired: { type: Boolean, default: false },
     depositAmount: { type: Number, default: 50000, min: 0 },
     cancelPolicyHours: { type: Number, default: 12, min: 1 },
     checkInCode: { type: String, trim: true },
