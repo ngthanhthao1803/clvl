@@ -85,7 +85,7 @@ export async function loginWithEmailPassword({ email, password }) {
     throw new AppError("Email hoặc mật khẩu không chính xác", 401);
   }
 
-  if (!user.isActive) {
+  if (user.isActive === false) {
     throw new AppError("Tài khoản của bạn đã bị vô hiệu hóa", 403);
   }
 

@@ -131,7 +131,7 @@ export default function AdminUsersPage() {
       role: user.role || "player",
       skillLevel: user.skillLevel || "TB",
       reputation: user.reputation ?? 100,
-      isActive: Boolean(user.isActive),
+      isActive: user.isActive !== false,
       isVerifiedHost: Boolean(user.isVerifiedHost),
       newPassword: "",
     });

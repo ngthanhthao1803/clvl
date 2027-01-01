@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { firebaseAuth } from "@/lib/firebase";
+import { isGoogleSignInInProgress } from "@/lib/auth";
 import { api, authApi } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -85,13 +86,18 @@ export function AuthBootstrap() {
 
             try {
               if (firebaseUser) {
-                // Firebase / Google user is signed in
+                // Skip if GoogleLoginButton's signInWithGoogle() is actively exchanging the token
+                if (isGoogleSignInInProgress()) {
+                  return;
+                }
+
+                // Only sync Firebase session when there is no active CLVL session
+                // (prevents overriding an active email/password session or sending duplicate requests)
                 const currentToken =
                   localStorage.getItem("clvl-jwt") || useAuthStore.getState().token;
                 const currentUser = useAuthStore.getState().user;
 
-                // Sync if no token or current user does not match the Firebase UID
-                if (!currentToken || !currentUser || currentUser.firebaseUid !== firebaseUser.uid) {
+                if (!currentToken || !currentUser) {
                   const idToken = await firebaseUser.getIdToken();
                   const response = await api.post("/auth/firebase", { idToken });
                   const { user: apiUser, token } = response.data.data;
@@ -121,8 +127,14 @@ export function AuthBootstrap() {
                   markReady();
                 }
               }
-            } catch (error) {
-              console.error("Firebase auth sync error:", error);
+            } catch (error: any) {
+              const status = error?.response?.status;
+              if (status === 401 || status === 403 || status === 409) {
+                // Backend rejected this Firebase account (e.g. disabled/banned); clear stale Firebase client state
+                await signOut(firebaseAuth).catch(() => {});
+              } else {
+                console.error("Firebase auth sync error:", error);
+              }
             } finally {
               if (isMounted) {
                 markReady();

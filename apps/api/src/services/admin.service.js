@@ -256,6 +256,10 @@ export async function updateAdminUser(adminUserId, targetUserId, updates) {
     }
   }
 
+  if (updates.isActive === true) {
+    targetUser.deletedAt = null;
+  }
+
   if (updates.password && typeof updates.password === "string" && updates.password.length >= 6) {
     const salt = await bcrypt.genSalt(10);
     targetUser.password = await bcrypt.hash(updates.password, salt);

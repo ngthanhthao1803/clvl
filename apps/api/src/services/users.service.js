@@ -42,6 +42,8 @@ export function toUserDto(user) {
     },
     isVerifiedHost: Boolean(user.isVerifiedHost),
     hostedMatchesCount: user.hostedMatchesCount ?? 0,
+    isActive: user.isActive !== false,
+    deletedAt: user.deletedAt ?? null,
     lastActiveAt: user.lastActiveAt,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
@@ -73,7 +75,7 @@ export async function upsertFirebaseUser(firebaseProfile) {
   if (!user && normalizedEmail) {
     const existingByEmail = await User.findOne({ email: normalizedEmail });
     if (existingByEmail) {
-      if (!existingByEmail.isActive) {
+      if (existingByEmail.isActive === false) {
         throw new AppError("Tài khoản của bạn đã bị vô hiệu hóa", 403);
       }
 
@@ -103,7 +105,7 @@ export async function upsertFirebaseUser(firebaseProfile) {
 
   // 3. Existing Firebase user: enforce active status and preserve custom profile edits
   if (user) {
-    if (!user.isActive) {
+    if (user.isActive === false) {
       throw new AppError("Tài khoản của bạn đã bị vô hiệu hóa", 403);
     }
 
@@ -162,7 +164,7 @@ export async function upsertFirebaseUser(firebaseProfile) {
           : { firebaseUid: uid },
       );
       if (racedUser) {
-        if (!racedUser.isActive) {
+        if (racedUser.isActive === false) {
           throw new AppError("Tài khoản của bạn đã bị vô hiệu hóa", 403);
         }
         return racedUser;
