@@ -25,21 +25,49 @@ export function GoogleLoginButton({ onSuccess, className }: GoogleLoginButtonPro
         onSuccess();
       }
     } catch (err: any) {
-      const raw = String(err?.code || err?.message || "");
+      const code = String(err?.code || "");
+      const status = err?.response?.status as number | undefined;
+      const apiMessage = err?.response?.data?.message as string | undefined;
+      const raw = String(code || err?.message || "");
+
       if (
+        code === "auth/popup-closed-by-user" ||
+        raw.includes("popup-closed-by-user")
+      ) {
+        setError(
+          "Bạn đã đóng cửa sổ đăng nhập Google. Vui lòng bấm lại để tiếp tục.",
+        );
+      } else if (
         raw.includes("popup-blocked") ||
         raw.includes("disallowed_useragent") ||
-        raw.includes("popup-closed-by-user") ||
         raw.includes("cancelled-popup-request")
       ) {
         setError(
-          "Trình duyệt nhúng (Zalo/Facebook) chặn cửa sổ Google. Bạn hãy bấm tab 'Tạo Tài Khoản' bên dưới (chỉ 10 giây) hoặc mở web bằng Safari/Chrome nhé!",
+          "Trình duyệt nhúng (Zalo/Facebook) đang chặn cửa sổ Google. Hãy mở web bằng Safari/Chrome hoặc bấm tab 'Tạo Tài Khoản Nhanh' bên dưới.",
+        );
+      } else if (raw.includes("unauthorized-domain")) {
+        setError(
+          "Tên miền hiện tại chưa được cấp phép đăng nhập Google. Vui lòng dùng tài khoản Email bên dưới.",
+        );
+      } else if (
+        raw.includes("network-request-failed") ||
+        code === "ERR_NETWORK"
+      ) {
+        setError(
+          "Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.",
+        );
+      } else if (apiMessage && status && status < 500) {
+        setError(apiMessage);
+      } else if (status && status >= 500) {
+        setError(
+          "Hệ thống đăng nhập Google đang gặp sự cố tạm thời. Vui lòng thử lại sau hoặc dùng Email bên dưới.",
         );
       } else {
         setError(
-          err instanceof Error
-            ? err.message
-            : "Đăng nhập Google thất bại. Vui lòng thử lại hoặc đăng ký bằng Email bên dưới.",
+          apiMessage ||
+            (err instanceof Error
+              ? err.message
+              : "Đăng nhập Google thất bại. Vui lòng thử lại hoặc đăng ký bằng Email bên dưới."),
         );
       }
     } finally {

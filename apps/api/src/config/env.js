@@ -17,7 +17,7 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "7d",
   clientOrigin: process.env.CLIENT_ORIGIN,
-  firebaseProjectId: process.env.FIREBASE_PROJECT_ID ?? "",
-  firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL ?? "",
+  firebaseProjectId: (process.env.FIREBASE_PROJECT_ID ?? "").trim(),
+  firebaseClientEmail: (process.env.FIREBASE_CLIENT_EMAIL ?? "").trim(),
   firebasePrivateKey: process.env.FIREBASE_PRIVATE_KEY ?? "",
 };

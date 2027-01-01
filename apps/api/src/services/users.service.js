@@ -49,28 +49,127 @@ export function toUserDto(user) {
 }
 
 export async function upsertFirebaseUser(firebaseProfile) {
-  const payload = {
-    firebaseUid: firebaseProfile.uid,
-    name:
-      firebaseProfile.name ?? firebaseProfile.email?.split("@")[0] ?? "Player",
-    email: firebaseProfile.email,
-    avatar: firebaseProfile.picture ?? undefined,
+  const uid = String(firebaseProfile.uid || "").trim();
+  if (!uid) {
+    throw new AppError("Thông tin tài khoản Google không hợp lệ", 401);
+  }
+
+  const normalizedEmail = firebaseProfile.email
+    ? String(firebaseProfile.email).trim().toLowerCase()
+    : "";
+  const fallbackName =
+    (firebaseProfile.name && String(firebaseProfile.name).trim()) ||
+    (normalizedEmail ? normalizedEmail.split("@")[0] : "") ||
+    "Player";
+  const avatar = firebaseProfile.picture
+    ? String(firebaseProfile.picture).trim()
+    : "";
+
+  // 1. Find existing user by firebaseUid
+  let user = await User.findOne({ firebaseUid: uid });
+
+  // 2. If not found by firebaseUid, link an existing account with the same verified email
+  //    (avoids Mongo E11000 duplicate key 500 when an email/password user logs in with Google)
+  if (!user && normalizedEmail) {
+    const existingByEmail = await User.findOne({ email: normalizedEmail });
+    if (existingByEmail) {
+      if (!existingByEmail.isActive) {
+        throw new AppError("Tài khoản của bạn đã bị vô hiệu hóa", 403);
+      }
+
+      if (firebaseProfile.emailVerified === false) {
+        throw new AppError(
+          "Email này đã được đăng ký trước đó. Vui lòng đăng nhập bằng Email và mật khẩu.",
+          409,
+        );
+      }
+
+      const updates = {
+        firebaseUid: uid,
+        lastActiveAt: new Date(),
+      };
+      if (!existingByEmail.avatar && avatar) {
+        updates.avatar = avatar;
+      }
+
+      user = await User.findByIdAndUpdate(
+        existingByEmail._id,
+        { $set: updates },
+        { new: true },
+      );
+      return user;
+    }
+  }
+
+  // 3. Existing Firebase user: enforce active status and preserve custom profile edits
+  if (user) {
+    if (!user.isActive) {
+      throw new AppError("Tài khoản của bạn đã bị vô hiệu hóa", 403);
+    }
+
+    const updates = {
+      lastActiveAt: new Date(),
+    };
+    if (!user.email && normalizedEmail) {
+      const emailOwner = await User.findOne({
+        email: normalizedEmail,
+        _id: { $ne: user._id },
+      }).select("_id");
+      if (!emailOwner) {
+        updates.email = normalizedEmail;
+      }
+    }
+    if (!user.avatar && avatar) {
+      updates.avatar = avatar;
+    }
+    if (!user.name && fallbackName) {
+      updates.name = fallbackName.slice(0, 80);
+    }
+
+    user = await User.findByIdAndUpdate(
+      user._id,
+      { $set: updates },
+      { new: true },
+    );
+    return user;
+  }
+
+  // 4. First-time user via Google/Firebase
+  const createPayload = {
+    firebaseUid: uid,
+    name: fallbackName.slice(0, 80),
     lastActiveAt: new Date(),
     isActive: true,
     deletedAt: null,
+    totalMatches: 0,
+    reputation: 100,
   };
-
-  if (!payload.avatar) {
-    delete payload.avatar;
+  if (normalizedEmail) {
+    createPayload.email = normalizedEmail;
+  }
+  if (avatar) {
+    createPayload.avatar = avatar;
   }
 
-  const user = await User.findOneAndUpdate(
-    { firebaseUid: firebaseProfile.uid },
-    { $set: payload, $setOnInsert: { totalMatches: 0, reputation: 100 } },
-    { new: true, upsert: true },
-  );
-
-  return user;
+  try {
+    user = await User.create(createPayload);
+    return user;
+  } catch (err) {
+    if (err?.code === 11000) {
+      const racedUser = await User.findOne(
+        normalizedEmail
+          ? { $or: [{ firebaseUid: uid }, { email: normalizedEmail }] }
+          : { firebaseUid: uid },
+      );
+      if (racedUser) {
+        if (!racedUser.isActive) {
+          throw new AppError("Tài khoản của bạn đã bị vô hiệu hóa", 403);
+        }
+        return racedUser;
+      }
+    }
+    throw err;
+  }
 }
 
 export async function getUserById(userId) {

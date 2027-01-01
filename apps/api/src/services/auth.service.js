@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
-import { getFirebaseAdminAuth } from "../config/firebaseAdmin.js";
+import {
+  getFirebaseAdminAuth,
+  verifyFirebaseIdToken,
+} from "../config/firebaseAdmin.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import { signJwt } from "../utils/token.js";
@@ -103,22 +106,26 @@ export async function loginWithEmailPassword({ email, password }) {
 }
 
 export async function exchangeFirebaseIdToken(idToken) {
-  const firebaseAuth = getFirebaseAdminAuth();
-
-  if (!firebaseAuth) {
-    throw new AppError("Firebase Admin credentials are not configured", 500);
-  }
-
-  const decoded = await firebaseAuth.verifyIdToken(idToken);
-  let picture = decoded.picture;
-  let displayName = decoded.name;
-  let email = decoded.email;
+  const decoded = await verifyFirebaseIdToken(idToken);
+  let picture = decoded.picture || "";
+  let displayName = decoded.name || "";
+  let email = decoded.email || "";
 
   if (!picture || !displayName || !email) {
-    const userRecord = await firebaseAuth.getUser(decoded.uid);
-    picture = picture ?? userRecord.photoURL ?? "";
-    displayName = displayName ?? userRecord.displayName ?? "";
-    email = email ?? userRecord.email ?? "";
+    const firebaseAuth = getFirebaseAdminAuth();
+    if (firebaseAuth) {
+      try {
+        const userRecord = await firebaseAuth.getUser(decoded.uid);
+        picture = picture || userRecord.photoURL || "";
+        displayName = displayName || userRecord.displayName || "";
+        email = email || userRecord.email || "";
+      } catch (err) {
+        console.warn(
+          "[auth] Optional firebaseAuth.getUser failed:",
+          err?.message || err,
+        );
+      }
+    }
   }
 
   const user = await upsertFirebaseUser({
@@ -126,6 +133,7 @@ export async function exchangeFirebaseIdToken(idToken) {
     email,
     name: displayName,
     picture,
+    emailVerified: Boolean(decoded.email_verified),
   });
 
   const token = signJwt({
