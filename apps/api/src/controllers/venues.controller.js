@@ -9,7 +9,7 @@ import {
 
 export const listVenuesController = asyncHandler(async (req, res) => {
   const venues = await listVenues(req.query);
-  res.json({ success: true, data: { venues } });
+  res.json({ success: true, data: { venues, total: venues.length } });
 });
 
 export const createVenueController = asyncHandler(async (req, res) => {

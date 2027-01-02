@@ -228,6 +228,31 @@ function buildMarkerIcon(item: ProcessedVenueItem, isSelected: boolean): L.DivIc
   });
 }
 
+function buildClusterIcon(count: number): L.DivIcon {
+  const toneClasses =
+    count >= 50
+      ? "bg-emerald-700 border-white text-white shadow-md ring-2 ring-emerald-700/25 text-xs font-extrabold px-2.5 py-1.5"
+      : count >= 10
+        ? "bg-emerald-800 border-white text-white shadow-md text-[11px] font-bold px-2 py-1"
+        : "bg-slate-800 border-white text-white shadow-md text-[11px] font-bold px-2 py-1";
+
+  const html = `
+    <div class="group cursor-pointer transition-transform duration-150 transform -translate-x-1/2 -translate-y-1/2 hover:scale-105" title="${count} sân trong khu vực này — bấm để phóng to">
+      <div class="inline-flex items-center justify-center gap-1 rounded-[2px] border tabular-nums whitespace-nowrap leading-none ${toneClasses}">
+        <span>${count.toLocaleString("vi-VN")}</span>
+        <span class="text-[9.5px] font-semibold opacity-85">sân</span>
+      </div>
+    </div>
+  `;
+
+  return L.divIcon({
+    className: "custom-venue-cluster",
+    html,
+    iconSize: [52, 28],
+    iconAnchor: [26, 14],
+  });
+}
+
 function buildPopupHtml(
   venue: ProcessedVenueItem,
   userLocation: [number, number] | null,
@@ -373,10 +398,14 @@ export function VenueMap({
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const clusterMarkersRef = useRef<L.Marker[]>([]);
+  const selectedOverlayMarkerRef = useRef<L.Marker | null>(null);
+  const prevSelectedKeyRef = useRef<string | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
   const radiusCircleRef = useRef<L.Circle | null>(null);
   const pickerMarkerRef = useRef<L.Marker | null>(null);
   const prevFingerprintRef = useRef<string>("");
+  const lastUserMoveAtRef = useRef<number>(0);
 
   const [locating, setLocating] = useState(false);
   const [internalUserLocation, setInternalUserLocation] = useState<
@@ -458,6 +487,177 @@ export function VenueMap({
 
   const onPickLocationRef = useRef(onPickLocation);
   onPickLocationRef.current = onPickLocation;
+
+  const processedVenuesRef = useRef<ProcessedVenueItem[]>(processedVenues);
+  processedVenuesRef.current = processedVenues;
+
+  const userLocationRef = useRef<[number, number] | null>(userLocation);
+  userLocationRef.current = userLocation;
+
+  const selectedIdRef = useRef<string | null | undefined>(selectedId);
+  selectedIdRef.current = selectedId;
+
+  const venueByIdRef = useRef<Map<string, ProcessedVenueItem>>(new Map());
+  useMemo(() => {
+    const m = new Map<string, ProcessedVenueItem>();
+    for (const v of processedVenues) {
+      m.set(v.key, v);
+      if (v.id) m.set(v.id, v);
+      if (v.sessionId) m.set(v.sessionId, v);
+    }
+    venueByIdRef.current = m;
+  }, [processedVenues]);
+
+  const renderVisibleMarkersRef = useRef<() => void>(() => {});
+
+  const renderVisibleMarkers = useCallback(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    markersRef.current.forEach((marker) => marker.remove());
+    markersRef.current.clear();
+    clusterMarkersRef.current.forEach((marker) => marker.remove());
+    clusterMarkersRef.current = [];
+    if (selectedOverlayMarkerRef.current) {
+      selectedOverlayMarkerRef.current.remove();
+      selectedOverlayMarkerRef.current = null;
+    }
+
+    const list = processedVenuesRef.current;
+    if (list.length === 0) return;
+
+    const currentUserLocation = userLocationRef.current;
+    const currentSelectedId = selectedIdRef.current;
+    const currentZoom = map.getZoom();
+    const paddedBounds = map.getBounds().pad(0.25);
+
+    const isSelectedItem = (v: ProcessedVenueItem) =>
+      Boolean(currentSelectedId) &&
+      (currentSelectedId === v.key ||
+        currentSelectedId === v.id ||
+        currentSelectedId === v.sessionId);
+
+    const addSingleMarker = (venue: ProcessedVenueItem, isSelected: boolean) => {
+      const marker = L.marker([venue.displayLat, venue.displayLng], {
+        icon: buildMarkerIcon(venue, isSelected),
+        zIndexOffset: isSelected ? 1000 : 0,
+      }).addTo(map);
+
+      marker.bindPopup(buildPopupHtml(venue, currentUserLocation), {
+        className: "custom-leaflet-popup",
+        closeButton: true,
+        autoPanPadding: [24, 24],
+      });
+
+      marker.on("click", () => {
+        if (onSelectVenueRef.current) {
+          onSelectVenueRef.current(venue.key);
+        }
+      });
+
+      markersRef.current.set(venue.key, marker);
+      if (isSelected) {
+        prevSelectedKeyRef.current = venue.key;
+      }
+    };
+
+    const visibleItems =
+      list.length > 60
+        ? list.filter(
+            (v) =>
+              isSelectedItem(v) ||
+              paddedBounds.contains([v.displayLat, v.displayLng]),
+          )
+        : list;
+
+    const shouldCluster = list.length > 40 && currentZoom < 14;
+
+    if (!shouldCluster) {
+      const capped = visibleItems.length > 350 ? visibleItems.slice(0, 350) : visibleItems;
+      for (const venue of capped) {
+        addSingleMarker(venue, isSelectedItem(venue));
+      }
+      return;
+    }
+
+    const CELL_SIZE = 56;
+    const buckets = new Map<string, ProcessedVenueItem[]>();
+    let selectedVenue: ProcessedVenueItem | null = null;
+
+    for (const venue of visibleItems) {
+      if (isSelectedItem(venue)) {
+        selectedVenue = venue;
+        continue;
+      }
+      const pt = map.project([venue.displayLat, venue.displayLng], currentZoom);
+      const cellKey = `${Math.floor(pt.x / CELL_SIZE)}_${Math.floor(pt.y / CELL_SIZE)}`;
+      const bucket = buckets.get(cellKey);
+      if (bucket) {
+        bucket.push(venue);
+      } else {
+        buckets.set(cellKey, [venue]);
+      }
+    }
+
+    buckets.forEach((bucket) => {
+      if (bucket.length === 1) {
+        addSingleMarker(bucket[0], false);
+        return;
+      }
+
+      let sumLat = 0;
+      let sumLng = 0;
+      let minLat = Infinity;
+      let maxLat = -Infinity;
+      let minLng = Infinity;
+      let maxLng = -Infinity;
+
+      for (const item of bucket) {
+        sumLat += item.displayLat;
+        sumLng += item.displayLng;
+        if (item.displayLat < minLat) minLat = item.displayLat;
+        if (item.displayLat > maxLat) maxLat = item.displayLat;
+        if (item.displayLng < minLng) minLng = item.displayLng;
+        if (item.displayLng > maxLng) maxLng = item.displayLng;
+      }
+
+      const avgLat = sumLat / bucket.length;
+      const avgLng = sumLng / bucket.length;
+
+      const clusterMarker = L.marker([avgLat, avgLng], {
+        icon: buildClusterIcon(bucket.length),
+        zIndexOffset: 200,
+      }).addTo(map);
+
+      clusterMarker.on("click", () => {
+        const nextZoom = Math.min(currentZoom + 3, 15);
+        const spanLat = maxLat - minLat;
+        const spanLng = maxLng - minLng;
+        if (spanLat < 0.0005 && spanLng < 0.0005) {
+          map.setView([avgLat, avgLng], Math.min(currentZoom + 3, 16), {
+            animate: true,
+          });
+        } else {
+          map.fitBounds(
+            L.latLngBounds([minLat, minLng], [maxLat, maxLng]),
+            {
+              padding: [56, 56],
+              maxZoom: nextZoom,
+              animate: true,
+            },
+          );
+        }
+      });
+
+      clusterMarkersRef.current.push(clusterMarker);
+    });
+
+    if (selectedVenue) {
+      addSingleMarker(selectedVenue, true);
+    }
+  }, []);
+
+  renderVisibleMarkersRef.current = renderVisibleMarkers;
 
 const VIETNAM_MAP_BOUNDS: [[number, number], [number, number]] = [
   [6.5, 101.2],
@@ -579,7 +779,12 @@ const VN_SOVEREIGNTY_LABELS: Array<{
       }
     });
 
-    const emitBounds = () => {
+    const markUserInteraction = () => {
+      lastUserMoveAtRef.current = Date.now();
+    };
+
+    const handleViewportUpdate = () => {
+      renderVisibleMarkersRef.current();
       if (!onBoundsChangeRef.current) return;
       const b = map.getBounds();
       onBoundsChangeRef.current({
@@ -590,14 +795,18 @@ const VN_SOVEREIGNTY_LABELS: Array<{
       });
     };
 
-    map.on("moveend", emitBounds);
-    map.on("zoomend", emitBounds);
+    map.on("dragstart", markUserInteraction);
+    map.on("zoomstart", markUserInteraction);
+    map.on("moveend", handleViewportUpdate);
+    map.on("zoomend", handleViewportUpdate);
 
     return () => {
       map.remove();
       mapInstanceRef.current = null;
       tileLayerRef.current = null;
       markersRef.current.clear();
+      clusterMarkersRef.current = [];
+      selectedOverlayMarkerRef.current = null;
     };
   }, []);
 
@@ -681,48 +890,18 @@ const VN_SOVEREIGNTY_LABELS: Array<{
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    // Remove old markers
-    markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current.clear();
+    // Only auto-fit bounds when the set of venues genuinely changed (not on hover or user drag!)
+    const midIdx = Math.floor(processedVenues.length / 2);
+    const fingerprint =
+      processedVenues.length === 0
+        ? ""
+        : `${processedVenues.length}:${processedVenues[0].key}:${processedVenues[midIdx].key}:${processedVenues[processedVenues.length - 1].key}`;
 
-    if (processedVenues.length === 0) return;
-
-    processedVenues.forEach((venue) => {
-      const isSelected =
-        Boolean(selectedId) &&
-        (selectedId === venue.key ||
-          selectedId === venue.id ||
-          selectedId === venue.sessionId);
-
-      const customIcon = buildMarkerIcon(venue, isSelected);
-      const marker = L.marker([venue.displayLat, venue.displayLng], {
-        icon: customIcon,
-        zIndexOffset: isSelected ? 1000 : 0,
-      }).addTo(map);
-
-      marker.bindPopup(buildPopupHtml(venue, userLocation), {
-        className: "custom-leaflet-popup",
-        closeButton: true,
-        autoPanPadding: [24, 24],
-      });
-
-      marker.on("click", () => {
-        if (onSelectVenueRef.current) {
-          onSelectVenueRef.current(venue.key);
-        }
-      });
-
-      markersRef.current.set(venue.key, marker);
-    });
-
-    // Only auto-fit bounds when the set of venues genuinely changed (not on every hover!)
-    const fingerprint = processedVenues
-      .map((v) => `${v.key}:${v.displayLat.toFixed(4)},${v.displayLng.toFixed(4)}`)
-      .join("|");
+    const isRecentUserMove = Date.now() - lastUserMoveAtRef.current < 800;
 
     if (fingerprint !== prevFingerprintRef.current) {
       prevFingerprintRef.current = fingerprint;
-      if (!selectedId) {
+      if (!selectedIdRef.current && !isRecentUserMove) {
         if (processedVenues.length > 1) {
           try {
             const bounds = L.latLngBounds(
@@ -742,35 +921,67 @@ const VN_SOVEREIGNTY_LABELS: Array<{
         }
       }
     }
-  }, [processedVenues, userLocation]);
 
-  // 5. Smoothly Update Selected Marker Style & Pan Without Recreating All Markers
+    renderVisibleMarkers();
+  }, [processedVenues, userLocation, renderVisibleMarkers, zoom]);
+
+  // 5. Smoothly Update Selected Marker Style & Pan in O(1) Without Recreating All Markers
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    processedVenues.forEach((venue) => {
-      const marker = markersRef.current.get(venue.key);
-      if (!marker) return;
-
-      const isSelected =
-        Boolean(selectedId) &&
-        (selectedId === venue.key ||
-          selectedId === venue.id ||
-          selectedId === venue.sessionId);
-
-      marker.setIcon(buildMarkerIcon(venue, isSelected));
-      marker.setZIndexOffset(isSelected ? 1000 : 0);
-
-      if (isSelected) {
-        const targetLatLng = L.latLng(venue.displayLat, venue.displayLng);
-        // Pan smoothly if marker is near edges or outside current map bounds
-        const currentBounds = map.getBounds().pad(-0.15);
-        if (!currentBounds.contains(targetLatLng)) {
-          map.panTo(targetLatLng, { animate: true, duration: 0.4 });
-        }
+    // Reset previously highlighted marker (at most 1)
+    const prevKey = prevSelectedKeyRef.current;
+    if (prevKey) {
+      const prevMarker = markersRef.current.get(prevKey);
+      const prevVenue = venueByIdRef.current.get(prevKey);
+      if (prevMarker && prevVenue) {
+        prevMarker.setIcon(buildMarkerIcon(prevVenue, false));
+        prevMarker.setZIndexOffset(0);
       }
-    });
+      prevSelectedKeyRef.current = null;
+    }
+
+    // Remove temporary overlay marker if any
+    if (selectedOverlayMarkerRef.current) {
+      selectedOverlayMarkerRef.current.remove();
+      selectedOverlayMarkerRef.current = null;
+    }
+
+    if (!selectedId) return;
+
+    const targetVenue = venueByIdRef.current.get(selectedId);
+    if (!targetVenue) return;
+
+    const existingMarker = markersRef.current.get(targetVenue.key);
+    if (existingMarker) {
+      existingMarker.setIcon(buildMarkerIcon(targetVenue, true));
+      existingMarker.setZIndexOffset(1000);
+      prevSelectedKeyRef.current = targetVenue.key;
+    } else {
+      // Venue is currently inside a cluster or outside viewport — show highlighted pin cleanly on top
+      const overlay = L.marker([targetVenue.displayLat, targetVenue.displayLng], {
+        icon: buildMarkerIcon(targetVenue, true),
+        zIndexOffset: 1200,
+      }).addTo(map);
+      overlay.bindPopup(buildPopupHtml(targetVenue, userLocationRef.current), {
+        className: "custom-leaflet-popup",
+        closeButton: true,
+        autoPanPadding: [24, 24],
+      });
+      overlay.on("click", () => {
+        if (onSelectVenueRef.current) {
+          onSelectVenueRef.current(targetVenue.key);
+        }
+      });
+      selectedOverlayMarkerRef.current = overlay;
+    }
+
+    const targetLatLng = L.latLng(targetVenue.displayLat, targetVenue.displayLng);
+    const currentBounds = map.getBounds().pad(-0.15);
+    if (!currentBounds.contains(targetLatLng)) {
+      map.panTo(targetLatLng, { animate: true, duration: 0.4 });
+    }
   }, [selectedId, processedVenues]);
 
   // 6. Sync User Location Marker & Optional GPS Radius Circle

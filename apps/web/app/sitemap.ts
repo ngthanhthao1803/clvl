@@ -50,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const [venuesJson, sessionsJson] = await Promise.all([
-    fetchJsonSafe(`${apiBase}/venues?limit=500`),
+    fetchJsonSafe(`${apiBase}/venues?limit=2500`),
     fetchJsonSafe(`${apiBase}/sessions?status=open`),
   ]);
 

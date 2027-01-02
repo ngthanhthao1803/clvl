@@ -317,6 +317,16 @@ const fallbackVenuesDirectory = [
   },
 ];
 
+function normalizeViText(value: string) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
 function HomePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -342,6 +352,7 @@ function HomePageContent() {
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
   const [radiusKm, setRadiusKm] = useState<number | null>(null);
   const [locatingGps, setLocatingGps] = useState(false);
+  const [visibleVenueCount, setVisibleVenueCount] = useState(30);
 
   const [mounted, setMounted] = useState(false);
   const savedIds = useSavedSessionsStore((s) => s.savedIds);
@@ -417,15 +428,13 @@ function HomePageContent() {
       "map-venues-directory",
       appliedFilters.city,
       appliedFilters.district,
-      searchKeyword,
     ],
     queryFn: async () => {
       try {
         const res = await venuesApi.listVenues({
           city: appliedFilters.city || undefined,
           district: appliedFilters.district || undefined,
-          q: searchKeyword.trim() || undefined,
-          limit: 100,
+          limit: 2000,
         });
         const list = res.data?.data?.venues;
         if (Array.isArray(list) && list.length > 0) {
@@ -435,8 +444,19 @@ function HomePageContent() {
       return fallbackVenuesDirectory;
     },
     enabled: mapMode === "venues",
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
   });
+
+  useEffect(() => {
+    setVisibleVenueCount(30);
+  }, [
+    appliedFilters.city,
+    appliedFilters.district,
+    searchKeyword,
+    radiusKm,
+    filterByMapBounds,
+    mapMode,
+  ]);
 
   const handleNearMeClick = () => {
     if (activeChip === "nearby") {
@@ -740,15 +760,15 @@ function HomePageContent() {
 
   // Filtered Venues Directory when in "venues" map mode
   const filteredDirectoryVenues = useMemo(() => {
-    let list = (venuesDirectoryQuery.data ?? fallbackVenuesDirectory) as any[];
+    let list = (venuesDirectoryQuery.data ?? []) as any[];
     if (searchKeyword.trim()) {
-      const q = searchKeyword.toLowerCase().trim();
-      list = list.filter(
-        (v) =>
-          (v.name || "").toLowerCase().includes(q) ||
-          (v.address || "").toLowerCase().includes(q) ||
-          (v.district || "").toLowerCase().includes(q),
-      );
+      const q = normalizeViText(searchKeyword);
+      list = list.filter((v) => {
+        const haystack = normalizeViText(
+          `${v.name || ""} ${v.address || ""} ${v.district || ""} ${v.city || ""}`,
+        );
+        return haystack.includes(q);
+      });
     }
 
     return list
@@ -1354,8 +1374,8 @@ function HomePageContent() {
             className="rounded-sm border border-slate-300 bg-white px-2 py-0.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 tabular-nums"
           >
             {mapMode === "venues"
-              ? `${filteredDirectoryVenues.length} sân`
-              : `${displayedSessions.length} kèo`}
+              ? `${filteredDirectoryVenues.length.toLocaleString("vi-VN")} sân`
+              : `${displayedSessions.length.toLocaleString("vi-VN")} kèo`}
           </span>
         </div>
 
@@ -1463,7 +1483,26 @@ function HomePageContent() {
         >
           {mapMode === "venues" ? (
             <div className="space-y-2.5">
-              {filteredDirectoryVenues.length === 0 ? (
+              {venuesDirectoryQuery.isLoading ? (
+                <div className="flex flex-col gap-2.5">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <div
+                      key={n}
+                      className="rounded-sm border border-slate-300 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900 animate-pulse space-y-2.5"
+                    >
+                      <div className="flex justify-between">
+                        <div className="flex gap-1.5">
+                          <div className="h-4 w-14 rounded-sm bg-slate-200 dark:bg-slate-800" />
+                          <div className="h-4 w-12 rounded-sm bg-slate-100 dark:bg-slate-800" />
+                        </div>
+                        <div className="h-4 w-16 rounded-sm bg-slate-200 dark:bg-slate-800" />
+                      </div>
+                      <div className="h-4 w-2/3 rounded-sm bg-slate-200 dark:bg-slate-800" />
+                      <div className="h-3 w-4/5 rounded-sm bg-slate-100 dark:bg-slate-800" />
+                    </div>
+                  ))}
+                </div>
+              ) : filteredDirectoryVenues.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
                   <Building2 className="h-7 w-7 text-slate-400 dark:text-slate-500" />
                   <h3 className="mt-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -1481,115 +1520,144 @@ function HomePageContent() {
                   </button>
                 </div>
               ) : (
-                filteredDirectoryVenues.map((venue: any, idx: number) => {
-                  const vId = String(venue.id ?? venue._id ?? `venue-${idx}`);
-                  const isSelected = selectedSessionId === vId;
+                <>
+                  {filteredDirectoryVenues
+                    .slice(0, visibleVenueCount)
+                    .map((venue: any, idx: number) => {
+                      const vId = String(venue.id ?? venue._id ?? `venue-${idx}`);
+                      const isSelected = selectedSessionId === vId;
 
-                  return (
-                    <div
-                      key={vId}
-                      onMouseEnter={() => setSelectedSessionId(vId)}
-                      onClick={() => setSelectedSessionId(vId)}
-                      className={`cursor-pointer rounded-sm border bg-white p-3.5 transition-colors dark:bg-slate-900 ${
-                        isSelected
-                          ? "border-slate-900 bg-slate-50/40 dark:border-emerald-500 dark:bg-slate-800/60"
-                          : "border-slate-300/90 hover:border-slate-500 dark:border-slate-700/90 dark:hover:border-slate-500"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-sm bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 tabular-nums">
-                              {venue.courtCount || 4} sân
-                            </span>
-                            <span className="inline-flex items-center gap-0.5 rounded-sm bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 tabular-nums">
-                              <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
-                              {Number(venue.rating || 4.6).toFixed(1)}
-                            </span>
-                            {venue.distKm !== null && (
-                              <span className="rounded-sm bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 tabular-nums">
-                                {formatDistanceKm(venue.distKm)} · ~
-                                {estimateTravelMinutes(venue.distKm)}p
+                      return (
+                        <div
+                          key={vId}
+                          onMouseEnter={() => setSelectedSessionId(vId)}
+                          onClick={() => setSelectedSessionId(vId)}
+                          className={`cursor-pointer rounded-sm border bg-white p-3.5 transition-colors dark:bg-slate-900 ${
+                            isSelected
+                              ? "border-slate-900 bg-slate-50/40 dark:border-emerald-500 dark:bg-slate-800/60"
+                              : "border-slate-300/90 hover:border-slate-500 dark:border-slate-700/90 dark:hover:border-slate-500"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="rounded-sm bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 tabular-nums">
+                                  {venue.courtCount || 4} sân
+                                </span>
+                                <span className="inline-flex items-center gap-0.5 rounded-sm bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 tabular-nums">
+                                  <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+                                  {Number(venue.rating || 4.6).toFixed(1)}
+                                </span>
+                                {venue.distKm !== null && (
+                                  <span className="rounded-sm bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 tabular-nums">
+                                    {formatDistanceKm(venue.distKm)} · ~
+                                    {estimateTravelMinutes(venue.distKm)}p
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className="mt-1.5 text-[13.5px] font-semibold text-slate-900 dark:text-slate-100 truncate">
+                                <Link
+                                  href={`/venues/${encodeURIComponent(vId)}` as any}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline transition-colors"
+                                >
+                                  {venue.name}
+                                </Link>
+                              </h3>
+                              <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 truncate">
+                                <MapPin className="h-3 w-3 text-slate-400 dark:text-slate-500 shrink-0" />
+                                <span className="truncate">
+                                  {venue.address ||
+                                    `${venue.district}, ${venue.city}`}
+                                </span>
+                              </p>
+                            </div>
+
+                            <div className="shrink-0 text-right tabular-nums">
+                              <span className="text-xs sm:text-[13px] font-bold text-emerald-700 dark:text-emerald-400 block">
+                                {(
+                                  venue.priceRange?.min || 70000
+                                ).toLocaleString("vi-VN")}
+                                đ+
                               </span>
-                            )}
+                              <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                                / giờ
+                              </span>
+                            </div>
                           </div>
-                          <h3 className="mt-1.5 text-[13.5px] font-semibold text-slate-900 dark:text-slate-100 truncate">
-                            {venue.name}
-                          </h3>
-                          <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 truncate">
-                            <MapPin className="h-3 w-3 text-slate-400 dark:text-slate-500 shrink-0" />
-                            <span className="truncate">
-                              {venue.address ||
-                                `${venue.district}, ${venue.city}`}
-                            </span>
-                          </p>
-                        </div>
 
-                        <div className="shrink-0 text-right tabular-nums">
-                          <span className="text-xs sm:text-[13px] font-bold text-emerald-700 dark:text-emerald-400 block">
-                            {(
-                              venue.priceRange?.min || 70000
-                            ).toLocaleString("vi-VN")}
-                            đ+
-                          </span>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
-                            / giờ
-                          </span>
-                        </div>
-                      </div>
+                          <div className="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                              <span>
+                                {venue.openingHours?.open || "06:00"} –{" "}
+                                {venue.openingHours?.close || "22:30"}
+                              </span>
+                              {venue.phone && (
+                                <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
+                                  <Phone className="h-3 w-3 text-slate-400 dark:text-slate-500" />
+                                  {venue.phone}
+                                </span>
+                              )}
+                            </div>
 
-                      <div className="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                          <span>
-                            {venue.openingHours?.open || "06:00"} –{" "}
-                            {venue.openingHours?.close || "22:30"}
-                          </span>
-                          {venue.phone && (
-                            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
-                              <Phone className="h-3 w-3 text-slate-400 dark:text-slate-500" />
-                              {venue.phone}
-                            </span>
-                          )}
-                        </div>
+                            <div className="flex items-center gap-1.5">
+                              <Link
+                                href={`/sessions/create?venueId=${encodeURIComponent(
+                                  vId,
+                                )}&venueName=${encodeURIComponent(
+                                  venue.name,
+                                )}&district=${encodeURIComponent(
+                                  venue.district || "",
+                                )}&city=${encodeURIComponent(
+                                  venue.city || "Hồ Chí Minh",
+                                )}&lat=${venue.resolvedLat}&lng=${
+                                  venue.resolvedLng
+                                }`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 rounded-sm bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
+                              >
+                                <PlusCircle className="h-3 w-3" />
+                                <span>Tạo kèo</span>
+                              </Link>
 
-                        <div className="flex items-center gap-1.5">
-                          <Link
-                            href={`/sessions/create?venueId=${encodeURIComponent(
-                              vId,
-                            )}&venueName=${encodeURIComponent(
-                              venue.name,
-                            )}&district=${encodeURIComponent(
-                              venue.district || "",
-                            )}&city=${encodeURIComponent(
-                              venue.city || "Hồ Chí Minh",
-                            )}&lat=${venue.resolvedLat}&lng=${
-                              venue.resolvedLng
-                            }`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 rounded-sm bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors"
-                          >
-                            <PlusCircle className="h-3 w-3" />
-                            <span>Tạo kèo</span>
-                          </Link>
-
-                          <a
-                            href={
-                              venue.googleMapsUrl ||
-                              `https://www.google.com/maps/dir/?api=1&destination=${venue.resolvedLat},${venue.resolvedLng}`
-                            }
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition-colors"
-                          >
-                            <Navigation className="h-3 w-3 text-slate-500 dark:text-slate-400" />
-                            <span>Chỉ đường</span>
-                          </a>
+                              <a
+                                href={
+                                  venue.googleMapsUrl ||
+                                  `https://www.google.com/maps/dir/?api=1&destination=${venue.resolvedLat},${venue.resolvedLng}`
+                                }
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 rounded-sm border border-slate-300 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition-colors"
+                              >
+                                <Navigation className="h-3 w-3 text-slate-500 dark:text-slate-400" />
+                                <span>Chỉ đường</span>
+                              </a>
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      );
+                    })}
+
+                  {filteredDirectoryVenues.length > visibleVenueCount && (
+                    <div className="pt-1 flex flex-col items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleVenueCount((c) => c + 40)}
+                        className="w-full rounded-sm border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors tabular-nums"
+                      >
+                        Xem thêm sân (đang hiển thị{" "}
+                        {Math.min(
+                          visibleVenueCount,
+                          filteredDirectoryVenues.length,
+                        ).toLocaleString("vi-VN")}{" "}
+                        /{" "}
+                        {filteredDirectoryVenues.length.toLocaleString("vi-VN")}{" "}
+                        sân)
+                      </button>
                     </div>
-                  );
-                })
+                  )}
+                </>
               )}
             </div>
           ) : sessionsQuery.isLoading ? (
@@ -1878,8 +1946,8 @@ function HomePageContent() {
                 <MapPin className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span>
                   {mapMode === "venues"
-                    ? `Bản đồ sân (${mapVenues.length})`
-                    : `Bản đồ kèo (${mapVenues.length})`}
+                    ? `Bản đồ sân (${mapVenues.length.toLocaleString("vi-VN")})`
+                    : `Bản đồ kèo (${mapVenues.length.toLocaleString("vi-VN")})`}
                 </span>
               </div>
 

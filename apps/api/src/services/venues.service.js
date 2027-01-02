@@ -164,7 +164,7 @@ export async function createVenue(ownerId, payload) {
 
 export async function listVenues(filters = {}) {
   const query = { isActive: true };
-  const limit = Math.min(Number(filters.limit) || 20, 500);
+  const limit = Math.min(Number(filters.limit) || 20, 2500);
 
   if (filters.city) query.city = new RegExp(filters.city, "i");
   if (filters.district) query.district = new RegExp(filters.district, "i");
@@ -191,7 +191,7 @@ export async function listVenues(filters = {}) {
       if (venues.length < limit) {
         const candidates = await Venue.find(query)
           .sort({ rating: -1, reviewCount: -1 })
-          .limit(300)
+          .limit(2500)
           .lean();
 
         const existingIds = new Set(venues.map((v) => v._id.toString()));
@@ -249,14 +249,18 @@ export async function listVenues(filters = {}) {
     }
 
     // Enrich any DB venue missing coordinates with fallback court coordinates
-    const fallbackList = await getFallbackCourts();
-    const fallbackByName = new Map(
-      fallbackList.map((f) => [normalizeText(f.name), f]),
-    );
+    const needsGeoEnrich = venues.some((v) => !v.latitude || !v.longitude);
+    let fallbackByName = null;
+    if (needsGeoEnrich) {
+      const fallbackList = await getFallbackCourts();
+      fallbackByName = new Map(
+        fallbackList.map((f) => [normalizeText(f.name), f]),
+      );
+    }
 
     return venues.map((v) => {
       let enriched = v;
-      if (!v.latitude || !v.longitude) {
+      if (fallbackByName && (!v.latitude || !v.longitude)) {
         const match = fallbackByName.get(normalizeText(v.name));
         if (match?.latitude && match?.longitude) {
           enriched = {
